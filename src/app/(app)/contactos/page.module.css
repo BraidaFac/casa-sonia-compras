@@ -1,0 +1,39 @@
+.div1 {
+  padding: 24px 24px 80px;
+}
+
+.div2 {
+  overflow-x: auto;
+  transition: opacity 120ms;
+}
+
+.table1 {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}
+
+.tr1 {
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.tr2 {
+  border-bottom: 1px solid var(--cs-borde);
+  cursor: pointer;
+}
+
+.td1.td1 {
+  text-align: center;
+  color: var(--cs-texto-atenuado);
+  padding: 48px;
+}
+
+.td2.td2 {
+  color: var(--cs-texto);
+  font-weight: 500;
+}
+
+.td3.td3 {
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+}

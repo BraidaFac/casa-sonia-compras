@@ -1,0 +1,77 @@
+/* Constantes de estilo compartidas */
+.kSection {
+  background: var(--cs-superficie);
+  border: 1px solid var(--cs-borde);
+  border-radius: var(--cs-radio-medio);
+  padding: 16px;
+}
+
+.kH2 {
+  font-family: var(--cs-titulo-fuente);
+  font-size: var(--cs-tam-titulo-seccion);
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--cs-texto);
+}
+
+.checkbox1.checkbox1 {
+  min-width: 260px;
+}
+
+.div1 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.div2 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.div3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.tabla th {
+  font-size: var(--cs-tam-etiqueta);
+  color: var(--cs-texto-atenuado);
+}
+
+.celdaAccion {
+  width: 1%;
+  text-align: right;
+}
+
+.barra {
+  margin-bottom: 12px;
+}
+
+.barraPista {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: var(--cs-radio-chico);
+  overflow: hidden;
+  background: var(--cs-superficie-2);
+}
+
+.segSi {
+  background: var(--cs-acento);
+}
+
+.segNo {
+  background: var(--cs-error);
+  opacity: 0.6;
+}
+
+.barraEscala {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: var(--cs-tam-texto-chico);
+  color: var(--cs-texto-atenuado);
+}

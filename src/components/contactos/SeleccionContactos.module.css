@@ -1,0 +1,59 @@
+.tabla {
+  overflow-x: auto;
+  transition: opacity 120ms;
+}
+
+.tabla[data-cargando] {
+  opacity: 0.6;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}
+
+.fila {
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.vacio.vacio {
+  text-align: center;
+  color: var(--cs-texto-atenuado);
+  padding: 48px;
+}
+
+.nombre.nombre {
+  color: var(--cs-texto);
+  font-weight: 500;
+}
+
+.doc.doc {
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+}
+
+.check.check {
+  width: 36px;
+}
+
+.seleccionable {
+  cursor: pointer;
+}
+
+.avisoSeleccion {
+  padding: 6px 12px;
+  border-radius: var(--cs-radio-medio);
+  background: var(--cs-acento-fondo);
+}
+
+.barra {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--cs-borde);
+  border-radius: var(--cs-radio-medio);
+  background: var(--cs-superficie);
+}

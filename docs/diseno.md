@@ -59,7 +59,7 @@ Todo título de página usa `PageHeader` o `PageTitle`: así un cambio de color,
 5. **Breakpoints**: solo dos. Móvil hasta 639 px (`MQ_MOVIL`) y tablet hasta 1023 px (`MQ_TABLET`), en `src/lib/breakpoints.ts`. En CSS se escriben los literales `639px` / `1023px`. Mantine: `sm` = 40em, `md` = 64em.
 6. `pnpm estilos:check` falla si aparece un color, fuente, paleta o breakpoint literal, o un `style` inline en el Shell; también lista los `style` inline pendientes por módulo.
 7. **Feedback al usuario**: el resultado de una acción (guardar, ejecutar, marcar en lote, borrar) se informa **siempre** con `notifications.show` de `@mantine/notifications` (ya montado en `AppMantineProvider`): `color: "green"` en éxito, `"red"` en error, `title` opcional y `message` corto. No usar `Alert` ni estados `aviso`/`res` para eso.
-   - `Alert` en la página solo para estados que reemplazan contenido (no se pudo cargar una grilla o una vista previa), advertencias permanentes del contexto y errores de validación dentro de un modal o formulario abierto.
+   - `Alert` en la página solo para estados que reemplazan contenido (no se pudo cargar una grilla o una vista previa), advertencias permanentes del contexto (p. ej. "coincide con Veraz") y errores de validación dentro de un modal o formulario abierto.
 
 ## Impresión (fuera del tema)
 

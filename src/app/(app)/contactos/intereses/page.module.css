@@ -1,0 +1,37 @@
+.pagina {
+  padding: 24px 24px 80px;
+}
+
+.tabla {
+  overflow-x: auto;
+  transition: opacity 120ms;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}
+
+.fila {
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.nombre.nombre {
+  color: var(--cs-texto);
+  font-weight: 500;
+}
+
+.doc.doc {
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+}
+
+.check.check {
+  width: 36px;
+}
+
+.detalle {
+  padding: 8px 0 16px 24px;
+}
+

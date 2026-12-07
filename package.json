@@ -31,6 +31,7 @@
     "ag-grid-react": "^35.2.1",
     "axios": "^1.16.0",
     "bcryptjs": "^3.0.3",
+    "croner": "11.0.0",
     "dayjs": "^1.11.20",
     "framer-motion": "^13.1.1",
     "jose": "^6.2.3",

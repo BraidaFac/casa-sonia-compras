@@ -1,0 +1,26 @@
+.unstyledButton1.unstyledButton1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  min-width: 110px;
+}
+
+.span1 {
+  width: 14px;
+  color: var(--cs-acento);
+}
+
+.div1 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 320px;
+}
+
+.unstyledButton2.unstyledButton2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+}

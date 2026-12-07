@@ -28,9 +28,13 @@ export async function proxy(request: NextRequest) {
     try {
       const secret = new TextEncoder().encode(process.env.JWT_SECRET);
       const { payload } = await jwtVerify(token, secret);
-      // Guard para rol Empleado Básico (solo Existencias)
+      // Intereses, Créditos y Recategorización de Contactos: solo Admin y Manager (las APIs las cubre withAuth)
+      if (["/contactos/intereses", "/contactos/creditos", "/contactos/recategorizacion"].some((p) => pathname.startsWith(p)) && payload.role !== "ADMIN" && payload.role !== "MANAGER") {
+        return NextResponse.redirect(new URL("/contactos", request.url));
+      }
+      // Guard para rol Empleado Básico (Existencias, Promociones y Contactos)
       if (payload.role === "EMPLEADO_BASICO") {
-        const allowed = ["/existencias", "/promociones-vigentes", "/api/existencias", "/api/config/vigentes", "/api/search-history", "/api/auth/"].some(
+        const allowed = ["/existencias", "/promociones-vigentes", "/contactos", "/api/existencias", "/api/config/vigentes", "/api/search-history", "/api/contactos", "/api/auth/"].some(
           (prefix) => pathname.startsWith(prefix)
         );
         if (!allowed) {
@@ -41,9 +45,9 @@ export async function proxy(request: NextRequest) {
         }
       }
 
-      // Guard para rol Tesorero (solo Tesorería)
+      // Guard para rol Tesorero (Tesorería y Contactos)
       if (payload.role === "TESORERO") {
-        const allowed = ["/tesoreria", "/api/tesoreria", "/api/auth/"].some((prefix) => pathname.startsWith(prefix));
+        const allowed = ["/tesoreria", "/api/tesoreria", "/contactos", "/api/contactos", "/api/auth/"].some((prefix) => pathname.startsWith(prefix));
         if (!allowed) {
           if (pathname.startsWith("/api/")) {
             return NextResponse.json({ error: "Sin permisos" }, { status: 403 });

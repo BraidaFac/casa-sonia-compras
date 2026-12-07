@@ -13,6 +13,7 @@ import { BancoModal, BancoIcono } from "@/components/config/BancoModal";
 import { DescuentoModal } from "@/components/config/DescuentoModal";
 import { PromocionModal } from "@/components/config/PromocionModal";
 import { ConfigTesoreria } from "@/components/tesoreria/ConfigTesoreria";
+import { ConfigContactos } from "@/components/contactos/ConfigContactos";
 import type { MedioPagoRecord } from "@/components/config/MedioPagoModal";
 import type { BancoRecord } from "@/components/config/BancoModal";
 import type { DescuentoRecord } from "@/components/config/DescuentoModal";
@@ -98,7 +99,7 @@ function EmptyRow({ cols, msg }: { cols: number; msg: string }) {
 
 export default function ConfiguracionPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = use(searchParams);
-  const tabInicial = tab === "tesoreria" || tab === "estilos" ? tab : "medios";
+  const tabInicial = tab === "tesoreria" || tab === "contactos" || tab === "estilos" ? tab : "medios";
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: me, isLoading: loadingMe } = useCurrentEmployee();
@@ -284,6 +285,7 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
           <Tabs.Tab value="descuentos">Descuentos especiales</Tabs.Tab>
           <Tabs.Tab value="promociones">Promociones bancarias</Tabs.Tab>
           {me?.role === "ADMIN" && <Tabs.Tab value="tesoreria">Tesorería</Tabs.Tab>}
+          {me?.role === "ADMIN" && <Tabs.Tab value="contactos">Contactos</Tabs.Tab>}
           {me?.role === "ADMIN" && <Tabs.Tab value="estilos">Estilos</Tabs.Tab>}
         </Tabs.List>
 
@@ -513,6 +515,13 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
         {me?.role === "ADMIN" && (
           <Tabs.Panel value="tesoreria" keepMounted={false}>
             <ConfigTesoreria />
+          </Tabs.Panel>
+        )}
+
+        {/* ── CONTACTOS (solo ADMIN) ─────────────────────────────────────── */}
+        {me?.role === "ADMIN" && (
+          <Tabs.Panel value="contactos" keepMounted={false}>
+            <ConfigContactos />
           </Tabs.Panel>
         )}
 

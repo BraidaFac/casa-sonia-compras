@@ -1,0 +1,49 @@
+/* Constantes de estilo compartidas */
+.kTh {
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--cs-texto-atenuado);
+  font-weight: 500;
+  font-size: var(--cs-tam-etiqueta);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.kTd {
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.kThNum.kThNum {
+  text-align: right;
+}
+
+.kNum {
+  text-align: right;
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+}
+
+.kSection {
+  background: var(--cs-superficie);
+  border: 1px solid var(--cs-borde);
+  border-radius: calc(var(--cs-radio-medio) + 2px);
+  padding: 16px;
+}
+
+.kH2 {
+  font-family: var(--cs-titulo-fuente);
+  font-size: var(--cs-tam-titulo-seccion);
+  font-weight: 700;
+  margin: 0;
+  color: var(--cs-texto);
+}
+
+.button1 {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}

@@ -36,25 +36,33 @@ model Employee {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  createdOrders                   Order[]              @relation("OrderCreatedBy")
-  confirmedOrders                 Order[]              @relation("OrderConfirmedBy")
-  createdInventories              Inventory[]          @relation("InventoryCreatedBy")
-  confirmedInventories            Inventory[]          @relation("InventoryConfirmedBy")
+  createdOrders                   Order[]                     @relation("OrderCreatedBy")
+  confirmedOrders                 Order[]                     @relation("OrderConfirmedBy")
+  createdInventories              Inventory[]                 @relation("InventoryCreatedBy")
+  confirmedInventories            Inventory[]                 @relation("InventoryConfirmedBy")
   searchHistory                   SearchHistory[]
-  mediosPagoCreados               MedioPago[]          @relation("MedioPagoCreador")
-  bancosCreados                   Banco[]              @relation("BancoCreador")
-  descuentosCreados               DescuentoEspecial[]  @relation("DescuentoCreador")
-  promocionesCreadas              PromocionBancaria[]  @relation("PromoCreador")
-  tesoreriaOperacionesCreadas     TesoreriaOperacion[] @relation("TesoreriaOperacionCreador")
-  tesoreriaOperacionesConfirmadas TesoreriaOperacion[] @relation("TesoreriaOperacionConfirmador")
-  tesoreriaOperacionesAnuladas    TesoreriaOperacion[] @relation("TesoreriaOperacionAnulador")
-  tesoreriaEventos                TesoreriaEvento[]    @relation("TesoreriaEventoEmpleado")
-  tesoreriaAdjuntos               TesoreriaAdjunto[]   @relation("TesoreriaAdjuntoCreador")
-  tesoreriaDiariosCreados         TesoreriaDiario[]    @relation("TesoreriaDiarioCreador")
-  tesoreriaCuentasCreadas         TesoreriaCuenta[]    @relation("TesoreriaCuentaCreador")
-  tesoreriaConfigCreada           TesoreriaConfig[]    @relation("TesoreriaConfigCreador")
-  estilosConfigCreada             EstilosConfig[]      @relation("EstilosConfigCreador")
-  fuentesSubidas                  FuenteSubida[]       @relation("FuenteSubidaCreador")
+  mediosPagoCreados               MedioPago[]                 @relation("MedioPagoCreador")
+  bancosCreados                   Banco[]                     @relation("BancoCreador")
+  descuentosCreados               DescuentoEspecial[]         @relation("DescuentoCreador")
+  promocionesCreadas              PromocionBancaria[]         @relation("PromoCreador")
+  tesoreriaOperacionesCreadas     TesoreriaOperacion[]        @relation("TesoreriaOperacionCreador")
+  tesoreriaOperacionesConfirmadas TesoreriaOperacion[]        @relation("TesoreriaOperacionConfirmador")
+  tesoreriaOperacionesAnuladas    TesoreriaOperacion[]        @relation("TesoreriaOperacionAnulador")
+  tesoreriaEventos                TesoreriaEvento[]           @relation("TesoreriaEventoEmpleado")
+  tesoreriaAdjuntos               TesoreriaAdjunto[]          @relation("TesoreriaAdjuntoCreador")
+  tesoreriaDiariosCreados         TesoreriaDiario[]           @relation("TesoreriaDiarioCreador")
+  tesoreriaCuentasCreadas         TesoreriaCuenta[]           @relation("TesoreriaCuentaCreador")
+  tesoreriaConfigCreada           TesoreriaConfig[]           @relation("TesoreriaConfigCreador")
+  contactosConfigCreada           ContactosConfig[]           @relation("ContactosConfigCreador")
+  verazConsultas                  VerazConsulta[]             @relation("VerazConsultaCreador")
+  contactoAltas                   ContactoAlta[]              @relation("ContactoAltaCreador")
+  contactoAltasFirmadas           ContactoAlta[]              @relation("ContactoAltaFirmante")
+  contactoEventos                 ContactoEvento[]            @relation("ContactoEventoCreador")
+  interesEjecuciones              InteresEjecucion[]          @relation("InteresEjecucionCreador")
+  creditoEjecuciones              CreditoEjecucion[]          @relation("CreditoEjecucionCreador")
+  recategorizacionEjecuciones     RecategorizacionEjecucion[] @relation("RecategorizacionEjecucionCreador")
+  estilosConfigCreada             EstilosConfig[]             @relation("EstilosConfigCreador")
+  fuentesSubidas                  FuenteSubida[]              @relation("FuenteSubidaCreador")
 
   @@map("employees")
 }
@@ -248,26 +256,26 @@ enum TesoreriaCuentaUso {
 }
 
 model TesoreriaOperacion {
-  id              Int               @id @default(autoincrement())
+  id              Int                @id @default(autoincrement())
   tipo            TesoreriaTipo
-  estado          TesoreriaEstado   @default(BORRADOR)
-  fechaContable   DateTime          @map("fecha_contable") @db.Date
-  contactoId      Int?              @map("contacto_id") // res.partner de Odoo
-  contactoNombre  String?           @map("contacto_nombre")
-  observacion     String?           @db.Text
-  total           Decimal           @default(0) @db.Decimal(14, 2)
+  estado          TesoreriaEstado    @default(BORRADOR)
+  fechaContable   DateTime           @map("fecha_contable") @db.Date
+  contactoId      Int?               @map("contacto_id") // res.partner de Odoo
+  contactoNombre  String?            @map("contacto_nombre")
+  observacion     String?            @db.Text
+  total           Decimal            @default(0) @db.Decimal(14, 2)
   datos           Json // detalle por tipo: medios, cheques, líneas de cuenta, factura
-  error           String?           @db.Text
-  creadoPorId     Int               @map("creado_por_id")
-  creadoPor       Employee          @relation("TesoreriaOperacionCreador", fields: [creadoPorId], references: [id])
-  confirmadoPorId Int?              @map("confirmado_por_id")
-  confirmadoPor   Employee?         @relation("TesoreriaOperacionConfirmador", fields: [confirmadoPorId], references: [id])
-  confirmadoEn    DateTime?         @map("confirmado_en")
-  anuladoPorId    Int?              @map("anulado_por_id")
-  anuladoPor      Employee?         @relation("TesoreriaOperacionAnulador", fields: [anuladoPorId], references: [id])
-  anuladoEn       DateTime?         @map("anulado_en")
-  creadoEn        DateTime          @default(now()) @map("creado_en")
-  actualizadoEn   DateTime          @updatedAt @map("actualizado_en")
+  error           String?            @db.Text
+  creadoPorId     Int                @map("creado_por_id")
+  creadoPor       Employee           @relation("TesoreriaOperacionCreador", fields: [creadoPorId], references: [id])
+  confirmadoPorId Int?               @map("confirmado_por_id")
+  confirmadoPor   Employee?          @relation("TesoreriaOperacionConfirmador", fields: [confirmadoPorId], references: [id])
+  confirmadoEn    DateTime?          @map("confirmado_en")
+  anuladoPorId    Int?               @map("anulado_por_id")
+  anuladoPor      Employee?          @relation("TesoreriaOperacionAnulador", fields: [anuladoPorId], references: [id])
+  anuladoEn       DateTime?          @map("anulado_en")
+  creadoEn        DateTime           @default(now()) @map("creado_en")
+  actualizadoEn   DateTime           @updatedAt @map("actualizado_en")
   pasos           TesoreriaPaso[]
   eventos         TesoreriaEvento[]
   adjuntos        TesoreriaAdjunto[]
@@ -377,6 +385,182 @@ model TesoreriaConfig {
   actualizadoEn           DateTime @updatedAt @map("actualizado_en")
 
   @@map("tesoreria_config")
+}
+
+// ─── Contactos ──────────────────────────────────────────────────────────────
+
+// Fila única (id = 1): reglas de crédito y etiquetas. `datos` = ReglasCredito (src/lib/contactosConfig.ts)
+model ContactosConfig {
+  id            Int      @id @default(1)
+  datos         Json
+  creadoPorId   Int      @map("creado_por_id")
+  creadoPor     Employee @relation("ContactosConfigCreador", fields: [creadoPorId], references: [id])
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  @@map("contactos_config")
+}
+
+// Cada consulta a Veraz (se paga): se guarda aunque el alta se abandone y se reutiliza mientras esté vigente.
+model VerazConsulta {
+  id          Int            @id @default(autoincrement())
+  documento   String // solo dígitos
+  sexo        String? // M | F; null = empresa
+  estado      String // OK | SIN_DATOS | ERROR
+  informe     Json?
+  pdf         Bytes?         @db.LongBlob
+  error       String?        @db.Text
+  creadoPorId Int            @map("creado_por_id")
+  creadoPor   Employee       @relation("VerazConsultaCreador", fields: [creadoPorId], references: [id])
+  creadoEn    DateTime       @default(now()) @map("creado_en")
+  altas       ContactoAlta[]
+
+  @@index([documento, creadoEn])
+  @@map("veraz_consultas")
+}
+
+// Alta en curso: guarda lo que Odoo ya devolvió para que reintentar no duplique.
+model ContactoAlta {
+  id            Int            @id @default(autoincrement())
+  estado        String         @default("PENDIENTE") // PENDIENTE | LISTA
+  documento     String
+  datos         Json // datos cargados + evaluación
+  consultaId    Int?           @map("consulta_id")
+  consulta      VerazConsulta? @relation(fields: [consultaId], references: [id])
+  partnerId     Int?           @map("partner_id")
+  adjuntoId     Int?           @map("adjunto_id")
+  error         String?        @db.Text
+  creadoPorId   Int            @map("creado_por_id")
+  creadoPor     Employee       @relation("ContactoAltaCreador", fields: [creadoPorId], references: [id])
+  firmadoPorId  Int?           @map("firmado_por_id") // empleado que confirmó el alta con su contraseña
+  firmadoPor    Employee?      @relation("ContactoAltaFirmante", fields: [firmadoPorId], references: [id])
+  creadoEn      DateTime       @default(now()) @map("creado_en")
+  actualizadoEn DateTime       @updatedAt @map("actualizado_en")
+
+  @@map("contacto_altas")
+}
+
+// Historial por contacto de Odoo: alta, consulta, cambio de límite o etiquetas.
+model ContactoEvento {
+  id          Int      @id @default(autoincrement())
+  partnerId   Int      @map("partner_id")
+  tipo        String // ALTA | CONSULTA_VERAZ | LIMITE | ETIQUETAS | EXENCION_INTERES
+  anterior    String?  @db.Text
+  nuevo       String?  @db.Text
+  motivo      String?  @db.Text
+  creadoPorId Int      @map("creado_por_id")
+  creadoPor   Employee @relation("ContactoEventoCreador", fields: [creadoPorId], references: [id])
+  creadoEn    DateTime @default(now()) @map("creado_en")
+
+  @@index([partnerId])
+  @@map("contacto_eventos")
+}
+
+// Corrida de la reversión de intereses de contactos exentos (automática o manual). Hace de lock: una sola EN_CURSO.
+model InteresEjecucion {
+  id            Int                @id @default(autoincrement())
+  origen        String // AUTOMATICA | MANUAL
+  estado        String             @default("EN_CURSO") // EN_CURSO | OK | CON_ERRORES | NO_REALIZADA | ABANDONADA
+  revertidos    Int                @default(0)
+  omitidos      Int                @default(0)
+  errores       Int                @default(0)
+  importeTotal  Decimal            @default(0) @map("importe_total") @db.Decimal(14, 2)
+  motivo        String?            @db.Text
+  fin           DateTime?
+  creadoPorId   Int?               @map("creado_por_id") // null = automática
+  creadoPor     Employee?          @relation("InteresEjecucionCreador", fields: [creadoPorId], references: [id])
+  creadoEn      DateTime           @default(now()) @map("creado_en")
+  actualizadoEn DateTime           @updatedAt @map("actualizado_en")
+  reversiones   InteresReversion[]
+
+  @@index([estado])
+  @@map("interes_ejecuciones")
+}
+
+// Resultado por interés de Odoo. moveId único: un interés se revierte una sola vez.
+model InteresReversion {
+  id            Int              @id @default(autoincrement())
+  moveId        Int              @unique @map("move_id")
+  comprobante   String
+  partnerId     Int              @map("partner_id")
+  contacto      String
+  importe       Decimal          @db.Decimal(14, 2)
+  estado        String // EN_PROCESO | REVERTIDO | OMITIDO | ERROR
+  reversionId   Int?             @map("reversion_id")
+  motivo        String?          @db.Text // motivo de omisión o error
+  ejecucionId   Int              @map("ejecucion_id") // última ejecución que lo procesó
+  ejecucion     InteresEjecucion @relation(fields: [ejecucionId], references: [id])
+  creadoEn      DateTime         @default(now()) @map("creado_en")
+  actualizadoEn DateTime         @updatedAt @map("actualizado_en")
+
+  @@index([ejecucionId])
+  @@map("interes_reversiones")
+}
+
+// Corrida de la aplicación de créditos de clientes (automática o manual). Hace de lock: una sola EN_CURSO.
+model CreditoEjecucion {
+  id                  Int                 @id @default(autoincrement())
+  origen              String // AUTOMATICA | MANUAL
+  estado              String              @default("EN_CURSO") // EN_CURSO | OK | CON_ERRORES | NO_REALIZADA | ABANDONADA
+  contactos           Int                 @default(0)
+  aplicaciones        Int                 @default(0)
+  errores             Int                 @default(0)
+  importeTotal        Decimal             @default(0) @map("importe_total") @db.Decimal(14, 2)
+  motivo              String?             @db.Text
+  fin                 DateTime?
+  creadoPorId         Int?                @map("creado_por_id") // null = automática
+  creadoPor           Employee?           @relation("CreditoEjecucionCreador", fields: [creadoPorId], references: [id])
+  creadoEn            DateTime            @default(now()) @map("creado_en")
+  actualizadoEn       DateTime            @updatedAt @map("actualizado_en")
+  aplicacionesDetalle CreditoAplicacion[]
+
+  @@index([estado])
+  @@map("credito_ejecuciones")
+}
+
+// Conciliación crédito ↔ cuota hecha (o fallida) en una ejecución. Odoo es la fuente de verdad de los saldos.
+model CreditoAplicacion {
+  id                 Int              @id @default(autoincrement())
+  ejecucionId        Int              @map("ejecucion_id")
+  ejecucion          CreditoEjecucion @relation(fields: [ejecucionId], references: [id])
+  partnerId          Int              @map("partner_id")
+  contacto           String
+  creditoLineId      Int?             @map("credito_line_id")
+  creditoComprobante String?          @map("credito_comprobante")
+  deudaLineId        Int?             @map("deuda_line_id")
+  deudaComprobante   String?          @map("deuda_comprobante")
+  vencimiento        String? // AAAA-MM-DD de la cuota
+  importe            Decimal          @default(0) @db.Decimal(14, 2)
+  estado             String // APLICADO | ERROR
+  error              String?          @db.Text
+  creadoEn           DateTime         @default(now()) @map("creado_en")
+
+  @@index([ejecucionId])
+  @@map("credito_aplicaciones")
+}
+
+// ─── Estilos ────────────────────────────────────────────────────────────────
+
+// Fila única (id = 1): overrides del tema global. `datos` = Overrides (src/lib/estilosTema.ts); solo tokens que difieren del default.
+// Corrida de la recategorización automática por inactividad (programada o "Recategorizar ahora"). Hace de lock: una sola EN_CURSO.
+model RecategorizacionEjecucion {
+  id            Int       @id @default(autoincrement())
+  origen        String // AUTOMATICA | MANUAL
+  estado        String    @default("EN_CURSO") // EN_CURSO | OK | CON_ERRORES | NO_REALIZADA | ABANDONADA
+  etiquetaId    Int?      @map("etiqueta_id")
+  cambiados     Int       @default(0)
+  omitidos      Int       @default(0)
+  errores       Int       @default(0)
+  detalle       Json? // [{ partnerId, contacto, anterior: number[], estado: "CAMBIADO" | "ERROR", motivo? }]
+  motivo        String?   @db.Text
+  fin           DateTime?
+  creadoPorId   Int?      @map("creado_por_id") // null = automática
+  creadoPor     Employee? @relation("RecategorizacionEjecucionCreador", fields: [creadoPorId], references: [id])
+  creadoEn      DateTime  @default(now()) @map("creado_en")
+  actualizadoEn DateTime  @updatedAt @map("actualizado_en")
+
+  @@index([estado])
+  @@map("recategorizacion_ejecuciones")
 }
 
 model EstilosConfig {

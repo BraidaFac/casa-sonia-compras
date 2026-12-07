@@ -21,6 +21,10 @@ services:
       NEXT_PUBLIC_DEFAULT_PRICE_COEFICIENTE: "2.2"
       OPENROUTER_API_KEY: ""
       OPENROUTER_MODEL: ""
+      CONTACTOS_ODOO_ESCRITURA: "0"
+      CONTACTOS_INTERESES_CRON: "0"   # "1" para revertir intereses de exentos a las 3:00
+      CONTACTOS_CREDITOS_CRON: "0"    # "1" para aplicar créditos a facturas a las 3:30
+      CONTACTOS_RECATEGORIZACION_CRON: "0"   # "1" para recategorizar clientes inactivos a las 4:00
       GOOGLE_OAUTH_CLIENT_ID: ""
       GOOGLE_OAUTH_CLIENT_SECRET: ""
       GOOGLE_OAUTH_REFRESH_TOKEN: ""

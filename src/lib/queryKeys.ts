@@ -54,6 +54,23 @@ export const queryKeys = {
   stock: (templateId: number) => ["stock", templateId] as const,
 
   // ─── Tesorería ───────────────────────────────────────────────────────────
+  contactos: {
+    all: () => ["contactos"] as const,
+    config: () => ["contactos", "config"] as const,
+    catalogosAlta: () => ["contactos", "catalogos-alta"] as const,
+    listado: (params: string) => ["contactos", "listado", params] as const,
+    ficha: (id: number) => ["contactos", "ficha", id] as const,
+    resumen: (id: number, desde: string, hasta: string) => ["contactos", "resumen", id, desde, hasta] as const,
+    articulos: (id: number, moveId: number) => ["contactos", "articulos", id, moveId] as const,
+    seleccion: (params: string) => ["contactos", "seleccion", params] as const,
+    interesesPrevia: () => ["contactos", "intereses", "previa"] as const,
+    interesesEjecuciones: () => ["contactos", "intereses", "ejecuciones"] as const,
+    creditosPrevia: () => ["contactos", "creditos", "previa"] as const,
+    creditosEjecuciones: () => ["contactos", "creditos", "ejecuciones"] as const,
+    recategorizacionPrevia: () => ["contactos", "recategorizacion", "previa"] as const,
+    recategorizacionEjecuciones: () => ["contactos", "recategorizacion", "ejecuciones"] as const,
+  },
+
   estilos: {
     config: () => ["estilos", "config"] as const,
   },

@@ -2,13 +2,14 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Tooltip } from "@mantine/core";
-import { ClipboardList, Store, Package, Search, ChevronLeft, ChevronRight, Users, LogOut, Settings, Tag, Landmark } from "lucide-react";
+import { ClipboardList, Store, Package, Search, ChevronLeft, ChevronRight, Users, LogOut, Settings, Tag, Landmark, Contact } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/auth";
 import { MQ_TABLET } from "@/lib/breakpoints";
 import s from "./Sidebar.module.css";
 
 const NAV_ITEMS_TOP = [
   { href: "/existencias", label: "Existencias", icon: Search },
+  { href: "/contactos", label: "Contactos", icon: Contact },
   { href: "/promociones-vigentes", label: "Promociones", icon: Tag },
   { href: "/orders", label: "Órdenes", icon: ClipboardList },
   { href: "/inventario", label: "Inventario", icon: Package },
@@ -122,9 +123,9 @@ export function Sidebar({ initialRole, initialName }: { initialRole?: string; in
       <nav className={s.nav}>
         {NAV_ITEMS_TOP.filter((it) => {
           if (role === "EMPLEADO_BASICO") {
-            return it.href === "/existencias" || it.href === "/promociones-vigentes";
+            return it.href === "/existencias" || it.href === "/promociones-vigentes" || it.href === "/contactos";
           }
-          if (role === "TESORERO") return it.href === "/tesoreria";
+          if (role === "TESORERO") return it.href === "/tesoreria" || it.href === "/contactos";
           if (it.href === "/tesoreria") return role === "ADMIN";
           return true;
         }).map(({ href, label, icon }) => item(href, label, icon))}

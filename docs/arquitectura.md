@@ -38,14 +38,14 @@ docs/                      esta documentación
 ## Autenticación y permisos
 
 - Login contra `employees` (bcrypt) → JWT HS256 de 365 días en cookie httpOnly `auth_token` con `employeeId`, `username`, `name`, `role`.
-- `src/proxy.ts`: exige token en todo salvo `/login`, `/api/auth/*` y estáticos; aplica bloqueos por prefijo para `EMPLEADO_BASICO` y `TESORERO` (allowlist), `MANAGER` (bloquea Tesorería) y `EMPLEADO` (bloquea `/empleados` y Tesorería).
+- `src/proxy.ts`: redirige a `/contactos` a quien no sea `ADMIN`/`MANAGER` en `/contactos/intereses`, `/contactos/creditos` y `/contactos/recategorizacion`; exige token en todo salvo `/login`, `/api/auth/*` y estáticos; aplica bloqueos por prefijo para `EMPLEADO_BASICO` y `TESORERO` (allowlist; ambos incluyen Contactos), `MANAGER` (bloquea Tesorería) y `EMPLEADO` (bloquea `/empleados` y Tesorería).
 - API: `withAuth(handler, { roles })` (`src/lib/withAuth.ts`) → 401 sin sesión, 403 si el rol no está. `requireRole` en `lib/auth.ts` existe pero no se usa.
 - Menú: filtros en `src/components/layout/Sidebar.tsx`.
 - **Agregar una sección nueva implica tocar las tres capas**: proxy (si algún rol no debe entrar), `withAuth` en cada ruta y el Sidebar.
 
 ### Matriz de permisos
 
-A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Empleado"), T = TESORERO ("Tesorero"). "Todos" = cualquier autenticado salvo T: el proxy deja a T solo en `/tesoreria/**`, `/api/tesoreria/**` y `/api/auth/*`.
+A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Empleado"), T = TESORERO ("Tesorero"). "Todos" = cualquier autenticado salvo T: el proxy deja a T solo en `/tesoreria/**`, `/api/tesoreria/**`, `/contactos/**`, `/api/contactos/**` y `/api/auth/*`.
 
 **Páginas**
 
@@ -58,6 +58,11 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /tesoreria/extracto | ✓ | — | — | — | ✓ |
 | /tesoreria/resumen | ✓ | — | — | — | ✓ |
 | /configuracion → pestaña Tesorería | ✓ | — | — | — | — |
+| /contactos, /contactos/nuevo, /contactos/[id] | ✓ | ✓ | ✓ | ✓ | ✓ |
+| /contactos/intereses (exentos y reversión de intereses) | ✓ | ✓ | — | — | — |
+| /contactos/creditos (aplicación de créditos a facturas) | ✓ | ✓ | — | — | — |
+| /contactos/recategorizacion (etiquetas en lote y automática por inactividad) | ✓ | ✓ | — | — | — |
+| /configuracion → pestaña Contactos | ✓ | — | — | — | — |
 | /configuracion → pestaña Estilos | ✓ | — | — | — | — |
 
 **API**
@@ -83,6 +88,16 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /api/cache/clear | POST | A |
 | /api/tesoreria/** | todos | A, T |
 | /api/tesoreria/config | PUT | A |
+| /api/contactos, /api/contactos/[id] (+ resumen, articulos, adjunto, reconsultar) | GET/POST | Todos (incluido T) |
+| /api/contactos/alta/** | POST | Todos (incluido T) |
+| /api/contactos/[id]/credito | PATCH | A |
+| /api/contactos/config | GET, PUT | A |
+| /api/contactos/seleccion (grillas de selección de clientes) | GET | A, M |
+| /api/contactos/exentos, /api/contactos/[id]/exencion-intereses | PUT | A, M |
+| /api/contactos/recategorizar | PUT | A, M |
+| /api/contactos/recategorizacion/** (previa, ejecutar, ejecuciones) | GET, POST | A, M |
+| /api/contactos/intereses/** (previa, ejecutar, ejecuciones) | GET, POST | A, M |
+| /api/contactos/creditos/** (previa, ejecutar, ejecuciones) | GET, POST | A, M |
 | /api/config/estilos | GET, PUT, DELETE | A |
 | /api/config/estilos/fuentes, /api/config/estilos/fuentes/[id] | GET, POST / DELETE | A |
 | /uploads/fuentes/* (archivos de fuentes subidas) | GET | Público (los usa `/login`) |
@@ -91,6 +106,13 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 
 Al montar el layout autenticado, `AppInitGate` usa `useArranque` (`src/hooks/useArranque.ts`) para precargar los datos de referencia de Odoo (Tier A, `staleTime: Infinity`) agrupados en 6 etapas (`src/lib/arranque.ts`). Mientras tanto muestra la pantalla de carga (`src/components/arranque/`): una etapa se ve completa solo cuando sus queries resolvieron, con un tiempo mínimo por etapa. Con el caché caliente no se muestra. La sección pedida se monta al cierre. Comportamiento: `openspec/specs/arranque`.
 
+## Tareas programadas
+
+`src/instrumentation.ts` registra con `croner` (solo runtime Node y si `CONTACTOS_INTERESES_CRON=1`) la reversión de intereses de contactos exentos todas las noches a las 3:00 (America/Argentina/Buenos_Aires); `CONTACTOS_INTERESES_CRON_EXPR` cambia la expresión (útil en dev, p. ej. `* * * * *`). La app corre en un solo contenedor; el lock en `InteresEjecucion` evita dos corridas a la vez igual. Comportamiento: `openspec/specs/contactos-intereses`.
+
+También registra (si `CONTACTOS_CREDITOS_CRON=1`) la aplicación de créditos de clientes a las 3:30: concilia cada crédito abierto de la cuenta a cobrar (pagos, notas de crédito, saldos iniciales) contra las cuotas de `out_invoice` por vencimiento, salteando intereses de exentos y débitos `entry`, y actualiza `x_studio_creditos_por_aplicar` como el `ir.cron` «Créditos» de Odoo. `CONTACTOS_CREDITOS_CRON_EXPR` cambia la expresión; lock en `CreditoEjecucion`. Comportamiento: `openspec/specs/contactos-creditos`.
+
+También registra (si `CONTACTOS_RECATEGORIZACION_CRON=1`) la recategorización automática a las 4:00: a los clientes (sin proveedores) cuya última factura de cliente confirmada tiene un año o más les deja como única etiqueta la configurada en Configuración › Contactos; sin etiqueta configurada la corrida queda "no realizada". La última factura excluye el diario de intereses (sus `INTER/…` son `out_invoice`) y las notas de crédito. `CONTACTOS_RECATEGORIZACION_CRON_EXPR` cambia la expresión; lock en `RecategorizacionEjecucion`. Comportamiento: `openspec/specs/contactos-recategorizacion`.
 
 ## Integración con Odoo
 
@@ -100,8 +122,9 @@ Al montar el layout autenticado, `AppInitGate` usa `useArranque` (`src/hooks/use
   - `odooOrderCreation.ts`: confirmación completa de una orden, con rollback parcial.
   - `odooArticleUpdate.ts`: edición de artículos de órdenes confirmadas.
   - `odooExistencias.ts`: lookups de Existencias (ubicaciones internas cacheadas 12 h en memoria).
+  - `odooContactos.ts`: Contactos (listado con saldos cacheado 5 min, ficha, búsqueda por documento, alta, exención y reversión de intereses, créditos abiertos y conciliación, última factura y etiquetas). Escribe solo con `CONTACTOS_ODOO_ESCRITURA=1`.
   - `productCache.ts`: metadatos de atributos (Color, Marca, Tipo, Talle) cacheados 4,5 h en memoria; `POST /api/cache/clear` los limpia.
-- Campos custom de Odoo Studio en uso: `x_studio_sucursal`, `x_studio_compradores2_1` (purchase.order), `x_studio_color_base`, `x_studio_equivalencias` (product.attribute.value).
+- Campos custom de Odoo Studio en uso: `x_studio_exento_interes` (res.partner, obligatorio para Intereses), `x_studio_creditos_por_aplicar` (res.partner, lo mantienen el `ir.cron` «Créditos» de Odoo y la aplicación de créditos), `x_studio_score_veraz`, `x_studio_fecha_consulta_veraz` (res.partner; si no existen, el score queda solo en la app), `x_studio_sucursal`, `x_studio_compradores2_1` (purchase.order), `x_studio_color_base`, `x_studio_equivalencias` (product.attribute.value).
 - Odoo es la fuente de verdad de productos, stock y órdenes confirmadas. La base local guarda borradores, empleados, historial de búsquedas, conteos y configuración comercial.
 
 ## Base de datos local
@@ -115,12 +138,15 @@ Al montar el layout autenticado, `AppInitGate` usa `useArranque` (`src/hooks/use
 | `MedioPago`, `Banco`, `DescuentoEspecial`, `PromocionBancaria` | configuración comercial |
 | `EstilosConfig` | tema global (fila única, solo los tokens que difieren del default) |
 | `FuenteSubida` | fuentes subidas por el admin; archivo en `public/uploads/fuentes/` |
+| `InteresEjecucion`, `InteresReversion` | corridas de la reversión de intereses (también lock entre cron y manual) y resultado por interés de Odoo |
+| `RecategorizacionEjecucion` | corridas de la recategorización automática (también lock), con las etiquetas anteriores de cada cliente en `detalle` |
+| `CreditoEjecucion`, `CreditoAplicacion` | corridas de la aplicación de créditos (también lock) y cada conciliación crédito ↔ cuota |
 
 Convención para modelos nuevos: nombres en español, `creadoPorId` / `creadoEn` / `actualizadoEn`, `@@map` a snake_case.
 
 ## Servicios externos (variables de entorno)
 
-Ver `.env.example`. `DATABASE_URL`, `JWT_SECRET`, `ODOO_URL`/`ODOO_DB`/`ODOO_API_KEY`, `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` (descripciones y HEX con IA), `DEFAULT_PRICE_COEFICIENTE` y `NEXT_PUBLIC_DEFAULT_PRICE_COEFICIENTE` (coeficiente costo→venta, 2.2). Las variables `GOOGLE_*` están declaradas pero **la sincronización con Google Drive no está implementada** (`api/drive-image` y `api/upload-image` son carpetas vacías).
+Ver `.env.example`. `DATABASE_URL`, `JWT_SECRET`, `ODOO_URL`/`ODOO_DB`/`ODOO_API_KEY`, `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` (descripciones y HEX con IA), `DEFAULT_PRICE_COEFICIENTE` y `NEXT_PUBLIC_DEFAULT_PRICE_COEFICIENTE` (coeficiente costo→venta, 2.2), `CONTACTOS_ODOO_ESCRITURA` (escrituras de Contactos en Odoo), `CONTACTOS_INTERESES_CRON` / `CONTACTOS_INTERESES_CRON_EXPR` (reversión automática de intereses), `CONTACTOS_CREDITOS_CRON` / `CONTACTOS_CREDITOS_CRON_EXPR` (aplicación automática de créditos), `CONTACTOS_RECATEGORIZACION_CRON` / `CONTACTOS_RECATEGORIZACION_CRON_EXPR` (recategorización automática). Las variables `GOOGLE_*` están declaradas pero **la sincronización con Google Drive no está implementada** (`api/drive-image` y `api/upload-image` son carpetas vacías).
 
 ## Deuda conocida
 

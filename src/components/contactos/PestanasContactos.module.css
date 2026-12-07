@@ -1,0 +1,25 @@
+.pestanas {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.pestana {
+  padding: 6px 12px;
+  margin-bottom: -1px;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  color: var(--cs-texto-secundario);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.pestana:hover {
+  color: var(--cs-texto);
+}
+
+.pestana[data-activa] {
+  font-weight: 600;
+  color: var(--cs-texto);
+  border-bottom-color: var(--cs-acento);
+}
