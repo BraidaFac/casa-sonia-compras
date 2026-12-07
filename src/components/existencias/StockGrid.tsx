@@ -2,6 +2,7 @@
 import { Text } from "@mantine/core";
 import { LETTER_SIZES } from "@/lib/sizes";
 import type { ExistenciasVariant, ExistenciasLocation, ExistenciasStockCell } from "@/types";
+import css from "./StockGrid.module.css";
 
 interface StockGridProps {
   variants: ExistenciasVariant[];
@@ -88,7 +89,7 @@ export function StockGrid({
 
   if (filteredVariants.length === 0 && warehouseRows.length === 0) {
     return (
-      <div style={{ padding: 24, textAlign: "center" }}>
+      <div className={css.div1}>
         <Text c="dimmed" size="sm">
           Sin datos de stock
         </Text>
@@ -96,8 +97,8 @@ export function StockGrid({
     );
   }
 
-  const headerBg = "var(--surface)";
-  const borderColor = "var(--border)";
+  const headerBg = "var(--cs-superficie)";
+  const borderColor = "var(--cs-borde)";
   const cellMinW = 56;
 
   function getCellStyle(
@@ -106,8 +107,8 @@ export function StockGrid({
   ): React.CSSProperties {
     if (qty === null) {
       return {
-        background: "color-mix(in srgb, var(--bg) 60%, transparent)",
-        color: "var(--text3)",
+        background: "color-mix(in srgb, var(--cs-fondo) 60%, transparent)",
+        color: "var(--cs-texto-atenuado)",
         opacity: 0.4,
       };
     }
@@ -129,55 +130,26 @@ export function StockGrid({
     }
     return {
       background: "transparent",
-      color: "var(--text3)",
+      color: "var(--cs-texto-atenuado)",
     };
   }
 
   return (
-    <div style={{ overflowX: "auto", overflowY: "auto", maxHeight: "calc(100vh - 320px)" }}>
-      <table style={{ borderCollapse: "collapse", minWidth: "100%", fontSize: 13 }}>
+    <div className={css.div2}>
+      <table className={css.table1}>
         <thead>
           <tr
-            style={{
-              background: headerBg,
-              position: "sticky",
-              top: 0,
-              zIndex: 1,
-            }}
+            className={css.tr1} style={{ background: headerBg }}
           >
             <th
-              style={{
-                padding: "8px 16px",
-                textAlign: "left",
-                borderBottom: `1px solid ${borderColor}`,
-                fontWeight: 600,
-                color: "var(--text2)",
-                fontSize: 11,
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-                minWidth: 140,
-                position: "sticky",
-                left: 0,
-                background: headerBg,
-                zIndex: 2,
-              }}
+              className={css.th1} style={{ borderBottom: `1px solid ${borderColor}`, background: headerBg }}
             >
               Depósito
             </th>
             {sizes.map((size) => (
               <th
                 key={size}
-                style={{
-                  padding: "8px 8px",
-                  textAlign: "center",
-                  borderBottom: `1px solid ${borderColor}`,
-                  fontWeight: 600,
-                  color: "var(--text2)",
-                  fontSize: 11,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  minWidth: cellMinW,
-                }}
+                className={css.th2} style={{ borderBottom: `1px solid ${borderColor}`, minWidth: cellMinW }}
               >
                 {size}
               </th>
@@ -192,20 +164,11 @@ export function StockGrid({
                 background:
                   rowIdx % 2 === 0
                     ? "transparent"
-                    : "color-mix(in srgb, var(--surface) 40%, transparent)",
+                    : "color-mix(in srgb, var(--cs-superficie) 40%, transparent)",
               }}
             >
               <td
-                style={{
-                  padding: "7px 16px",
-                  borderBottom: `1px solid ${borderColor}`,
-                  color: "var(--text1)",
-                  fontWeight: 500,
-                  position: "sticky",
-                  left: 0,
-                  background: rowIdx % 2 === 0 ? "var(--bg)" : "var(--surface)",
-                  zIndex: 1,
-                }}
+                className={css.td1} style={{ borderBottom: `1px solid ${borderColor}`, background: rowIdx % 2 === 0 ? "var(--cs-fondo)" : "var(--cs-superficie)" }}
               >
                 {row.label}
               </td>
@@ -215,10 +178,9 @@ export function StockGrid({
                   return (
                     <td
                       key={size}
+                      className={css.celdaStock}
                       style={{
-                        padding: "7px 8px",
                         borderBottom: `1px solid ${borderColor}`,
-                        textAlign: "center",
                         ...getCellStyle(null, false),
                       }}
                     >
@@ -236,10 +198,9 @@ export function StockGrid({
                 return (
                   <td
                     key={size}
+                    className={css.celdaStock}
                     style={{
-                      padding: "7px 8px",
                       borderBottom: `1px solid ${borderColor}`,
-                      textAlign: "center",
                       ...getCellStyle(qty, isHighlighted),
                     }}
                   >

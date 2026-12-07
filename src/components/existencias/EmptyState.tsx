@@ -2,6 +2,7 @@
 import { Text } from "@mantine/core";
 import { ScanBarcode } from "lucide-react";
 import type { SearchHistoryEntry } from "@/types";
+import css from "./EmptyState.module.css";
 
 interface EmptyStateProps {
   recentEntries: SearchHistoryEntry[];
@@ -12,32 +13,14 @@ export function EmptyState({ recentEntries, onSelect }: EmptyStateProps) {
   if (recentEntries.length === 0) {
     return (
       <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "64px 24px",
-          gap: 12,
-        }}
+        className={css.div1}
       >
         <div
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 16,
-            background:
-              "color-mix(in srgb, var(--mantine-color-amber-6) 10%, transparent)",
-            border:
-              "1px solid color-mix(in srgb, var(--mantine-color-amber-6) 20%, transparent)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          className={css.div2}
         >
           <ScanBarcode size={28} color="var(--mantine-color-amber-5)" />
         </div>
-        <Text fw={600} size="lg" style={{ fontFamily: "var(--font-display)" }}>
+        <Text fw={600} size="lg" className={css.text1}>
           Consultá el stock
         </Text>
         <Text c="dimmed" size="sm" ta="center">
@@ -49,81 +32,47 @@ export function EmptyState({ recentEntries, onSelect }: EmptyStateProps) {
   }
 
   return (
-    <div style={{ padding: "24px" }}>
+    <div className={css.div3}>
       <Text
         size="xs"
         fw={600}
         c="dimmed"
         mb={12}
-        style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
+        className={css.text2}
       >
         Últimas consultas
       </Text>
       <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-          gap: 10,
-        }}
+        className={css.div4}
       >
         {recentEntries.slice(0, 5).map((entry) => (
           <button
             key={entry.id}
             onClick={() => onSelect(entry)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "10px 12px",
-              borderRadius: 8,
-              border: "1px solid var(--border)",
-              background: "var(--surface)",
-              cursor: "pointer",
-              textAlign: "left",
-              width: "100%",
-              transition: "border-color 100ms, background 100ms",
-            }}
+            className={css.button1}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = "var(--mantine-color-amber-6)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "var(--border)";
+              e.currentTarget.style.borderColor = "var(--cs-borde)";
             }}
           >
             {entry.thumbUrl ? (
               <img
                 src={entry.thumbUrl}
                 alt=""
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 4,
-                  objectFit: "cover",
-                  border: "1px solid var(--border)",
-                  flexShrink: 0,
-                }}
+                className={css.img1}
               />
             ) : (
               <div
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 4,
-                  background: "var(--bg)",
-                  border: "1px solid var(--border)",
-                  flexShrink: 0,
-                }}
+                className={css.div5}
               />
             )}
-            <div style={{ flex: 1, minWidth: 0 }}>
+            <div className={css.div6}>
               <Text
                 size="sm"
                 fw={500}
-                style={{
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
+                className={css.text3}
               >
                 {entry.productName}
               </Text>

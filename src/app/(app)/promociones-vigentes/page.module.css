@@ -1,0 +1,271 @@
+.div1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.div2 {
+  position: relative;
+}
+
+.div3 {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: #FFFFFF; /* estilos-ok: fondo blanco detrás de logos de bancos */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.img1 {
+  object-fit: contain;
+}
+
+.span1 {
+  font-size: calc(var(--cs-tam-etiqueta) - 2px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.span2 {
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  font-weight: 600;
+}
+
+.div4 {
+  border-radius: calc(var(--cs-radio-medio) + 4px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+}
+
+.div5 {
+  width: 3px;
+  flex-shrink: 0;
+}
+
+.div6 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.div7 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 0 14px;
+  gap: 8px;
+}
+
+.div8 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.div9 {
+  min-width: 0;
+}
+
+.div10 {
+  font-size: var(--cs-tam-texto-chico);
+  font-weight: 700;
+  font-family: var(--cs-texto-fuente);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.div11 {
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  margin-top: 1px;
+}
+
+.div12 {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: calc(var(--cs-radio-grande) + 4px);
+  flex-shrink: 0;
+}
+
+.span3 {
+  display: flex;
+}
+
+.span4 {
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.div13 {
+  margin: 10px 14px;
+}
+
+.div14 {
+  padding: 0 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.span5 {
+  font-size: calc(var(--cs-tam-titulo-pagina) * 2);
+  font-weight: 900;
+  font-family: var(--cs-titulo-fuente);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.span6 {
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  font-weight: 500;
+  line-height: 1.4;
+  flex: 1;
+  min-width: 0;
+}
+
+.div15 {
+  padding: 5px 14px 0;
+  font-size: var(--cs-tam-etiqueta);
+  font-style: italic;
+}
+
+.div16 {
+  margin: 8px 14px 0;
+  padding: 6px 8px;
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+  background: rgba(0,0,0,0.03);
+  font-size: var(--cs-tam-etiqueta);
+  line-height: 1.5;
+}
+
+.div17 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 12px;
+  margin-top: auto;
+  gap: 8px;
+}
+
+.div18 {
+  display: flex;
+  gap: 3px;
+}
+
+.div19 {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--cs-tam-etiqueta) - 4px);
+  font-weight: 700;
+}
+
+.span7 {
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  white-space: nowrap;
+}
+
+.div20 {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.div21 {
+  flex: 0 0 280px;
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.div22 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.span8 {
+  font-size: var(--cs-tam-etiqueta);
+  font-weight: 700;
+  font-family: var(--cs-texto-fuente);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.div23 {
+  flex: 1;
+  height: 1px;
+}
+
+.span9 {
+  font-size: var(--cs-tam-etiqueta);
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: calc(var(--cs-radio-grande) + 4px);
+  flex-shrink: 0;
+}
+
+.div24 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  gap: 12px;
+}
+
+.span10 {
+  font-size: var(--cs-tam-texto);
+  font-weight: 600;
+}
+
+.span11 {
+  font-size: var(--cs-tam-texto-chico);
+  text-align: center;
+}
+
+.div25 {
+  padding: 24px 24px 80px;
+}
+
+.div26 {
+  color: var(--cs-error);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}
+
+.div27 {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.div28 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.clock1.clock1 {
+  flex-shrink: 0;
+}

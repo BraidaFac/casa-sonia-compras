@@ -1,13 +1,15 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button, Badge, Tooltip, Text, Group } from "@mantine/core";
+import { Button, Badge, Tooltip, Group } from "@mantine/core";
 import { Plus, Pencil, ToggleLeft, ToggleRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCurrentEmployee } from "@/hooks/useCurrentEmployee";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { EmployeeModal } from "@/components/empleados/EmployeeModal";
 import type { EmployeeFormData, EmployeeRecord } from "@/components/empleados/EmployeeModal";
+import { PageHeader } from "@/components/ui/Base";
+import css from "./page.module.css";
 
 const ROLE_LABEL: Record<string, string> = {
   ADMIN: "Admin",
@@ -122,50 +124,25 @@ export default function EmpleadosPage() {
   if (!currentEmployee || currentEmployee.role === "EMPLEADO" || currentEmployee.role === "EMPLEADO_BASICO") return null;
 
   return (
-    <div style={{ padding: "32px 40px" }}>
-      <Group justify="space-between" mb={24} align="center">
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 700,
-            fontFamily: "var(--font-display)",
-            color: "var(--text1)",
-          }}
-        >
-          Empleados
-        </Text>
+    <div className={css.div1}>
+      <PageHeader titulo="Empleados" acciones={
         <Button leftSection={<Plus size={16} />} onClick={openCreate}>
           Nuevo empleado
         </Button>
-      </Group>
+      } />
 
       <div
-        style={{
-          background: "var(--surface)",
-          border: "1px solid var(--border)",
-          borderRadius: 8,
-          overflow: "hidden",
-        }}
+        className={css.div2}
       >
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table className={css.table1}>
           <thead>
             <tr
-              style={{
-                borderBottom: "1px solid var(--border)",
-                background: "var(--surface2, rgba(255,255,255,0.03))",
-              }}
+              className={css.tr1}
             >
               {["Nombre", "Username", "Rol", "Estado", "Acciones"].map((h) => (
                 <th
                   key={h}
-                  style={{
-                    padding: "10px 16px",
-                    textAlign: "left",
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "var(--text3)",
-                    fontFamily: "var(--font-sans)",
-                  }}
+                  className={css.th1}
                 >
                   {h}
                 </th>
@@ -178,42 +155,29 @@ export default function EmpleadosPage() {
               return (
                 <tr
                   key={emp.id}
-                  style={{
-                    borderBottom: "1px solid var(--border)",
-                    opacity: emp.active ? 1 : 0.5,
-                  }}
+                  className={css.tr2} style={{ opacity: emp.active ? 1 : 0.5 }}
                 >
                   <td
-                    style={{
-                      padding: "12px 16px",
-                      fontSize: 14,
-                      color: "var(--text1)",
-                      fontFamily: "var(--font-sans)",
-                    }}
+                    className={css.td1}
                   >
                     {emp.name}
                   </td>
                   <td
-                    style={{
-                      padding: "12px 16px",
-                      fontSize: 13,
-                      color: "var(--text2)",
-                      fontFamily: "var(--font-mono)",
-                    }}
+                    className={css.td2}
                   >
                     {emp.username}
                   </td>
-                  <td style={{ padding: "12px 16px" }}>
+                  <td className={css.td3}>
                     <Badge color={ROLE_COLOR[emp.role] ?? "gray"} variant="light" size="sm">
                       {ROLE_LABEL[emp.role] ?? emp.role}
                     </Badge>
                   </td>
-                  <td style={{ padding: "12px 16px" }}>
+                  <td className={css.td3}>
                     <Badge color={emp.active ? "green" : "gray"} variant="dot" size="sm">
                       {emp.active ? "Activo" : "Inactivo"}
                     </Badge>
                   </td>
-                  <td style={{ padding: "12px 16px" }}>
+                  <td className={css.td3}>
                     <Group gap={8}>
                       <Tooltip
                         label={canAct ? "Editar" : "Sin permisos"}
@@ -223,16 +187,7 @@ export default function EmpleadosPage() {
                         <button
                           onClick={() => canAct && openEdit(emp)}
                           disabled={!canAct}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            cursor: canAct ? "pointer" : "not-allowed",
-                            color: canAct ? "var(--text2)" : "var(--text3)",
-                            padding: 4,
-                            borderRadius: 4,
-                            display: "flex",
-                            alignItems: "center",
-                          }}
+                          className={css.button1} style={{ cursor: canAct ? "pointer" : "not-allowed", color: canAct ? "var(--cs-texto-secundario)" : "var(--cs-texto-atenuado)" }}
                         >
                           <Pencil size={15} />
                         </button>
@@ -257,22 +212,13 @@ export default function EmpleadosPage() {
                             toggleMutation.mutate(emp.id)
                           }
                           disabled={!canAct || emp.id === currentEmployee.employeeId}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            cursor:
+                          className={css.button1} style={{ cursor:
                               canAct && emp.id !== currentEmployee.employeeId
                                 ? "pointer"
-                                : "not-allowed",
-                            color:
+                                : "not-allowed", color:
                               canAct && emp.id !== currentEmployee.employeeId
-                                ? "var(--text2)"
-                                : "var(--text3)",
-                            padding: 4,
-                            borderRadius: 4,
-                            display: "flex",
-                            alignItems: "center",
-                          }}
+                                ? "var(--cs-texto-secundario)"
+                                : "var(--cs-texto-atenuado)" }}
                         >
                           {emp.active ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
                         </button>
@@ -286,13 +232,7 @@ export default function EmpleadosPage() {
               <tr>
                 <td
                   colSpan={5}
-                  style={{
-                    padding: "32px 16px",
-                    textAlign: "center",
-                    color: "var(--text3)",
-                    fontSize: 13,
-                    fontFamily: "var(--font-sans)",
-                  }}
+                  className={css.td4}
                 >
                   No hay empleados
                 </td>

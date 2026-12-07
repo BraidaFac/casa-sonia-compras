@@ -1,0 +1,39 @@
+.div1 {
+  padding: 48px;
+  text-align: center;
+}
+
+.text1.text1 {
+  cursor: pointer;
+}
+
+.div2 {
+  min-height: 100dvh;
+  background: var(--cs-fondo);
+  padding-bottom: 80px;
+}
+
+.div3 {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.span1 {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.badge1.badge1 {
+  margin-left: auto;
+}
+
+.div4 {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--cs-superficie);
+  border-top: 1px solid var(--cs-borde);
+  display: flex;
+  justify-content: flex-start;
+}

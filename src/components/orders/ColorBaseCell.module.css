@@ -1,0 +1,22 @@
+.div1 {
+  padding: 4px 8px;
+  font-size: var(--cs-tam-texto-chico);
+  color: var(--cs-texto-atenuado);
+  font-style: italic;
+}
+
+.div2 {
+  padding: 4px 8px;
+  font-size: var(--cs-tam-texto-chico);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown1.dropdown1 {
+  min-width: 200px;
+}
+
+.options1.options1 {
+  overflow-y: auto;
+}

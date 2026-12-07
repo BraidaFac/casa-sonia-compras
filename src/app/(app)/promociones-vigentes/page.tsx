@@ -5,13 +5,15 @@ import {
   CalendarClock, Clock, CreditCard, Percent, RotateCcw,
   Banknote, FileDown,
 } from "lucide-react";
-import { Group, Text, Button } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { useConfigVigente } from "@/hooks/useConfigVigente";
 import { getBankIcon, BANK_ICON_VIEWBOX } from "@/lib/bankIcons";
 import { PROMO_TOKENS_PAGE } from "@/lib/promoTokens";
 import { GenerarPdfPromoModal } from "@/components/config/GenerarPdfPromoModal";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import type { PromoVigente } from "@/lib/configPricing";
+import { PageHeader } from "@/components/ui/Base";
+import css from "./page.module.css";
 
 const T = PROMO_TOKENS_PAGE;
 
@@ -139,8 +141,8 @@ function BankLogosStack({ bancos }: { bancos: PromoVigente["bancos"] }) {
   const totalW = visible.length * iconSize - (visible.length - 1) * overlap;
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-      <div style={{ position: "relative", width: totalW, height: iconSize }}>
+    <div className={css.div1}>
+      <div className={css.div2} style={{ width: totalW, height: iconSize }}>
         {visible.map((b, i) => {
           const entry = getBankIcon(b.icono);
           const initials = b.nombre.slice(0, 2).toUpperCase();
@@ -148,22 +150,7 @@ function BankLogosStack({ bancos }: { bancos: PromoVigente["bancos"] }) {
             <div
               key={b.id}
               title={b.nombre}
-              style={{
-                position: "absolute",
-                left: i * (iconSize - overlap),
-                top: 0,
-                width: iconSize,
-                height: iconSize,
-                borderRadius: "50%",
-                background: "#FFFFFF",
-                border: `1.5px solid ${T.cardBorder}`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                zIndex: visible.length - i,
-                boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-                overflow: "hidden",
-              }}
+              className={css.div3} style={{ left: i * (iconSize - overlap), width: iconSize, height: iconSize, border: `1.5px solid ${T.cardBorder}`, zIndex: visible.length - i }}
             >
               {entry ? (
                 entry.svgSrc ? (
@@ -173,7 +160,7 @@ function BankLogosStack({ bancos }: { bancos: PromoVigente["bancos"] }) {
                     width={Math.round(18 * (entry.scale ?? 1))}
                     height={Math.round(18 * (entry.scale ?? 1))}
                     alt={entry.nombre}
-                    style={{ objectFit: "contain" }}
+                    className={css.img1}
                   />
                 ) : (
                   <svg viewBox={entry.viewBox ?? BANK_ICON_VIEWBOX} width={18} height={18} fill={`#${entry.color}`}>
@@ -181,7 +168,7 @@ function BankLogosStack({ bancos }: { bancos: PromoVigente["bancos"] }) {
                   </svg>
                 )
               ) : (
-                <span style={{ fontSize: 9, fontWeight: 700, color: T.text2, letterSpacing: "-0.02em" }}>
+                <span className={css.span1} style={{ color: T.text2 }}>
                   {initials}
                 </span>
               )}
@@ -190,7 +177,7 @@ function BankLogosStack({ bancos }: { bancos: PromoVigente["bancos"] }) {
         })}
       </div>
       {extra > 0 && (
-        <span style={{ fontSize: 10, color: T.text3, fontWeight: 600 }}>+{extra}</span>
+        <span className={css.span2} style={{ color: T.text3 }}>+{extra}</span>
       )}
     </div>
   );
@@ -214,47 +201,24 @@ function PromoCard({ promo, dimmed }: { promo: PromoVigente; dimmed?: boolean })
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
       whileHover={dimmed ? {} : { y: -2, transition: { duration: 0.13 } }}
-      style={{
-        borderRadius: 12,
-        background: T.cardBg,
-        border: `1px solid ${T.cardBorder}`,
-        overflow: "hidden",
-        display: "flex",
-        flexDirection: "row",
-        width: "100%",
-        boxShadow: dimmed ? "none" : "0 1px 4px rgba(0,0,0,0.06)",
-      }}
+      className={css.div4} style={{ background: T.cardBg, border: `1px solid ${T.cardBorder}`, boxShadow: dimmed ? "none" : "0 1px 4px rgba(0,0,0,0.06)" }}
     >
       {/* Left accent bar — fixed 3px strip */}
-      <div style={{ width: 3, background: accent, flexShrink: 0 }} />
+      <div className={css.div5} style={{ background: accent }} />
 
       {/* Card content */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <div className={css.div6}>
 
         {/* Header: logos + bank name + badge */}
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "12px 14px 0 14px",
-          gap: 8,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+        <div className={css.div7}>
+          <div className={css.div8}>
             <BankLogosStack bancos={promo.bancos} />
-            <div style={{ minWidth: 0 }}>
-              <div style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color: T.text1,
-                fontFamily: "var(--font-sans)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}>
+            <div className={css.div9}>
+              <div className={css.div10} style={{ color: T.text1 }}>
                 {bancoNames}
               </div>
               {promo.marcaTarjeta && (
-                <div style={{ fontSize: 10, color: T.text2, marginTop: 1 }}>
+                <div className={css.div11} style={{ color: T.text2 }}>
                   {promo.marcaTarjeta}
                 </div>
               )}
@@ -262,117 +226,52 @@ function PromoCard({ promo, dimmed }: { promo: PromoVigente; dimmed?: boolean })
           </div>
 
           {/* Type badge — same accent for all, differentiated by label + icon */}
-          <div style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 3,
-            padding: "3px 8px",
-            borderRadius: 20,
-            background: dimmed ? "rgba(0,0,0,0.04)" : T.accentBg,
-            border: `1px solid ${dimmed ? T.cardBorder : T.accentBorder}`,
-            flexShrink: 0,
-          }}>
-            <span style={{ color: accent, display: "flex" }}>{tipo.icon}</span>
-            <span style={{ fontSize: 10, fontWeight: 700, color: accent, whiteSpace: "nowrap" }}>
+          <div className={css.div12} style={{ background: dimmed ? "rgba(0,0,0,0.04)" : T.accentBg, border: `1px solid ${dimmed ? T.cardBorder : T.accentBorder}` }}>
+            <span className={css.span3} style={{ color: accent }}>{tipo.icon}</span>
+            <span className={css.span4} style={{ color: accent }}>
               {tipo.label}
             </span>
           </div>
         </div>
 
         {/* Dashed divider */}
-        <div style={{
-          margin: "10px 14px",
-          borderTop: `1px dashed ${T.cardBorder}`,
-        }} />
+        <div className={css.div13} style={{ borderTop: `1px dashed ${T.cardBorder}` }} />
 
         {/* Main benefit */}
-        <div style={{
-          padding: "0 14px",
-          display: "flex",
-          alignItems: "baseline",
-          gap: 8,
-        }}>
-          <span style={{
-            fontSize: 40,
-            fontWeight: 900,
-            fontFamily: "var(--font-display)",
-            color: accent,
-            lineHeight: 1,
-            letterSpacing: "-0.02em",
-          }}>
+        <div className={css.div14}>
+          <span className={css.span5} style={{ color: accent }}>
             {beneficioMain}
           </span>
-          <span style={{
-            fontSize: 13,
-            fontWeight: 500,
-            color: T.text2,
-            lineHeight: 1.4,
-            flex: 1,
-            minWidth: 0,
-          }}>
+          <span className={css.span6} style={{ color: T.text2 }}>
             {beneficioSub}
           </span>
         </div>
 
         {/* Optional: title */}
         {promo.titulo && (
-          <div style={{
-            padding: "5px 14px 0",
-            fontSize: 11,
-            color: T.text2,
-            fontStyle: "italic",
-          }}>
+          <div className={css.div15} style={{ color: T.text2 }}>
             {promo.titulo}
           </div>
         )}
 
         {/* Optional: special conditions / description */}
         {promo.descripcion && (
-          <div style={{
-            margin: "8px 14px 0",
-            padding: "6px 8px",
-            borderRadius: 6,
-            background: "rgba(0,0,0,0.03)",
-            border: `1px solid ${T.cardBorder}`,
-            fontSize: 11,
-            color: T.text2,
-            lineHeight: 1.5,
-          }}>
+          <div className={css.div16} style={{ border: `1px solid ${T.cardBorder}`, color: T.text2 }}>
             {promo.descripcion}
           </div>
         )}
 
         {/* Footer: day indicators + vigencia */}
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "10px 14px 12px",
-          marginTop: "auto",
-          gap: 8,
-        }}>
+        <div className={css.div17}>
           {/* Day dots */}
-          <div style={{ display: "flex", gap: 3 }}>
+          <div className={css.div18}>
             {DIAS_SEMANA.map((dia) => {
               const activo = dias.length === 0 || dias.includes(dia);
               return (
                 <div
                   key={dia}
                   title={DIA_LABEL_LARGO[dia]}
-                  style={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: "50%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 7,
-                    fontWeight: 700,
-                    background: activo ? (dimmed ? "rgba(0,0,0,0.06)" : T.accentBg) : "transparent",
-                    color: activo ? accent : T.text3,
-                    border: `1px solid ${activo ? (dimmed ? T.cardBorder : T.accentBorder) : "transparent"}`,
-                    opacity: activo ? 1 : 0.22,
-                  }}
+                  className={css.div19} style={{ background: activo ? (dimmed ? "rgba(0,0,0,0.06)" : T.accentBg) : "transparent", color: activo ? accent : T.text3, border: `1px solid ${activo ? (dimmed ? T.cardBorder : T.accentBorder) : "transparent"}`, opacity: activo ? 1 : 0.22 }}
                 >
                   {DIA_LABEL_CORTO[dia].slice(0, 1)}
                 </div>
@@ -381,7 +280,7 @@ function PromoCard({ promo, dimmed }: { promo: PromoVigente; dimmed?: boolean })
           </div>
 
           {/* Vigencia */}
-          <span style={{ fontSize: 10, color: T.text3, whiteSpace: "nowrap" }}>
+          <span className={css.span7} style={{ color: T.text3 }}>
             {formatFecha(promo.vigenciaDesde as unknown as string)} →{" "}
             {formatFecha(promo.vigenciaHasta as unknown as string | null)}
           </span>
@@ -405,19 +304,11 @@ function PromoGrid({ promos, dimmed }: { promos: PromoVigente[]; dimmed?: boolea
       variants={gridVariants}
       initial="hidden"
       animate="visible"
-      style={{
-        display: "flex",
-        alignItems: "stretch",
-        gap: 12,
-        overflowX: "auto",
-        scrollSnapType: "x mandatory",
-        paddingBottom: 8,
-        WebkitOverflowScrolling: "touch",
-      }}
+      className={css.div20}
     >
       <AnimatePresence>
         {promos.map((p) => (
-          <div key={p.id} style={{ flex: "0 0 280px", scrollSnapAlign: "start", display: "flex" }}>
+          <div key={p.id} className={css.div21}>
             <PromoCard promo={p} dimmed={dimmed} />
           </div>
         ))}
@@ -437,34 +328,12 @@ function DayGroupSection({ label, promos, dimmed }: {
   return (
     <section>
       {/* Section header with horizontal rule */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        marginBottom: 16,
-      }}>
-        <span style={{
-          fontSize: 11,
-          fontWeight: 700,
-          color: dimmed ? T.text3 : T.text2,
-          fontFamily: "var(--font-sans)",
-          textTransform: "uppercase",
-          letterSpacing: "0.08em",
-          whiteSpace: "nowrap",
-        }}>
+      <div className={css.div22}>
+        <span className={css.span8} style={{ color: dimmed ? T.text3 : T.text2 }}>
           {label}
         </span>
-        <div style={{ flex: 1, height: 1, background: T.sectionLine }} />
-        <span style={{
-          fontSize: 11,
-          fontWeight: 600,
-          color: accent,
-          background: dimmed ? "rgba(0,0,0,0.04)" : T.accentBg,
-          border: `1px solid ${dimmed ? T.cardBorder : T.accentBorder}`,
-          padding: "1px 8px",
-          borderRadius: 20,
-          flexShrink: 0,
-        }}>
+        <div className={css.div23} style={{ background: T.sectionLine }} />
+        <span className={css.span9} style={{ color: accent, background: dimmed ? "rgba(0,0,0,0.04)" : T.accentBg, border: `1px solid ${dimmed ? T.cardBorder : T.accentBorder}` }}>
           {promos.length}
         </span>
       </div>
@@ -480,20 +349,13 @@ function EmptyState() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "64px 24px",
-        gap: 12,
-      }}
+      className={css.div24}
     >
       <CalendarClock size={36} strokeWidth={1.3} style={{ color: T.text3 }} />
-      <span style={{ fontSize: 14, fontWeight: 600, color: T.text2 }}>
+      <span className={css.span10} style={{ color: T.text2 }}>
         Sin promociones vigentes hoy
       </span>
-      <span style={{ fontSize: 12, color: T.text3, textAlign: "center" }}>
+      <span className={css.span11} style={{ color: T.text3 }}>
         No hay promociones bancarias activas para la fecha de hoy.
       </span>
     </motion.div>
@@ -511,20 +373,8 @@ export default function PromocionesVigentesPage() {
   const proximasGroups = config ? groupPromosByDays(config.promos.proximas) : [];
 
   return (
-    <div style={{ padding: "24px 24px 80px" }}>
-      <Group justify="space-between" align="flex-start" mb="xl">
-        <div>
-          <h1 style={{
-            margin: 0,
-            fontFamily: "var(--font-display)",
-            fontSize: 20,
-            fontWeight: 700,
-            color: "var(--text)",
-          }}>
-            Promociones bancarias
-          </h1>
-          <Text size="xs" c="dimmed" mt={2}>Promociones bancarias vigentes hoy</Text>
-        </div>
+    <div className={css.div25}>
+      <PageHeader titulo="Promociones bancarias" subtitulo="Promociones bancarias vigentes hoy" acciones={
         <Button
           color="amber"
           variant="filled"
@@ -535,17 +385,17 @@ export default function PromocionesVigentesPage() {
         >
           Generar PDF
         </Button>
-      </Group>
+      } />
 
       {isLoading && <LoadingSpinner size={20} label="Cargando..." />}
       {error && (
-        <div style={{ color: "#EF4444", fontSize: 13 }}>
+        <div className={css.div26}>
           Error al cargar las promociones.
         </div>
       )}
 
       {config && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
+          <div className={css.div27}>
 
             {/* ── HOY ── */}
             {promosHoy.length === 0 && otrosDiasGroups.length === 0 ? (
@@ -578,25 +428,12 @@ export default function PromocionesVigentesPage() {
             {/* ── PRÓXIMAS (vigenciaDesde futuro) ── */}
             {proximasGroups.length > 0 && (
               <>
-                <div style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  marginTop: 4,
-                }}>
-                  <Clock size={13} style={{ color: T.text3, flexShrink: 0 }} />
-                  <span style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: T.text3,
-                    fontFamily: "var(--font-sans)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
-                    whiteSpace: "nowrap",
-                  }}>
+                <div className={css.div28}>
+                  <Clock size={13} className={css.clock1} style={{ color: T.text3 }} />
+                  <span className={css.span8} style={{ color: T.text3 }}>
                     Próximas
                   </span>
-                  <div style={{ flex: 1, height: 1, background: T.sectionLine }} />
+                  <div className={css.div23} style={{ background: T.sectionLine }} />
                 </div>
                 {proximasGroups.map((group) => (
                   <DayGroupSection

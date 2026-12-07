@@ -8,6 +8,7 @@ import { TalleChipGroup } from "./TalleChipGroup";
 import { ColorChipGroup } from "./ColorChipGroup";
 import { ChipFilterGroup } from "./ChipFilterGroup";
 import { FilterHistoryBar } from "./FilterHistoryBar";
+import css from "./FilterPanel.module.css";
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -39,21 +40,7 @@ function CountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
     <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        minWidth: 18,
-        height: 18,
-        padding: "0 5px",
-        borderRadius: 9,
-        background: "var(--mantine-color-amber-6)",
-        color: "#000",
-        fontSize: 10,
-        fontWeight: 700,
-        fontFamily: "var(--font-sans)",
-        lineHeight: 1,
-      }}
+      className={css.span1}
     >
       {count}
     </span>
@@ -62,14 +49,9 @@ function CountBadge({ count }: { count: number }) {
 
 function AccordionLabel({ label, count }: { label: string; count: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+    <div className={css.div1}>
       <span
-        style={{
-          fontSize: 12,
-          fontWeight: 600,
-          fontFamily: "var(--font-sans)",
-          color: "var(--text1)",
-        }}
+        className={css.span2}
       >
         {label}
       </span>
@@ -97,28 +79,14 @@ export function FilterPanel({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+    <div className={css.div2}>
 
       {/* ── Header — always visible, never scrolls ── */}
       <div
-        style={{
-          flexShrink: 0,
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          padding: "12px 16px",
-          borderBottom: "1px solid var(--border)",
-        }}
+        className={css.div3}
       >
         <span
-          style={{
-            fontSize: 13,
-            fontWeight: 700,
-            fontFamily: "var(--font-display)",
-            color: "var(--text1)",
-            letterSpacing: "0.02em",
-            flex: 1,
-          }}
+          className={css.span3}
         >
           Filtros
         </span>
@@ -126,19 +94,7 @@ export function FilterPanel({
         {active && (
           <button
             onClick={onClear}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 4,
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "var(--text3)",
-              fontFamily: "var(--font-sans)",
-              fontSize: 11,
-              padding: 0,
-              flexShrink: 0,
-            }}
+            className={css.button1}
           >
             <X size={11} />
             Limpiar todo
@@ -153,7 +109,7 @@ export function FilterPanel({
             color="amber"
             size="xs"
             leftSection={<Search size={12} />}
-            style={{ flexShrink: 0 }}
+            className={css.button2}
           >
             Buscar
           </Button>
@@ -163,18 +119,7 @@ export function FilterPanel({
           <button
             onClick={onCollapse}
             title="Ocultar filtros"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "var(--text3)",
-              padding: 2,
-              borderRadius: 4,
-              flexShrink: 0,
-            }}
+            className={css.button3}
           >
             <PanelLeftClose size={15} />
           </button>
@@ -182,10 +127,10 @@ export function FilterPanel({
       </div>
 
       {/* ── Scrollable content ── */}
-      <div style={{ flex: 1, overflowY: "auto", paddingBottom: 8 }}>
+      <div className={css.div4}>
 
         {/* Recent searches */}
-        <div style={{ padding: "0 16px" }}>
+        <div className={css.div5}>
           <FilterHistoryBar
             history={history}
             onApply={onApplyHistory}
@@ -194,17 +139,11 @@ export function FilterPanel({
         </div>
 
         {options.isLoading ? (
-          <div style={{ padding: "4px 0" }}>
+          <div className={css.div6}>
             {([55, 42, 38, 48, 65] as const).map((w, i) => (
               <div
                 key={i}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "10px 16px",
-                  borderBottom: "1px solid var(--border)",
-                }}
+                className={css.div7}
               >
                 <Skeleton height={12} width={`${w}%`} radius="sm" />
                 <Skeleton height={12} width={12} radius="sm" />
@@ -216,10 +155,10 @@ export function FilterPanel({
             multiple
             chevron={<ChevronDown size={13} />}
             styles={{
-              item: { borderBottom: "1px solid var(--border)" },
+              item: { borderBottom: "1px solid var(--cs-borde)" },
               control: { padding: "10px 16px" },
               panel: { padding: "0 8px 12px" },
-              chevron: { color: "var(--text3)" },
+              chevron: { color: "var(--cs-texto-atenuado)" },
             }}
           >
             <Accordion.Item value="categoria">

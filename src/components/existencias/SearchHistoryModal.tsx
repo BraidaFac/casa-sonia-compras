@@ -2,6 +2,7 @@
 import { Modal, Text, ScrollArea } from "@mantine/core";
 import { History, Clock } from "lucide-react";
 import type { SearchHistoryEntry } from "@/types";
+import css from "./SearchHistoryModal.module.css";
 
 interface SearchHistoryModalProps {
   opened: boolean;
@@ -30,7 +31,7 @@ export function SearchHistoryModal({
       opened={opened}
       onClose={onClose}
       title={
-        <Text fw={700} size="md" style={{ fontFamily: "var(--font-display)" }}>
+        <Text fw={700} size="md" className={css.text1}>
           Historial de consultas
         </Text>
       }
@@ -39,15 +40,15 @@ export function SearchHistoryModal({
       overlayProps={{ blur: 2, backgroundOpacity: 0.55 }}
     >
       {entries.length === 0 ? (
-        <div style={{ padding: "24px 0", textAlign: "center" }}>
-          <History size={32} color="var(--text3)" style={{ marginBottom: 8 }} />
+        <div className={css.div1}>
+          <History size={32} color="var(--cs-texto-atenuado)" className={css.history1} />
           <Text c="dimmed" size="sm">
             Sin consultas previas
           </Text>
         </div>
       ) : (
         <ScrollArea.Autosize mah={400}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div className={css.div2}>
             {entries.map((entry) => (
               <button
                 key={entry.id}
@@ -55,21 +56,9 @@ export function SearchHistoryModal({
                   onSelect(entry);
                   onClose();
                 }}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "10px 12px",
-                  borderRadius: 8,
-                  border: "none",
-                  background: "none",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  width: "100%",
-                  transition: "background 100ms",
-                }}
+                className={css.button1}
                 onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "var(--surface)")
+                  (e.currentTarget.style.background = "var(--cs-superficie)")
                 }
                 onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
               >
@@ -77,41 +66,20 @@ export function SearchHistoryModal({
                   <img
                     src={entry.thumbUrl}
                     alt=""
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 6,
-                      objectFit: "cover",
-                      border: "1px solid var(--border)",
-                      flexShrink: 0,
-                    }}
+                    className={css.img1}
                   />
                 ) : (
                   <div
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 6,
-                      background: "var(--bg)",
-                      border: "1px solid var(--border)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
+                    className={css.div3}
                   >
-                    <History size={16} color="var(--text3)" />
+                    <History size={16} color="var(--cs-texto-atenuado)" />
                   </div>
                 )}
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div className={css.div4}>
                   <Text
                     size="sm"
                     fw={500}
-                    style={{
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
+                    className={css.text2}
                   >
                     {entry.productName}
                   </Text>
@@ -122,14 +90,9 @@ export function SearchHistoryModal({
                   )}
                 </div>
                 <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 4,
-                    flexShrink: 0,
-                  }}
+                  className={css.div5}
                 >
-                  <Clock size={11} color="var(--text3)" />
+                  <Clock size={11} color="var(--cs-texto-atenuado)" />
                   <Text size="xs" c="dimmed">
                     {formatDate(entry.searchedAt)}
                   </Text>

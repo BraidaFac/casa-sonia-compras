@@ -1,5 +1,6 @@
 "use client";
 import type { ExistenciasVariant } from "@/types";
+import css from "./ColorFilter.module.css";
 
 interface ColorFilterProps {
   variants: ExistenciasVariant[];
@@ -23,13 +24,7 @@ export function ColorFilter({ variants, selectedColorValueId, onChange }: ColorF
 
   return (
     <div
-      style={{
-        display: "flex",
-        gap: 8,
-        padding: "12px 24px",
-        flexWrap: "wrap",
-        borderBottom: "1px solid var(--border)",
-      }}
+      className={css.div1}
     >
       {colors.map((color) => {
         const isSelected = color.id === selectedColorValueId;
@@ -37,20 +32,9 @@ export function ColorFilter({ variants, selectedColorValueId, onChange }: ColorF
           <button
             key={color.id}
             onClick={() => onChange(color.id)}
-            style={{
-              padding: "4px 14px",
-              borderRadius: 20,
-              border: `1px solid ${isSelected ? "var(--mantine-color-amber-6)" : "var(--border)"}`,
-              background: isSelected
+            className={css.button1} style={{ border: `1px solid ${isSelected ? "var(--mantine-color-amber-6)" : "var(--cs-borde)"}`, background: isSelected
                 ? "color-mix(in srgb, var(--mantine-color-amber-6) 20%, transparent)"
-                : "var(--surface)",
-              color: isSelected ? "var(--mantine-color-amber-4)" : "var(--text2)",
-              cursor: "pointer",
-              fontFamily: "var(--font-sans)",
-              fontWeight: isSelected ? 600 : 400,
-              fontSize: 13,
-              transition: "all 100ms",
-            }}
+                : "var(--cs-superficie)", color: isSelected ? "var(--mantine-color-amber-4)" : "var(--cs-texto-secundario)", fontWeight: isSelected ? 600 : 400 }}
           >
             {color.name}
           </button>

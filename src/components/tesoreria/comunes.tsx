@@ -6,14 +6,16 @@ import { cuitValido, fmt, formatCuit, parseImporte } from "@/lib/tesoreria";
 import { useTesoreriaContactos } from "@/hooks/useTesoreria";
 import { DateInput } from "@/components/ui/DateInput";
 import { teclasLista } from "@/components/ui/ComboBox";
+import { MQ_MOVIL } from "@/lib/breakpoints";
+import css from "./comunes.module.css";
 
-export const MONO = { fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" } as const;
+export const MONO = { fontFamily: "var(--cs-numeros-fuente)", fontVariantNumeric: "tabular-nums" } as const;
 
 /** Importe con signo, coloreado (rojo sale, verde entra). */
 export function Monto({ v, pend }: { v?: number; pend?: boolean }) {
   if (!v) return null;
   const txt = pend ? `(${fmt(v)})` : fmt(v);
-  return <span style={{ ...MONO, color: pend ? "var(--text2)" : v < 0 ? "var(--red)" : "var(--green)", whiteSpace: "nowrap" }}>{txt}</span>;
+  return <span style={{ ...MONO, color: pend ? "var(--cs-texto-secundario)" : v < 0 ? "var(--cs-error)" : "var(--cs-exito)", whiteSpace: "nowrap" }}>{txt}</span>;
 }
 
 /** Input de importe positivo en formato es-AR. Valida al salir. */
@@ -110,10 +112,10 @@ export function Dialogo({ opened, title, onCancel, onAccept, children, aceptarDi
   aceptarDisabled?: boolean;
   size?: string;
 }) {
-  const movil = useMediaQuery("(max-width: 640px)");
+  const movil = useMediaQuery(MQ_MOVIL);
   return (
     <Modal opened={opened} onClose={onCancel} title={title} centered fullScreen={movil} size={size} overlayProps={{ backgroundOpacity: 0.6 }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className={css.div1}>
         {children}
         <Group justify="flex-end" mt={8}>
           <Button variant="default" onClick={onCancel}>Cancelar</Button>
@@ -178,11 +180,11 @@ export function ContactoSelect({ value, onChange, responsabilidades, disabled }:
           <Combobox.Options>
             {data.map((c) => (
               <Combobox.Option key={c.id} value={String(c.id)}>
-                {c.nombre} {c.cuit && <span style={{ color: "var(--text3)", fontSize: 11 }}>{formatCuit(c.cuit)}</span>}
+                {c.nombre} {c.cuit && <span className={css.span1}>{formatCuit(c.cuit)}</span>}
               </Combobox.Option>
             ))}
             {debounced.trim().length >= 2 && !isFetching && !data.length && <Combobox.Empty>Sin resultados</Combobox.Empty>}
-            <Combobox.Option value="__alta" style={{ color: "var(--accent)" }}>+ Alta rápida…</Combobox.Option>
+            <Combobox.Option value="__alta" className={css.option1}>+ Alta rápida…</Combobox.Option>
           </Combobox.Options>
         </Combobox.Dropdown>
       </Combobox>

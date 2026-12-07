@@ -1,0 +1,60 @@
+.div1 {
+  padding: 24px;
+  text-align: center;
+}
+
+.div2 {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 320px);
+}
+
+.table1 {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}
+
+.tr1 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.th1 {
+  padding: 8px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--cs-texto-secundario);
+  font-size: var(--cs-tam-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  min-width: 140px;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.th2 {
+  padding: 8px 8px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--cs-texto-secundario);
+  font-size: var(--cs-tam-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.td1 {
+  padding: 7px 16px;
+  color: var(--cs-texto);
+  font-weight: 500;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.celdaStock {
+  padding: 7px 8px;
+  text-align: center;
+}

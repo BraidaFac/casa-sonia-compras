@@ -2,9 +2,10 @@
 import { use, useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
-import { Tabs, Button, Badge, Group, Text, Tooltip } from "@mantine/core";
+import { Tabs, Button, Badge, Group, Tooltip } from "@mantine/core";
 import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { notifications } from "@mantine/notifications";
 import { useCurrentEmployee } from "@/hooks/useCurrentEmployee";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { MedioPagoModal } from "@/components/config/MedioPagoModal";
@@ -17,6 +18,9 @@ import type { BancoRecord } from "@/components/config/BancoModal";
 import type { DescuentoRecord } from "@/components/config/DescuentoModal";
 import type { PromocionRecord, PromocionSaveData } from "@/components/config/PromocionModal";
 import type { ProductCategory } from "@/app/api/categories/route";
+import { PageHeader } from "@/components/ui/Base";
+import { ConfigEstilos } from "@/components/config/estilos/ConfigEstilos";
+import css from "./page.module.css";
 
 // ─── fetch helpers ──────────────────────────────────────────────────────────
 
@@ -51,21 +55,16 @@ async function fetchCategorias(): Promise<ProductCategory[]> {
 const TH_STYLE = {
   padding: "10px 16px",
   textAlign: "left" as const,
-  fontSize: 12,
+  fontSize: "var(--cs-tam-texto-chico)",
   fontWeight: 600,
-  color: "var(--text3)",
-  fontFamily: "var(--font-sans)",
+  color: "var(--cs-texto-atenuado)",
+  fontFamily: "var(--cs-texto-fuente)",
 };
-const TD_STYLE = {
-  padding: "12px 16px",
-  fontSize: 13,
-  color: "var(--text1)",
-  fontFamily: "var(--font-sans)",
-};
+const TD_STYLE = css.kTdStyle;
 const TABLE_STYLE = {
-  background: "var(--surface)",
-  border: "1px solid var(--border)",
-  borderRadius: 8,
+  background: "var(--cs-superficie)",
+  border: "1px solid var(--cs-borde)",
+  borderRadius: "var(--cs-radio-medio)",
   overflow: "hidden" as const,
 };
 
@@ -77,12 +76,7 @@ function ActionBtn({
       <button
         onClick={onClick}
         disabled={disabled}
-        style={{
-          background: "none", border: "none",
-          cursor: disabled ? "not-allowed" : "pointer",
-          color: disabled ? "var(--text3)" : "var(--text2)",
-          padding: 4, borderRadius: 4, display: "flex", alignItems: "center",
-        }}
+        className={css.button1} style={{ cursor: disabled ? "not-allowed" : "pointer", color: disabled ? "var(--cs-texto-atenuado)" : "var(--cs-texto-secundario)" }}
       >
         {icon}
       </button>
@@ -93,7 +87,7 @@ function ActionBtn({
 function EmptyRow({ cols, msg }: { cols: number; msg: string }) {
   return (
     <tr>
-      <td colSpan={cols} style={{ ...TD_STYLE, textAlign: "center", color: "var(--text3)", padding: "32px 16px" }}>
+      <td colSpan={cols} className={[TD_STYLE, css.td1].filter(Boolean).join(" ")} >
         {msg}
       </td>
     </tr>
@@ -104,7 +98,7 @@ function EmptyRow({ cols, msg }: { cols: number; msg: string }) {
 
 export default function ConfiguracionPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = use(searchParams);
-  const tabInicial = tab === "tesoreria" ? "tesoreria" : "medios";
+  const tabInicial = tab === "tesoreria" || tab === "estilos" ? tab : "medios";
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: me, isLoading: loadingMe } = useCurrentEmployee();
@@ -142,7 +136,7 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
 
   // ── mutations ──────────────────────────────────────────────────────────────
 
-  function makeMutation<T>(
+  function useConfigMutation<T>(
     url: (id?: number) => string,
     method: (id?: number) => string,
     queryKey: string,
@@ -169,12 +163,16 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
         queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() });
         onSuccess();
         setError(null);
+        notifications.show({ color: "green", message: "Cambios guardados" });
       },
-      onError: (e: Error) => setError(e.message),
+      onError: (e: Error) => {
+        setError(e.message);
+        notifications.show({ color: "red", message: e.message });
+      },
     });
   }
 
-  const medioMutation = makeMutation(
+  const medioMutation = useConfigMutation(
     (id) => id ? `/api/config/medios-pago/${id}` : "/api/config/medios-pago",
     (id) => id ? "PATCH" : "POST",
     "config-medios",
@@ -187,11 +185,12 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
       if (!r.ok) { const e = await r.json(); throw new Error(e.error ?? "Error"); }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["config-medios"] }); queryClient.invalidateQueries({ queryKey: queryKeys.config.vigente() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() }); },
-    onError: (e: Error) => alert(e.message),
+        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() });
+        notifications.show({ color: "green", message: "Eliminado" }); },
+    onError: (e: Error) => notifications.show({ color: "red", message: e.message }),
   });
 
-  const bancoMutation = makeMutation(
+  const bancoMutation = useConfigMutation(
     (id) => id ? `/api/config/bancos/${id}` : "/api/config/bancos",
     (id) => id ? "PATCH" : "POST",
     "config-bancos",
@@ -204,11 +203,12 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
       if (!r.ok) { const e = await r.json(); throw new Error(e.error ?? "Error"); }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["config-bancos"] }); queryClient.invalidateQueries({ queryKey: queryKeys.config.vigente() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() }); },
-    onError: (e: Error) => alert(e.message),
+        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() });
+        notifications.show({ color: "green", message: "Eliminado" }); },
+    onError: (e: Error) => notifications.show({ color: "red", message: e.message }),
   });
 
-  const descMutation = makeMutation(
+  const descMutation = useConfigMutation(
     (id) => id ? `/api/config/descuentos/${id}` : "/api/config/descuentos",
     (id) => id ? "PATCH" : "POST",
     "config-descuentos",
@@ -221,11 +221,12 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
       if (!r.ok) { const e = await r.json(); throw new Error(e.error ?? "Error"); }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["config-descuentos"] }); queryClient.invalidateQueries({ queryKey: queryKeys.config.vigente() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() }); },
-    onError: (e: Error) => alert(e.message),
+        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() });
+        notifications.show({ color: "green", message: "Eliminado" }); },
+    onError: (e: Error) => notifications.show({ color: "red", message: e.message }),
   });
 
-  const promoMutation = makeMutation(
+  const promoMutation = useConfigMutation(
     (id) => id ? `/api/config/promociones/${id}` : "/api/config/promociones",
     (id) => id ? "PATCH" : "POST",
     "config-promociones",
@@ -238,8 +239,9 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
       if (!r.ok) { const e = await r.json(); throw new Error(e.error ?? "Error"); }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["config-promociones"] }); queryClient.invalidateQueries({ queryKey: queryKeys.config.vigente() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() }); },
-    onError: (e: Error) => alert(e.message),
+        queryClient.invalidateQueries({ queryKey: queryKeys.config.categorias() });
+        notifications.show({ color: "green", message: "Eliminado" }); },
+    onError: (e: Error) => notifications.show({ color: "red", message: e.message }),
   });
 
   if (loadingMe || !me) {
@@ -272,10 +274,8 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
   }
 
   return (
-    <div style={{ padding: "32px 40px" }}>
-      <Text style={{ fontSize: 22, fontWeight: 700, fontFamily: "var(--font-display)", color: "var(--text1)", marginBottom: 24 }}>
-        Configuración
-      </Text>
+    <div className={css.div1}>
+      <PageHeader titulo="Configuración" />
 
       <Tabs defaultValue={tabInicial}>
         <Tabs.List mb={24}>
@@ -284,6 +284,7 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
           <Tabs.Tab value="descuentos">Descuentos especiales</Tabs.Tab>
           <Tabs.Tab value="promociones">Promociones bancarias</Tabs.Tab>
           {me?.role === "ADMIN" && <Tabs.Tab value="tesoreria">Tesorería</Tabs.Tab>}
+          {me?.role === "ADMIN" && <Tabs.Tab value="estilos">Estilos</Tabs.Tab>}
         </Tabs.List>
 
         {/* ── MEDIOS DE PAGO ─────────────────────────────────────────────── */}
@@ -294,23 +295,23 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
             </Button>
           </Group>
           <div style={TABLE_STYLE}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className={css.table1}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface2, rgba(255,255,255,0.03))" }}>
+                <tr className={css.tr1}>
                   {["Nombre", "Estado", "Acciones"].map((h) => <th key={h} style={TH_STYLE}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {medios.length === 0 && <EmptyRow cols={3} msg="No hay medios de pago" />}
                 {medios.map((m) => (
-                  <tr key={m.id} style={{ borderBottom: "1px solid var(--border)", opacity: m.activo ? 1 : 0.5 }}>
-                    <td style={TD_STYLE}>{m.nombre}</td>
-                    <td style={{ ...TD_STYLE }}>
+                  <tr key={m.id} className={css.tr2} style={{ opacity: m.activo ? 1 : 0.5 }}>
+                    <td className={TD_STYLE}>{m.nombre}</td>
+                    <td className={TD_STYLE}>
                       <Badge color={m.activo ? "green" : "gray"} variant="dot" size="sm">
                         {m.activo ? "Activo" : "Inactivo"}
                       </Badge>
                     </td>
-                    <td style={TD_STYLE}>
+                    <td className={TD_STYLE}>
                       <Group gap={4}>
                         <ActionBtn tooltip="Editar" icon={<Pencil size={15} />} onClick={() => { setEditMedio(m); setMedioError(null); setMedioModal(true); }} />
                         <ActionBtn
@@ -340,28 +341,28 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
             </Button>
           </Group>
           <div style={TABLE_STYLE}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className={css.table1}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface2, rgba(255,255,255,0.03))" }}>
+                <tr className={css.tr1}>
                   {["Nombre", "Estado", "Acciones"].map((h) => <th key={h} style={TH_STYLE}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {bancos.length === 0 && <EmptyRow cols={3} msg="No hay bancos" />}
                 {bancos.map((b) => (
-                  <tr key={b.id} style={{ borderBottom: "1px solid var(--border)", opacity: b.activo ? 1 : 0.5 }}>
-                    <td style={TD_STYLE}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <tr key={b.id} className={css.tr2} style={{ opacity: b.activo ? 1 : 0.5 }}>
+                    <td className={TD_STYLE}>
+                      <div className={css.div2}>
                         <BancoIcono icono={b.icono} size={18} />
                         {b.nombre}
                       </div>
                     </td>
-                    <td style={TD_STYLE}>
+                    <td className={TD_STYLE}>
                       <Badge color={b.activo ? "green" : "gray"} variant="dot" size="sm">
                         {b.activo ? "Activo" : "Inactivo"}
                       </Badge>
                     </td>
-                    <td style={TD_STYLE}>
+                    <td className={TD_STYLE}>
                       <Group gap={4}>
                         <ActionBtn tooltip="Editar" icon={<Pencil size={15} />} onClick={() => { setEditBanco(b); setBancoError(null); setBancoModal(true); }} />
                         <ActionBtn
@@ -391,36 +392,36 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
             </Button>
           </Group>
           <div style={TABLE_STYLE}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className={css.table1}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface2, rgba(255,255,255,0.03))" }}>
+                <tr className={css.tr1}>
                   {["Medio de pago", "Tipo", "Valor", "Alcance", "Vigencia", "Estado", "Acciones"].map((h) => <th key={h} style={TH_STYLE}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {descuentos.length === 0 && <EmptyRow cols={7} msg="No hay descuentos especiales" />}
                 {descuentos.map((d) => (
-                  <tr key={d.id} style={{ borderBottom: "1px solid var(--border)", opacity: d.activo ? 1 : 0.5 }}>
-                    <td style={TD_STYLE}>{d.medioPago.nombre}</td>
-                    <td style={TD_STYLE}>{d.tipo === "porcentaje" ? "%" : "$"}</td>
-                    <td style={TD_STYLE}>
+                  <tr key={d.id} className={css.tr2} style={{ opacity: d.activo ? 1 : 0.5 }}>
+                    <td className={TD_STYLE}>{d.medioPago.nombre}</td>
+                    <td className={TD_STYLE}>{d.tipo === "porcentaje" ? "%" : "$"}</td>
+                    <td className={TD_STYLE}>
                       {d.tipo === "porcentaje" ? `${Number(d.valor)}%` : `$${Number(d.valor).toLocaleString("es-AR")}`}
                     </td>
-                    <td style={TD_STYLE}>
+                    <td className={TD_STYLE}>
                       {d.alcance === "global"
                         ? <Badge variant="light" size="sm">Global</Badge>
                         : <Badge color="blue" variant="light" size="sm">{categorias.find((c) => c.id === d.categoriaOdooId)?.completeName ?? `Cat. #${d.categoriaOdooId}`}</Badge>
                       }
                     </td>
-                    <td style={{ ...TD_STYLE, fontSize: 12, color: "var(--text3)" }}>
+                    <td className={[TD_STYLE, css.td2].filter(Boolean).join(" ")} >
                       {formatFecha(d.vigenciaDesde)} → {formatFecha(d.vigenciaHasta)}
                     </td>
-                    <td style={TD_STYLE}>
+                    <td className={TD_STYLE}>
                       <Badge color={d.activo ? "green" : "gray"} variant="dot" size="sm">
                         {d.activo ? "Activo" : "Inactivo"}
                       </Badge>
                     </td>
-                    <td style={TD_STYLE}>
+                    <td className={TD_STYLE}>
                       <Group gap={4}>
                         <ActionBtn tooltip="Editar" icon={<Pencil size={15} />} onClick={() => { setEditDesc(d); setDescError(null); setDescModal(true); }} />
                         <ActionBtn
@@ -450,43 +451,43 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
             </Button>
           </Group>
           <div style={TABLE_STYLE}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className={css.table1}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface2, rgba(255,255,255,0.03))" }}>
+                <tr className={css.tr1}>
                   {["Título", "Banco", "Tipo", "Detalle", "Días", "Vigencia", "Acciones"].map((h) => <th key={h} style={TH_STYLE}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {promociones.length === 0 && <EmptyRow cols={7} msg="No hay promociones bancarias" />}
                 {promociones.map((p) => (
-                  <tr key={p.id} style={{ borderBottom: "1px solid var(--border)", opacity: p.activa ? 1 : 0.5 }}>
-                    <td style={TD_STYLE}>
+                  <tr key={p.id} className={css.tr2} style={{ opacity: p.activa ? 1 : 0.5 }}>
+                    <td className={TD_STYLE}>
                       <div>{p.titulo}</div>
-                      {p.marcaTarjeta && <div style={{ fontSize: 11, color: "var(--text3)" }}>{p.marcaTarjeta}</div>}
+                      {p.marcaTarjeta && <div className={css.div3}>{p.marcaTarjeta}</div>}
                     </td>
-                    <td style={TD_STYLE}>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                    <td className={TD_STYLE}>
+                      <div className={css.div4}>
                         {p.bancos.map((b) => (
-                          <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                          <div key={b.id} className={css.div5}>
                             <BancoIcono icono={b.icono} size={14} />
-                            <span style={{ fontSize: 12 }}>{b.nombre}</span>
+                            <span className={css.span1}>{b.nombre}</span>
                           </div>
                         ))}
                       </div>
                     </td>
-                    <td style={TD_STYLE}>{TIPO_LABEL[p.tipoBeneficio] ?? p.tipoBeneficio}</td>
-                    <td style={{ ...TD_STYLE, fontSize: 12 }}>
+                    <td className={TD_STYLE}>{TIPO_LABEL[p.tipoBeneficio] ?? p.tipoBeneficio}</td>
+                    <td className={[TD_STYLE, css.td3].filter(Boolean).join(" ")} >
                       {p.cantidadCuotas ? `${p.cantidadCuotas} cuotas` : ""}
                       {p.valorPorcentaje ? `${Number(p.valorPorcentaje)}%` : ""}
                       {p.topeReintegro ? ` (tope $${Number(p.topeReintegro).toLocaleString("es-AR")})` : ""}
                     </td>
-                    <td style={{ ...TD_STYLE, fontSize: 12, color: "var(--text3)" }}>
+                    <td className={[TD_STYLE, css.td2].filter(Boolean).join(" ")} >
                       {parseDias(p.diasAplicables)}
                     </td>
-                    <td style={{ ...TD_STYLE, fontSize: 12, color: "var(--text3)" }}>
+                    <td className={[TD_STYLE, css.td2].filter(Boolean).join(" ")} >
                       {formatFecha(p.vigenciaDesde)} → {formatFecha(p.vigenciaHasta)}
                     </td>
-                    <td style={TD_STYLE}>
+                    <td className={TD_STYLE}>
                       <Group gap={4}>
                         <ActionBtn tooltip="Editar" icon={<Pencil size={15} />} onClick={() => { setEditPromo(p); setPromoError(null); setPromoModal(true); }} />
                         <ActionBtn
@@ -512,6 +513,13 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
         {me?.role === "ADMIN" && (
           <Tabs.Panel value="tesoreria" keepMounted={false}>
             <ConfigTesoreria />
+          </Tabs.Panel>
+        )}
+
+        {/* ── ESTILOS (solo ADMIN) ───────────────────────────────────────── */}
+        {me?.role === "ADMIN" && (
+          <Tabs.Panel value="estilos" keepMounted={false}>
+            <ConfigEstilos />
           </Tabs.Panel>
         )}
       </Tabs>

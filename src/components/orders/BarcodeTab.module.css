@@ -1,0 +1,22 @@
+.text1.text1 {
+  letter-spacing: 0.08em;
+}
+
+.text2.text2 {
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.div1 {
+  position: relative;
+  flex: 1;
+}
+
+.actionIcon1.actionIcon1 {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+}

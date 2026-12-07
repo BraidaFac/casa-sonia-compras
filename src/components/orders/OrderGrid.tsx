@@ -23,6 +23,7 @@ import type {
   PrintValues,
   Warehouse,
 } from "@/types";
+import css from "./OrderGrid.module.css";
 
 interface Props {
   supplier: Supplier | null;
@@ -515,14 +516,7 @@ export function OrderGrid({
   if (attrLoading) {
     return (
       <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          padding: 48,
-          color: "var(--text2)",
-        }}
+        className={css.div1}
       >
         <LoadingSpinner size={20} />
         Cargando atributos de Odoo...
@@ -532,27 +526,20 @@ export function OrderGrid({
 
   if (attrError) {
     return (
-      <div style={{ padding: 24, color: "var(--red)", fontSize: 14 }}>
+      <div className={css.div2}>
         Error al cargar atributos de Odoo. Verificar conexión.
       </div>
     );
   }
 
   return (
-    <div style={{ position: "relative" }}>
+    <div className={css.div3}>
       {/* Articles */}
       {articles.map((article) => (
-        <div key={article.id} style={{ position: "relative" }}>
+        <div key={article.id} className={css.div3}>
           {readOnly && onSaveArticle && (
             <div
-              style={{
-                position: "absolute",
-                top: 8,
-                right: 8,
-                zIndex: 10,
-                display: "flex",
-                gap: 6,
-              }}
+              className={css.div4}
             >
               {editingArticleId === article.id ? (
                 <>
@@ -652,7 +639,7 @@ export function OrderGrid({
           leftSection={<Plus size={14} />}
           mb="xl"
           onClick={addArticle}
-          style={{ border: "1px dashed var(--border2)" }}
+          className={css.button1}
         >
           Agregar artículo
         </Button>

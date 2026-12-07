@@ -52,10 +52,10 @@ export function LoginForm() {
   }
 
   return (
-    <Center mih="100vh" p="md" bg="var(--bg)">
+    <Center mih="100vh" p="md" bg="var(--cs-fondo)">
       <Paper w="100%" maw={380} p={40} radius="md" withBorder>
         <Stack align="center" mb="xl" gap="xs">
-          <Text ff="var(--font-display)" fw={700} size="xl">
+          <Text ff="var(--cs-titulo-fuente)" fw={700} size="xl">
             Casa Sonia Compras
           </Text>
         </Stack>

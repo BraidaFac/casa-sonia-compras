@@ -6,6 +6,7 @@ import { fmt, repartoFactura, round2, sum, type Factura, type FacturaPendiente, 
 import { useTesoreriaFacturasPendientes } from "@/hooks/useTesoreria";
 import { Dialogo, FechaInput, ImporteInput, MONO } from "./comunes";
 import { ComboBox } from "@/components/ui/ComboBox";
+import css from "./DialogosCuentas.module.css";
 
 export type CuentaOpt = { odooAccountId: number; codigo: string; nombre: string };
 
@@ -29,17 +30,17 @@ export function DialogoCuentas({ opened, diarioNombre, cuentas, inicial, onCance
     <Dialogo opened={opened} title={`Cuentas — ${diarioNombre}`} onCancel={onCancel} onAccept={() => onAccept(ls)} aceptarDisabled={incompletas} size="lg">
       {ls.map((l, i) => (
         <Group key={i} gap={8} align="flex-end" wrap="wrap">
-          <div style={{ flex: "2 1 220px" }}>
+          <div className={css.div1}>
             {i === 0 && <Text size="xs" mb={2}>Cuenta</Text>}
             <ComboBox placeholder="Elegir cuenta…" options={opts} value={opts.find((o) => o.id === l.cuentaId) ?? null}
               onChange={(o) => set(i, { cuentaId: o.id, cuentaNombre: o.name })} />
           </div>
-          <div style={{ flex: "1 1 110px" }}>{i === 0 && <Text size="xs" mb={2}>Importe</Text>}<ImporteInput value={l.importe || undefined} onChange={(v) => set(i, { importe: v ?? 0 })} /></div>
-          <TextInput size="xs" label={i === 0 ? "Descripción (opcional)" : undefined} value={l.descripcion ?? ""} onChange={(e) => set(i, { descripcion: e.currentTarget.value })} style={{ flex: "2 1 160px" }} />
+          <div className={css.div2}>{i === 0 && <Text size="xs" mb={2}>Importe</Text>}<ImporteInput value={l.importe || undefined} onChange={(v) => set(i, { importe: v ?? 0 })} /></div>
+          <TextInput size="xs" label={i === 0 ? "Descripción (opcional)" : undefined} value={l.descripcion ?? ""} onChange={(e) => set(i, { descripcion: e.currentTarget.value })} className={css.textInput1} />
           <ActionIcon variant="subtle" color="red" aria-label="Quitar" disabled={ls.length === 1} onClick={() => setLs((xs) => xs.filter((_, j) => j !== i))}><Trash2 size={14} /></ActionIcon>
         </Group>
       ))}
-      <Button variant="subtle" size="xs" style={{ alignSelf: "flex-start" }} onClick={() => setLs((xs) => [...xs, vacia()])}>+ Otra cuenta</Button>
+      <Button variant="subtle" size="xs" className={css.button1} onClick={() => setLs((xs) => [...xs, vacia()])}>+ Otra cuenta</Button>
       <Group justify="flex-end"><Text size="sm" c="dimmed">Total</Text><Text size="sm" fw={700} style={MONO}>$ {fmt(sum(ls.map((l) => l.importe || 0)))}</Text></Group>
     </Dialogo>
   );
@@ -119,17 +120,17 @@ export function DialogoFactura({ opened, fechaContable, inicial, lineas, cuentas
           </Group>
           {ls.map((l, i) => (
             <Group key={i} gap={8} align="flex-end" wrap="wrap">
-              <div style={{ flex: "2 1 220px" }}>
+              <div className={css.div1}>
                 {i === 0 && <Text size="xs" mb={2}>Cuenta</Text>}
                 <ComboBox placeholder="Elegir cuenta…" options={opts} value={opts.find((o) => o.id === l.cuentaId) ?? null}
                   onChange={(o) => set(i, { cuentaId: o.id, cuentaNombre: o.name })} />
               </div>
-              <div style={{ flex: "1 1 110px" }}>{i === 0 && <Text size="xs" mb={2}>{conIva ? "Neto" : "Importe"}</Text>}<ImporteInput value={l.neto || undefined} onChange={(v) => set(i, { neto: v ?? 0 })} /></div>
+              <div className={css.div2}>{i === 0 && <Text size="xs" mb={2}>{conIva ? "Neto" : "Importe"}</Text>}<ImporteInput value={l.neto || undefined} onChange={(v) => set(i, { neto: v ?? 0 })} /></div>
               {conIva && <Select size="xs" w={110} label={i === 0 ? "IVA" : undefined} data={IVAS} value={l.iva ?? null} onChange={(v) => set(i, { iva: (v as Iva) ?? undefined })} allowDeselect={false} />}
               <ActionIcon variant="subtle" color="red" aria-label="Quitar" onClick={() => setLs((xs) => xs.filter((_, j) => j !== i))}><Trash2 size={14} /></ActionIcon>
             </Group>
           ))}
-          <Button variant="subtle" size="xs" style={{ alignSelf: "flex-start" }} onClick={() => setLs((xs) => [...xs, nueva()])}>+ Otra línea</Button>
+          <Button variant="subtle" size="xs" className={css.button1} onClick={() => setLs((xs) => [...xs, nueva()])}>+ Otra línea</Button>
           <Group justify="flex-end" gap={16}>
             <Text size="sm" c="dimmed">Pagado <b style={MONO}>$ {fmt(r.pagado)}</b></Text>
             <Text size="sm" c="dimmed">Total del comprobante</Text>
@@ -182,16 +183,16 @@ export function DialogoImputacion({ opened, contactoId, contactoNombre, tipo, to
     <Dialogo opened={opened} title={`Facturas a imputar — ${contactoNombre}`} onCancel={onCancel} onAccept={() => onAccept(data.filter((f) => sel.has(f.id)))} size="xl"
       aceptarDisabled={isLoading || !!error || (sel.size > 0 && elegido <= 0)}>
       {error && <Alert color="red">{error.message}</Alert>}
-      <div style={{ overflowX: "auto", maxHeight: 400 }}>
+      <div className={css.div3}>
         <Table striped highlightOnHover stickyHeader fz="xs">
           <Table.Thead>
-            <Table.Tr><Table.Th /><Table.Th>Número</Table.Th><Table.Th>Fecha</Table.Th><Table.Th>Vencimiento</Table.Th><Table.Th style={{ textAlign: "right" }}>Total</Table.Th><Table.Th style={{ textAlign: "right" }}>Saldo</Table.Th></Table.Tr>
+            <Table.Tr><Table.Th /><Table.Th>Número</Table.Th><Table.Th>Fecha</Table.Th><Table.Th>Vencimiento</Table.Th><Table.Th className={css.th1}>Total</Table.Th><Table.Th className={css.th1}>Saldo</Table.Th></Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {isLoading && <Table.Tr><Table.Td colSpan={6}>Cargando…</Table.Td></Table.Tr>}
             {!isLoading && !error && !data.length && <Table.Tr><Table.Td colSpan={6}>{contactoNombre} no tiene facturas con saldo.</Table.Td></Table.Tr>}
             {data.map((f) => (
-              <Table.Tr key={f.id} onClick={() => toggle(f.id)} style={{ cursor: "pointer" }}>
+              <Table.Tr key={f.id} onClick={() => toggle(f.id)} className={css.tr1}>
                 <Table.Td><Checkbox size="xs" checked={sel.has(f.id)} onChange={() => toggle(f.id)} aria-label={`Elegir factura ${f.numero}`} /></Table.Td>
                 <Table.Td style={MONO}>{f.numero}</Table.Td>
                 <Table.Td>{fechaAR(f.fecha)}</Table.Td>

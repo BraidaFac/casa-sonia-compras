@@ -1,0 +1,28 @@
+.span1 {
+  display: block;
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cs-texto-atenuado);
+  font-family: var(--cs-texto-fuente);
+  margin-bottom: 8px;
+}
+
+.div1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.button1 {
+  min-width: 40px;
+  padding: 4px 10px;
+  border-radius: calc(var(--cs-radio-grande) + 4px);
+  cursor: pointer;
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+  line-height: 1.4;
+  text-align: center;
+  transition: all 100ms;
+}

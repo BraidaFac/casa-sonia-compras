@@ -22,17 +22,17 @@ export const PROMO_TOKENS_PDF = {
 
 /** Page UI — dark theme, matches app CSS vars (theme.css + Mantine amber) */
 export const PROMO_TOKENS_PAGE = {
-  accent:       "var(--accent)",         // #d97706 amber
-  accentBg:     "var(--accent-bg)",      // rgba(217,119,6,0.1)
-  accentBorder: "rgba(217,119,6,0.28)",
-  pageBg:       "var(--bg)",             // #1c1917
-  headerBg:     "var(--surface2)",       // #2c2a27
-  cardBg:       "var(--surface)",        // #242220
-  cardBorder:   "var(--border)",         // #3a3835
-  text1:        "var(--text)",           // #f5f0eb
-  text2:        "var(--text2)",          // #a89880
-  text3:        "var(--text3)",          // #6b5e52
-  sectionLine:  "var(--border)",         // #3a3835
+  accent:       "var(--cs-acento)",         // #d97706 amber
+  accentBg:     "var(--cs-acento-fondo)",      // rgba(217,119,6,0.1)
+  accentBorder: "color-mix(in srgb, var(--cs-acento) 28%, transparent)",
+  pageBg:       "var(--cs-fondo)",             // #1c1917
+  headerBg:     "var(--cs-superficie-2)",       // #2c2a27
+  cardBg:       "var(--cs-superficie)",        // #242220
+  cardBorder:   "var(--cs-borde)",         // #3a3835
+  text1:        "var(--cs-texto)",           // #f5f0eb
+  text2:        "var(--cs-texto-secundario)",          // #a89880
+  text3:        "var(--cs-texto-atenuado)",          // #6b5e52
+  sectionLine:  "var(--cs-borde)",         // #3a3835
 } as const;
 
 /** @deprecated use PROMO_TOKENS_PDF for pdf-lib, PROMO_TOKENS_PAGE for UI */

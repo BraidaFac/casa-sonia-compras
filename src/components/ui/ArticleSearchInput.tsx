@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Combobox, TextInput, useCombobox, Loader } from "@mantine/core";
 import { Search } from "lucide-react";
 import type { ArticleSearchResult } from "@/types";
+import s from "@/components/layout/Shell.module.css";
 
 interface ArticleSearchInputProps {
   onSelect: (article: ArticleSearchResult) => void;
@@ -87,9 +88,9 @@ export function ArticleSearchInput({
           {results.map((r) => (
             <Combobox.Option key={r.templateId} value={String(r.templateId)}>
               <div>
-                <div style={{ fontWeight: 500 }}>{r.name}</div>
+                <div className={s.opcionNombre}>{r.name}</div>
                 {(r.ref || r.defaultCode) && (
-                  <div style={{ fontSize: 12, color: "var(--text3)" }}>
+                  <div className={s.opcionCodigo}>
                     {r.ref || r.defaultCode}
                   </div>
                 )}

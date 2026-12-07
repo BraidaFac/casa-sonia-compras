@@ -1,0 +1,71 @@
+.text1.text1 {
+  font-family: var(--cs-titulo-fuente);
+}
+
+.div1 {
+  padding: 24px 0;
+  text-align: center;
+}
+
+.history1.history1 {
+  margin-bottom: 8px;
+}
+
+.div2 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.button1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--cs-radio-medio);
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background 100ms;
+}
+
+.img1 {
+  width: 40px;
+  height: 40px;
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+  object-fit: cover;
+  border: 1px solid var(--cs-borde);
+  flex-shrink: 0;
+}
+
+.div3 {
+  width: 40px;
+  height: 40px;
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+  background: var(--cs-fondo);
+  border: 1px solid var(--cs-borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.div4 {
+  flex: 1;
+  min-width: 0;
+}
+
+.text2.text2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.div5 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}

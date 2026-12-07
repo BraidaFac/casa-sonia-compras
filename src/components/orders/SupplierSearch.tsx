@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Combobox, InputBase, useCombobox, Loader } from "@mantine/core";
 import { useSuppliers } from "@/hooks/useSuppliers";
 import type { Supplier } from "@/types";
+import css from "./SupplierSearch.module.css";
 
 interface Props {
   value: Supplier | null;
@@ -80,7 +81,7 @@ export function SupplierSearch({ value, onChange, disabled = false }: Props) {
       <Combobox.Dropdown>
         <Combobox.Options
           mah={200}
-          style={{ overflowY: "auto", overscrollBehavior: "contain" }}
+          className={css.options1}
         >
           {isLoading ? (
             <Combobox.Empty>Cargando...</Combobox.Empty>

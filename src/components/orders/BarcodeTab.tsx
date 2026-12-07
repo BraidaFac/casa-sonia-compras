@@ -10,6 +10,7 @@ import {
 import { Sparkles, X } from "lucide-react";
 import { generateBarcode, generateReferencia } from "@/lib/barcodes";
 import type { Article } from "@/types";
+import css from "./BarcodeTab.module.css";
 
 interface Props {
   article: Article;
@@ -110,9 +111,9 @@ export function BarcodeTab({ article, onChange, readOnly }: Props) {
               size="xs"
               tt="uppercase"
               fw={700}
-              c="white"
+              c="var(--cs-texto)"
               mb={6}
-              style={{ letterSpacing: "0.08em" }}
+              className={css.text1}
             >
               {row.color!.name}
             </Text>
@@ -127,7 +128,7 @@ export function BarcodeTab({ article, onChange, readOnly }: Props) {
                       size="sm"
                       fw={600}
                       c="orange.4"
-                      style={{ width: 32, textAlign: "right", flexShrink: 0 }}
+                      className={css.text2}
                     >
                       {size.name}
                     </Text>
@@ -136,7 +137,7 @@ export function BarcodeTab({ article, onChange, readOnly }: Props) {
                     <div
                       data-bc-row={row.id}
                       data-bc-size={size.name}
-                      style={{ position: "relative", flex: 1 }}
+                      className={css.div1}
                     >
                       <TextInput
                         size="xs"
@@ -158,9 +159,9 @@ export function BarcodeTab({ article, onChange, readOnly }: Props) {
                         aria-label={`Código de barras ${row.color!.name} ${size.name}`}
                         styles={{
                           input: {
-                            fontFamily: "var(--font-mono)",
+                            fontFamily: "var(--cs-numeros-fuente)",
                             borderColor: value
-                              ? "rgba(251,191,36,0.4)"
+                              ? "color-mix(in srgb, var(--mantine-color-amber-4) 40%, transparent)"
                               : undefined,
                             paddingRight: value ? 28 : undefined,
                           },
@@ -172,13 +173,7 @@ export function BarcodeTab({ article, onChange, readOnly }: Props) {
                           variant="transparent"
                           c="dimmed"
                           tabIndex={-1}
-                          style={{
-                            position: "absolute",
-                            right: 6,
-                            top: "50%",
-                            transform: "translateY(-50%)",
-                            cursor: "pointer",
-                          }}
+                          className={css.actionIcon1}
                           onClick={() => setBarcode(row.id, size.name, "")}
                           aria-label={`Limpiar código de ${row.color!.name} ${size.name}`}
                         >

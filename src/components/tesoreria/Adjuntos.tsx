@@ -6,6 +6,8 @@ import { FileText, Image as ImageIcon, Paperclip, Plus, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTesoreriaAdjuntos } from "@/hooks/useTesoreria";
 import { queryKeys } from "@/lib/queryKeys";
+import { MQ_MOVIL } from "@/lib/breakpoints";
+import css from "./Adjuntos.module.css";
 
 /** Archivo elegido en una operación todavía sin guardar: se sube al guardar el borrador. */
 export type AdjuntoNuevo = { key: string; diarioId: number | null; file: File };
@@ -48,7 +50,7 @@ export function ClipAdjuntos({ opId, diarioId, titulo, nuevos = [], onNuevos, di
   onCerrar?: () => void;
 }) {
   const qc = useQueryClient();
-  const movil = useMediaQuery("(max-width: 640px)");
+  const movil = useMediaQuery(MQ_MOVIL);
   const input = useRef<HTMLInputElement>(null);
   const [abiertoLocal, setAbierto] = useState(false);
   const controlado = abiertoExt !== undefined;
@@ -84,11 +86,11 @@ export function ClipAdjuntos({ opId, diarioId, titulo, nuevos = [], onNuevos, di
   }
 
   const fila = (k: string | number, nombre: string, mime: string, estado: React.ReactNode, href: string | null, onQuitar?: () => void) => (
-    <Group key={k} justify="space-between" wrap="nowrap" gap={8} style={{ padding: "6px 8px", border: "1px solid var(--border)", borderRadius: 6 }}>
-      <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
+    <Group key={k} justify="space-between" wrap="nowrap" gap={8} className={css.group1}>
+      <Group gap={6} wrap="nowrap" className={css.group2}>
         <Icono mime={mime} />
         {href ? (
-          <a href={href} target="_blank" rel="noreferrer" style={{ color: "var(--text)", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nombre}</a>
+          <a href={href} target="_blank" rel="noreferrer" className={css.a1}>{nombre}</a>
         ) : (
           <Text size="sm" truncate>{nombre}</Text>
         )}
@@ -109,7 +111,7 @@ export function ClipAdjuntos({ opId, diarioId, titulo, nuevos = [], onNuevos, di
         </Button>
       )}
       <Modal opened={abierto} onClose={() => !ocupado && cerrar()} title={`Adjuntos · ${titulo}`} centered fullScreen={movil} size="md" overlayProps={{ backgroundOpacity: 0.6 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className={css.div1}>
           {!cantidad && <Text size="sm" c="dimmed">Sin archivos adjuntos.</Text>}
           {existentes.map((a) =>
             a.origen === "odoo"
@@ -117,8 +119,8 @@ export function ClipAdjuntos({ opId, diarioId, titulo, nuevos = [], onNuevos, di
               : fila(`a${a.id}`, a.nombre, a.mimetype, <Badge size="xs" variant="light" color="gray">Se sube al confirmar</Badge>, `/api/tesoreria/operaciones/${opId}/adjuntos/${a.id}`, () => quitar(a.id)),
           )}
           {nuevos.map((n) => fila(n.key, n.file.name, n.file.type, <Badge size="xs" variant="light" color="gray">Se guarda con el borrador</Badge>, null, () => onNuevos?.(nuevos.filter((x) => x.key !== n.key))))}
-          {data?.odooError && <Text size="xs" style={{ color: "var(--red)" }}>{data.odooError}</Text>}
-          {error && <Text size="xs" style={{ color: "var(--red)" }}>{error}</Text>}
+          {data?.odooError && <Text size="xs" className={css.text1}>{data.odooError}</Text>}
+          {error && <Text size="xs" className={css.text1}>{error}</Text>}
           <input ref={input} type="file" accept="application/pdf,image/*" multiple hidden onChange={(e) => { elegir(e.currentTarget.files); e.currentTarget.value = ""; }} />
           <Group justify="space-between" mt={8}>
             {soloLectura ? <span /> : <Button variant="light" leftSection={<Plus size={14} />} loading={ocupado} onClick={() => input.current?.click()}>Agregar archivo</Button>}

@@ -37,6 +37,7 @@ interface ConfirmDeleteState {
 
 export { REQUIRED_ATTR_FAMILIES } from "@/lib/required-attrs";
 import { REQUIRED_ATTR_FAMILIES } from "@/lib/required-attrs";
+import css from "./ArticleAttributes.module.css";
 
 // Flat list para uso interno
 const REQUIRED_ATTR_NAMES = REQUIRED_ATTR_FAMILIES.flatMap((f) => f.names);
@@ -89,7 +90,7 @@ function AttributeValueSelector({
       placeholder="Seleccionar valores..."
       size="xs"
       searchable
-      style={{ flex: 1 }}
+      className={css.multiSelect1}
     />
   );
 }
@@ -297,9 +298,9 @@ export function ArticleAttributes({
     .map((a) => ({ value: String(a.id), label: a.name }));
 
   return (
-    <div style={{ marginTop: 8 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 2 }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text2)", paddingLeft: 8 }}>Atributos</span>
+    <div className={css.div1}>
+      <div className={css.div2}>
+        <span className={css.span1}>Atributos</span>
         {onRefreshAttributes && (
           <Tooltip label="Refrescar atributos desde Odoo" position="left" withArrow>
             <ActionIcon
@@ -314,38 +315,31 @@ export function ArticleAttributes({
           </Tooltip>
         )}
       </div>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+      <table className={css.table1}>
         <thead>
           <tr>
-            <th style={{ textAlign: "left", padding: "4px 8px", color: "var(--text2)", fontWeight: 600, fontSize: 12, width: 200 }}>
+            <th className={css.th1}>
               Atributo
             </th>
-            <th style={{ textAlign: "left", padding: "4px 8px", color: "var(--text2)", fontWeight: 600, fontSize: 12 }}>
+            <th className={css.th2}>
               Valores
             </th>
-            <th style={{ width: 32 }} />
+            <th className={css.th3} />
           </tr>
         </thead>
         <tbody>
           {/* Read-only Color row synced from Cantidades */}
           {colorRow && (
             <tr>
-              <td style={{ padding: "4px 8px", color: "var(--text3)", fontSize: 12 }}>
+              <td className={css.td1}>
                 {colorRow.attributeName}
               </td>
-              <td style={{ padding: "4px 8px" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              <td className={css.td2}>
+                <div className={css.div3}>
                   {colorRow.values.map((v) => (
                     <span
                       key={v.id ?? v.name}
-                      style={{
-                        background: "var(--surface3)",
-                        border: "1px solid var(--border)",
-                        borderRadius: 4,
-                        padding: "1px 6px",
-                        fontSize: 11,
-                        color: "var(--text2)",
-                      }}
+                      className={css.span2}
                     >
                       {v.name}
                     </span>
@@ -353,15 +347,7 @@ export function ArticleAttributes({
                   <button
                     type="button"
                     onClick={() => onChangeTab?.("quantities")}
-                    style={{
-                      background: "none",
-                      border: "1px dashed var(--border2)",
-                      borderRadius: 4,
-                      padding: "1px 6px",
-                      fontSize: 11,
-                      color: "var(--text3)",
-                      cursor: "pointer",
-                    }}
+                    className={css.button1}
                   >
                     Editar en Cantidades
                   </button>
@@ -374,22 +360,15 @@ export function ArticleAttributes({
           {/* Read-only Size row synced from Cantidades */}
           {sizeRow && (
             <tr>
-              <td style={{ padding: "4px 8px", color: "var(--text3)", fontSize: 12 }}>
+              <td className={css.td1}>
                 {sizeRow.attributeName}
               </td>
-              <td style={{ padding: "4px 8px" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              <td className={css.td2}>
+                <div className={css.div3}>
                   {sizeRow.values.map((v) => (
                     <span
                       key={v.id ?? v.name}
-                      style={{
-                        background: "var(--surface3)",
-                        border: "1px solid var(--border)",
-                        borderRadius: 4,
-                        padding: "1px 6px",
-                        fontSize: 11,
-                        color: "var(--text2)",
-                      }}
+                      className={css.span2}
                     >
                       {v.name}
                     </span>
@@ -397,15 +376,7 @@ export function ArticleAttributes({
                   <button
                     type="button"
                     onClick={() => onChangeTab?.("quantities")}
-                    style={{
-                      background: "none",
-                      border: "1px dashed var(--border2)",
-                      borderRadius: 4,
-                      padding: "1px 6px",
-                      fontSize: 11,
-                      color: "var(--text3)",
-                      cursor: "pointer",
-                    }}
+                    className={css.button1}
                   >
                     Editar en Cantidades
                   </button>
@@ -432,14 +403,14 @@ export function ArticleAttributes({
 
             return (
               <tr key={`${attr.attributeId}-${actualIdx}`}>
-                <td style={{ padding: "4px 8px", verticalAlign: "middle" }}>
+                <td className={css.td3}>
                   {locked ? (
-                    <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                      <Text size="xs" style={{ width: 190, padding: "0 4px" }}>
+                    <div className={css.div4}>
+                      <Text size="xs" className={css.text1}>
                         {attr.attributeName}
                       </Text>
                       {required && attr.values.length === 0 && (
-                        <span style={{ color: "var(--mantine-color-red-6)", fontSize: 11 }}>*</span>
+                        <span className={css.span3}>*</span>
                       )}
                     </div>
                   ) : (
@@ -457,13 +428,13 @@ export function ArticleAttributes({
                       placeholder="Seleccionar atributo..."
                       size="xs"
                       searchable
-                      style={{ width: 190 }}
+                      className={css.select1}
                     />
                   )}
                 </td>
-                <td style={{ padding: "4px 8px", verticalAlign: "middle" }}>
+                <td className={css.td3}>
                   {attr.attributeId > 0 ? (
-                    <div style={isMissingHighlight ? { outline: "1.5px solid var(--mantine-color-red-6)", borderRadius: 4 } : undefined}>
+                    <div style={isMissingHighlight ? { outline: "1.5px solid var(--mantine-color-red-6)", borderRadius: "var(--cs-radio-chico)" } : undefined}>
                     <AttributeValueSelector
                       attributeId={attr.attributeId}
                       selectedValues={attr.values}
@@ -474,7 +445,7 @@ export function ArticleAttributes({
                     <Text size="xs" c="dimmed">Seleccioná un atributo primero</Text>
                   )}
                 </td>
-                <td style={{ padding: "4px 8px", verticalAlign: "middle" }}>
+                <td className={css.td3}>
                   {canRemove && !readOnly && (
                     <ActionIcon
                       variant="subtle"
@@ -500,7 +471,7 @@ export function ArticleAttributes({
           leftSection={<Plus size={12} />}
           mt="xs"
           onClick={addAttributeLine}
-          style={{ border: "1px dashed var(--border2)" }}
+          className={css.button2}
         >
           Agregar línea
         </Button>

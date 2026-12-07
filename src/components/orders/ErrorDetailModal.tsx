@@ -1,6 +1,7 @@
 "use client";
 import { Modal, Stack, Text, Button, Code, Alert } from "@mantine/core";
 import { AlertCircle } from "lucide-react";
+import css from "./ErrorDetailModal.module.css";
 
 interface ParsedError {
   message?: string;
@@ -79,13 +80,13 @@ export function ErrorDetailModal({
               <Text size="xs" fw={600} c="dimmed" tt="uppercase" mb={4}>
                 Detalle completo
               </Text>
-              <Code block style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 12 }}>
+              <Code block className={css.code1}>
                 {raw || "Sin detalle disponible"}
               </Code>
             </div>
           </Stack>
         ) : (
-          <Code block style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 12 }}>
+          <Code block className={css.code1}>
             {raw || "Sin detalle disponible"}
           </Code>
         )}

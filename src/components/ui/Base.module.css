@@ -1,0 +1,68 @@
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tituloPagina {
+  margin: 0;
+  font-family: var(--cs-titulo-fuente);
+  font-size: var(--cs-tam-titulo-pagina);
+  font-weight: 700;
+  color: var(--cs-titulo-color);
+}
+
+.tituloSeccion {
+  margin: 0;
+  font-family: var(--cs-titulo-fuente);
+  font-size: var(--cs-tam-titulo-seccion);
+  font-weight: 700;
+  color: var(--cs-titulo-color);
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--cs-subtitulo-fuente);
+  font-size: var(--cs-tam-subtitulo);
+  color: var(--cs-subtitulo-color);
+}
+
+.card {
+  background: var(--cs-card-fondo);
+  border: 1px solid var(--cs-card-borde);
+  border-radius: var(--cs-card-radio);
+  box-shadow: var(--cs-card-sombra);
+  padding: 16px;
+}
+
+.sinPadding {
+  padding: 0;
+}
+
+.compacto {
+  margin-bottom: 0;
+}

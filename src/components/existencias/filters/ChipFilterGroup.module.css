@@ -1,0 +1,40 @@
+.span1 {
+  display: block;
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cs-texto-atenuado);
+  font-family: var(--cs-texto-fuente);
+  margin-bottom: 8px;
+}
+
+.input1 {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 5px 10px;
+  border-radius: var(--cs-radio-medio);
+  border: 1px solid var(--cs-borde);
+  background: var(--cs-superficie);
+  color: var(--cs-texto);
+  font-family: var(--cs-texto-fuente);
+  font-size: var(--cs-tam-texto-chico);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.div1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.button1 {
+  padding: 4px 12px;
+  border-radius: calc(var(--cs-radio-grande) + 4px);
+  cursor: pointer;
+  font-family: var(--cs-texto-fuente);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  line-height: 1.4;
+  transition: all 100ms;
+}

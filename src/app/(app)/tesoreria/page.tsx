@@ -17,12 +17,13 @@ import { subirNuevos } from "@/components/tesoreria/Adjuntos";
 import { aplicarFiltros, BarraFiltros, hayFiltros, SIN_FILTROS, type Filtros } from "@/components/tesoreria/Filtros";
 import { DialogoOperacion, ESTADO_COLOR } from "@/components/tesoreria/DialogoOperacion";
 import { EstiloOcultas, Manija, MenuColumnas, useAnchos, useOcultas } from "@/components/tesoreria/anchos";
+import css from "./page.module.css";
 
 // Diarios: 130 px por defecto (useAnchos)
 const ANCHOS = { concepto: 300, contacto: 180, cuenta: 210 };
 
-const TH: React.CSSProperties = { padding: "8px", fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--text3)", textAlign: "left", borderBottom: "1px solid var(--border2)", borderRight: "1px solid var(--border)", whiteSpace: "nowrap", background: "var(--surface)", position: "sticky", top: 0, zIndex: 2 };
-const TD: React.CSSProperties = { padding: "6px 8px", fontSize: 13, borderBottom: "1px solid var(--border)", borderRight: "1px solid var(--border)", verticalAlign: "top" };
+const TH = css.kTh;
+const TD = css.kTd;
 
 const GRUPOS: { titulo: string; icono: React.ReactNode; tipos: Tipo[] }[] = [
   { titulo: "Sale plata", icono: <TrendingDown size={14} />, tipos: ["PAGO", "GASTO"] },
@@ -66,9 +67,9 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
   // Primera carga o error: la estructura queda y el spinner (o el error) va en el lugar de la grilla
   if (!cat || !me || !vista) {
     return (
-      <div className="page-pad" style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+      <div className={`page-pad ${css.div1}`} >
         <PestanasTesoreria periodo={periodo} fecha={fecha} />
-        <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Vista General</h2>
+        <h2 className={css.h21}>Vista General</h2>
         <Group gap={8} wrap="wrap"><NavPeriodo periodo={periodo} fecha={fecha} hoy={hoy} ir={ir} /></Group>
         {errVista ? <Alert color="red">{(errVista as Error).message || "No se pudo cargar la Vista General"}</Alert> : <LoadingSpinner size={20} label="Cargando Tesorería…" />}
       </div>
@@ -239,16 +240,16 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
     const brillo = resaltada !== null && f.operacionId === resaltada;
     return (
       <Fragment key={f.key}>
-        <tr style={{ opacity: atenuada ? 0.55 : 1, textDecoration: f.estado === "ANULADA" || f.faltaEnOdoo ? "line-through" : undefined, background: brillo ? "var(--accent-bg)" : undefined, transition: "background 0.6s" }}>
-          <td style={{ ...TD, paddingLeft: hijo ? 24 : 8 }}>
+        <tr className={css.tr1} style={{ opacity: atenuada ? 0.55 : 1, textDecoration: f.estado === "ANULADA" || f.faltaEnOdoo ? "line-through" : undefined, background: brillo ? "var(--cs-acento-fondo)" : undefined }}>
+          <td className={TD} style={{ paddingLeft: hijo ? 24 : 8 }}>
             <button type="button" onClick={() => (f.estado === "BORRADOR" && f.operacionId && !edit ? abrirBorrador(f.operacionId) : setDialogo({ opId: f.operacionId ?? null, fila: f }))} title={f.estado === "BORRADOR" ? "Seguir cargando" : "Ver detalle"}
-              style={{ background: "none", border: "none", color: "var(--text)", cursor: "pointer", textAlign: "left", padding: 0, font: "inherit", display: "inline-flex", gap: 6, alignItems: "flex-start" }}>
+              className={css.button1}>
               {f.estado === "BORRADOR"
-                ? <Pencil size={14} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
-                : <Eye size={14} color="var(--text2)" style={{ flexShrink: 0, marginTop: 2 }} />}
+                ? <Pencil size={14} color="var(--cs-acento)" className={css.pencil1} />
+                : <Eye size={14} color="var(--cs-texto-secundario)" className={css.pencil1} />}
               <span>
                 {f.concepto}
-                <span style={{ display: "block", fontSize: 11, color: "var(--text2)" }}>{f.tipo ? TIPO_LABEL[f.tipo] : f.clase === "EXTERNO" ? "Movimiento en Odoo" : ""}</span>
+                <span className={css.span1}>{f.tipo ? TIPO_LABEL[f.tipo] : f.clase === "EXTERNO" ? "Movimiento en Odoo" : ""}</span>
               </span>
             </button>
             {editando && <Badge size="xs" ml={6} variant="filled" color="amber">En edición</Badge>}
@@ -257,7 +258,7 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
             ) : f.estado && !editando && (
               f.estado === "BORRADOR" && f.operacionId && !edit ? (
                 <Badge component="button" type="button" size="xs" ml={6} variant="light" color={ESTADO_COLOR[f.estado]} title="Seguir cargando"
-                  style={{ cursor: "pointer", border: "none" }} onClick={() => abrirBorrador(f.operacionId!)}>
+                  className={css.badge1} onClick={() => abrirBorrador(f.operacionId!)}>
                   {ESTADO_LABEL[f.estado]}
                 </Badge>
               ) : (
@@ -268,10 +269,10 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
               <div><Button size="compact-xs" color="red" variant="light" mt={4} loading={reanudando === f.operacionId} disabled={!odooOk} onClick={() => reanudarOp(f.operacionId!)}>Reanudar</Button></div>
             )}
           </td>
-          <td style={TD}>{f.contacto}</td>
-          <td style={{ ...TD, color: "var(--text2)" }}>{f.cuenta}</td>
+          <td className={TD}>{f.contacto}</td>
+          <td className={[TD, css.td1].filter(Boolean).join(" ")} >{f.cuenta}</td>
           {columnas.map((c) => (
-            <td key={c.odooJournalId} style={{ ...TD, textAlign: "right" }}>
+            <td key={c.odooJournalId} className={[TD, css.td2].filter(Boolean).join(" ")} >
               <Monto v={f.mov[c.odooJournalId]} />
               {f.pend[c.odooJournalId] ? <div><Monto v={f.pend[c.odooJournalId]} pend /></div> : null}
             </td>
@@ -286,16 +287,16 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
     return (
       <Fragment key={f.key}>
         <tr>
-          <td style={{ ...TD, fontWeight: 600 }}>
-            <button type="button" onClick={() => toggleCuenta(f.key)} style={{ background: "none", border: "none", color: "var(--text)", cursor: "pointer", padding: 0, font: "inherit" }}>
+          <td className={[TD, css.td3].filter(Boolean).join(" ")} >
+            <button type="button" onClick={() => toggleCuenta(f.key)} className={css.button2}>
               {abiertaEsta ? "▾" : "▸"} {f.concepto}
             </button>
             <Text span size="xs" c="dimmed" ml={6}>{f.hijos?.length ?? 0}</Text>
           </td>
-          <td style={TD} />
-          <td style={TD} />
+          <td className={TD} />
+          <td className={TD} />
           {columnas.map((c) => (
-            <td key={c.odooJournalId} style={{ ...TD, textAlign: "right" }}>
+            <td key={c.odooJournalId} className={[TD, css.td2].filter(Boolean).join(" ")} >
               <Monto v={f.mov[c.odooJournalId]} />
               {f.pend[c.odooJournalId] ? <div><Monto v={f.pend[c.odooJournalId]} pend /></div> : null}
             </td>
@@ -307,11 +308,11 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
   };
 
   return (
-    <div className="page-pad" style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+    <div className={`page-pad ${css.div1}`} >
       <PestanasTesoreria periodo={periodo} fecha={fecha} />
       <Group justify="space-between" wrap="wrap" gap={8}>
         <div>
-          <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Vista General</h2>
+          <h2 className={css.h21}>Vista General</h2>
           <Text size="xs" c="dimmed">Movimientos de fondos por diario.</Text>
         </div>
         <Menu position="bottom-end" width={260} shadow="md" disabled={!!edit || sinConfig}>
@@ -356,8 +357,8 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
       <BarraFiltros value={filtros} onChange={setFiltros} />
       {/* Aviso: operaciones que requieren atención, de cualquier fecha (los borradores se ven en la grilla) */}
       {!edit && atencion.length > 0 && (
-        <div style={{ border: "1px solid var(--red)", background: "rgba(239, 68, 68, 0.08)", borderRadius: 8, padding: "8px 12px" }}>
-          <Text size="sm" fw={600} mb={6} style={{ color: "var(--red)" }}>
+        <div className={css.div2}>
+          <Text size="sm" fw={600} mb={6} className={css.text1}>
             {atencion.length === 1 ? "Una operación requiere" : `${atencion.length} operaciones requieren`} atención
           </Text>
           <Group gap={6} wrap="wrap">
@@ -391,16 +392,16 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
       )}
 
       {cambiandoPeriodo ? <LoadingSpinner size={20} label="Cargando movimientos…" /> : (
-      <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }}>
+      <div className={css.div3}>
         <EstiloOcultas grilla="vista" claves={claves} ocultas={ocultas} />
-        <table data-grilla="vista" style={{ borderCollapse: "separate", borderSpacing: 0, tableLayout: "fixed", width: visibles.reduce((a, k) => a + ancho(k), 0) }}>
+        <table data-grilla="vista" className={css.table1} style={{ width: visibles.reduce((a, k) => a + ancho(k), 0) }}>
           <colgroup>
             {visibles.map((k) => <col key={k} style={{ width: ancho(k) }} />)}
           </colgroup>
           <thead>
             <tr>
               {claves.map((k, i) => (
-                <th key={k} style={{ ...TH, textAlign: i > 2 ? "right" : "left", overflow: "hidden", textOverflow: "ellipsis" }}>
+                <th key={k} className={[TH, css.th1].filter(Boolean).join(" ")} style={{ textAlign: i > 2 ? "right" : "left" }}>
                   {titulo(k)}
                   <Manija ancho={ancho(k)} onCambio={(v) => setAncho(k, v)} onReset={() => setAncho(k, null)} />
                 </th>
@@ -409,7 +410,7 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
           </thead>
           <tbody>
             {!filtrado.filas.length && (
-              <tr><td colSpan={visibles.length} style={{ ...TD, textAlign: "center", color: "var(--text3)", padding: 32 }}>
+              <tr><td colSpan={visibles.length} className={[TD, css.td4].filter(Boolean).join(" ")} >
                 {hayFiltros(filtros) ? "Ningún movimiento coincide con los filtros." : `Sin movimientos en ${tituloPeriodo(periodo, fecha)}.`}
               </td></tr>
             )}
@@ -418,11 +419,11 @@ export default function TesoreriaPage({ searchParams }: { searchParams: Promise<
           {odooOk && (
             <tfoot>
               <tr>
-                <td style={{ ...TD, fontWeight: 700, background: "var(--surface)", borderTop: "1px solid var(--border2)" }}>TOTAL{hayFiltros(filtros) && <Text span size="xs" c="dimmed" ml={6} fw={400}>(filtrado)</Text>}</td>
-                <td style={{ ...TD, background: "var(--surface)", borderTop: "1px solid var(--border2)" }} />
-                <td style={{ ...TD, background: "var(--surface)", borderTop: "1px solid var(--border2)" }} />
+                <td className={[TD, css.td5].filter(Boolean).join(" ")} >TOTAL{hayFiltros(filtros) && <Text span size="xs" c="dimmed" ml={6} fw={400}>(filtrado)</Text>}</td>
+                <td className={[TD, css.td6].filter(Boolean).join(" ")}  />
+                <td className={[TD, css.td6].filter(Boolean).join(" ")}  />
                 {columnas.map((c) => (
-                  <td key={c.odooJournalId} style={{ ...TD, textAlign: "right", fontWeight: 700, background: "var(--surface)", borderTop: "1px solid var(--border2)" }}>
+                  <td key={c.odooJournalId} className={[TD, css.td7].filter(Boolean).join(" ")} >
                     <Monto v={filtrado.total[c.odooJournalId]} />
                   </td>
                 ))}

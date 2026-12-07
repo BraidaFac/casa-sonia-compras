@@ -1,15 +1,17 @@
 "use client";
+import { notifications } from "@mantine/notifications";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Checkbox, Group, MultiSelect, Select, Text } from "@mantine/core";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useTesoreriaConfig, type ConfigResponse } from "@/hooks/useTesoreriaConfig";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import css from "./ConfigTesoreria.module.css";
 
 type Fijos = Record<string, number | null>;
 
-const SECTION = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 16 } as const;
-const H2 = { fontFamily: "var(--font-display)", fontSize: 15, fontWeight: 700, margin: "0 0 4px", color: "var(--text)" } as const;
+const SECTION = css.kSection;
+const H2 = css.kH2;
 
 /** Configuración de Tesorería (solo ADMIN). Se muestra como pestaña de Configuración. */
 export function ConfigTesoreria() {
@@ -39,7 +41,6 @@ function ConfigForm({ data }: { data: ConfigResponse & { odoo: NonNullable<Confi
     return f;
   });
   const [guardando, setGuardando] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const odoo = data.odoo;
   const cuentaOpts = useMemo(() => odoo.cuentas.map((x) => ({ value: String(x.id), label: `${x.codigo} ${x.nombre}` })), [odoo]);
@@ -58,7 +59,6 @@ function ConfigForm({ data }: { data: ConfigResponse & { odoo: NonNullable<Confi
 
   async function guardar() {
     setGuardando(true);
-    setMsg(null);
     const r = await fetch("/api/tesoreria/config", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -70,8 +70,8 @@ function ConfigForm({ data }: { data: ConfigResponse & { odoo: NonNullable<Confi
     });
     const body = await r.json().catch(() => ({}));
     setGuardando(false);
-    if (!r.ok) return setMsg({ ok: false, text: body.error ?? "No se pudo guardar" });
-    setMsg({ ok: true, text: "Configuración guardada" });
+    if (!r.ok) return notifications.show({ color: "red", message: body.error ?? "No se pudo guardar" });
+    notifications.show({ color: "green", message: "Configuración guardada" });
     qc.invalidateQueries({ queryKey: ["tesoreria"] });
   }
 
@@ -98,25 +98,24 @@ function ConfigForm({ data }: { data: ConfigResponse & { odoo: NonNullable<Confi
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className={css.div1}>
       <Group justify="space-between">
         <Text size="sm" c="dimmed">Diarios y cuentas de Odoo que usa Tesorería.</Text>
         <Button onClick={guardar} loading={guardando}>Guardar</Button>
       </Group>
 
-      {msg && <Alert color={msg.ok ? "green" : "red"}>{msg.text}</Alert>}
       {invalidos.length > 0 && (
         <Alert color="yellow">
           Diarios que ya no están disponibles en Odoo (se dejan de ofrecer): {invalidos.map((d) => d.nombre).join(", ")}
         </Alert>
       )}
 
-      <section style={SECTION}>
-        <h2 style={H2}>Diarios habilitados</h2>
+      <section className={SECTION}>
+        <h2 className={H2}>Diarios habilitados</h2>
         <Text size="xs" c="dimmed" mb={12}>Son las columnas de la Vista General, en este orden, y los únicos que se ofrecen en las operaciones. Solo diarios en pesos.</Text>
         {diarios.length === 0 && <Text size="sm" c="dimmed" mb={8}>Ningún diario habilitado.</Text>}
         {diarios.map((id, i) => (
-          <Group key={id} justify="space-between" py={4} style={{ borderBottom: "1px solid var(--border)" }}>
+          <Group key={id} justify="space-between" py={4} className={css.group1}>
             <Checkbox checked label={`${diarioOdoo.get(id)?.nombre ?? `Diario ${id} (no disponible)`}`} onChange={() => setDiarios((xs) => xs.filter((x) => x !== id))} />
             <Group gap={2}>
               <Button variant="subtle" color="gray" size="compact-xs" onClick={() => mover(i, -1)} disabled={i === 0} aria-label="Subir"><ArrowUp size={14} /></Button>
@@ -134,12 +133,12 @@ function ConfigForm({ data }: { data: ConfigResponse & { odoo: NonNullable<Confi
         )}
       </section>
 
-      <section style={SECTION}>
-        <h2 style={H2}>Cuentas por operación</h2>
+      <section className={SECTION}>
+        <h2 className={H2}>Cuentas por operación</h2>
         <Text size="xs" c="dimmed" mb={12}>
           {data.sugeridas ? "Precargadas con las cuentas usadas en los diarios de tesorería. Revisalas y guardá." : "Cuentas que se ofrecen en cada operación."}
         </Text>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className={css.div2}>
           {(["GASTO", "INGRESO", "SOCIO"] as const).map((u) => (
             <MultiSelect
               key={u}
@@ -154,9 +153,9 @@ function ConfigForm({ data }: { data: ConfigResponse & { odoo: NonNullable<Confi
         </div>
       </section>
 
-      <section style={SECTION}>
-        <h2 style={H2}>Cuentas y diarios fijos</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 8 }}>
+      <section className={SECTION}>
+        <h2 className={H2}>Cuentas y diarios fijos</h2>
+        <div className={css.div3}>
           {cuentaSelect("cuentaGananciaId", "Ganancia del cambio de cheques")}
           {cuentaSelect("cuentaPerdidaId", "Pérdida / interés del cambio de cheques")}
           {cuentaSelect("cuentaPuenteId", "Cuenta puente de movimientos")}

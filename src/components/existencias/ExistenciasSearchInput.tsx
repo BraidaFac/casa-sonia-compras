@@ -3,6 +3,7 @@ import { useState, useRef, useCallback, useEffect, forwardRef, useImperativeHand
 import { Combobox, TextInput, useCombobox, Loader } from "@mantine/core";
 import { ScanBarcode, Search } from "lucide-react";
 import type { ArticleSearchResult } from "@/types";
+import css from "./ExistenciasSearchInput.module.css";
 
 export interface ExistenciasSearchInputHandle {
   focus: () => void;
@@ -165,7 +166,7 @@ export const ExistenciasSearchInput = forwardRef<
           }}
           styles={{
             input: {
-              fontFamily: "var(--font-mono)",
+              fontFamily: "var(--cs-numeros-fuente)",
               letterSpacing: hasResults ? "normal" : 1,
             },
           }}
@@ -173,21 +174,17 @@ export const ExistenciasSearchInput = forwardRef<
       </Combobox.Target>
 
       <Combobox.Dropdown>
-        <Combobox.Options style={{ maxHeight: 320, overflowY: "auto" }}>
+        <Combobox.Options className={css.options1}>
           {!loading && query.trim().length >= 2 && results.length === 0 && (
             <Combobox.Empty>Sin resultados para &ldquo;{query.trim()}&rdquo;</Combobox.Empty>
           )}
           {results.map((r) => (
             <Combobox.Option key={r.templateId} value={String(r.templateId)}>
-              <div style={{ lineHeight: 1.3 }}>
-                <div style={{ fontWeight: 500, fontSize: 13 }}>{r.name}</div>
+              <div className={css.div1}>
+                <div className={css.div2}>{r.name}</div>
                 {(r.ref || r.defaultCode) && (
                   <div
-                    style={{
-                      fontSize: 11,
-                      color: "var(--text3)",
-                      fontFamily: "var(--font-mono)",
-                    }}
+                    className={css.div3}
                   >
                     {r.ref || r.defaultCode}
                   </div>

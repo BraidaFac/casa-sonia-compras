@@ -1,132 +1,105 @@
 "use client";
-import { useIsFetching } from "@tanstack/react-query";
-import { Skeleton } from "@mantine/core";
-import { useRef, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
+import { useArranque } from "@/hooks/useArranque";
+import { COOKIE_BIENVENIDA, ROLES_CON_PRECARGA } from "@/lib/arranque";
+import { etiquetaDeRuta } from "@/components/layout/Sidebar";
+import PantallaCarga, { type ModoPantalla } from "@/components/arranque/PantallaCarga";
+import { DURACION_ESCENA_MS } from "@/components/arranque/Escenas";
 
-export function AppInitGate({ children }: { children: React.ReactNode }) {
-  const isFetching = useIsFetching();
-  const phaseRef = useRef<"idle" | "loading" | "done">("idle");
-  const [done, setDone] = useState(false);
+/** Sin login reciente: si todo llega antes de esto, se entra directo; si no, modo compacto hasta el final. */
+const UMBRAL_MS = 600;
+/** Mínimo por renglón en modo compacto. */
+const RENGLON_MS = 200;
+/** Escaneo + sello (+ "Todo listo" en la completa). */
+const CIERRE_MS: Record<ModoPantalla, number> = { espera: 0, compacta: 1100, completa: 2300 };
 
-  // Fallback: if WarmupTierA never fires (no queries), unblock after 400ms
+type Fase = "cargando" | "cierre" | "fin";
+
+/**
+ * Precarga los datos de referencia de Odoo y muestra la pantalla de carga mientras hace falta.
+ * Los roles sin acceso a esos datos entran directo (ver openspec/specs/arranque).
+ */
+export function AppInitGate({ rol, bienvenida = false, children }: { rol?: string; bienvenida?: boolean; children: React.ReactNode }) {
+  if (!rol || !ROLES_CON_PRECARGA.includes(rol)) return <>{children}</>;
+  return <GateConPrecarga bienvenida={bienvenida}>{children}</GateConPrecarga>;
+}
+
+function GateConPrecarga({ bienvenida, children }: { bienvenida: boolean; children: React.ReactNode }) {
+  const arranque = useArranque();
+  const pathname = usePathname();
+  const [fase, setFase] = useState<Fase>(arranque.habiaCache ? "fin" : "cargando");
+  const [modo, setModo] = useState<ModoPantalla>(bienvenida ? "completa" : "espera");
+  const [mostradas, setMostradas] = useState(0);
+  const inicio = useRef(0);
+  const ultimoAvance = useRef(0);
+
+  const total = arranque.etapas.length;
+  const { todoListo } = arranque;
+  const siguienteLista = arranque.etapas[mostradas]?.estado === "lista";
+  const completas = mostradas >= total;
+  const enPantalla = mostradas === 0 ? "intro" : arranque.etapas[mostradas - 1].id;
+
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (phaseRef.current === "idle") {
-        phaseRef.current = "done";
-        setDone(true);
-      }
-    }, 400);
-    return () => clearTimeout(t);
+    inicio.current = ultimoAvance.current = Date.now();
+    // La marca del login se usa una sola vez.
+    document.cookie = `${COOKIE_BIENVENIDA}=; max-age=0; path=/`;
   }, []);
 
+  // Espera: si todo llega antes del umbral se entra directo; si no, modo compacto.
   useEffect(() => {
-    if (phaseRef.current === "done") return;
-    if (isFetching > 0) phaseRef.current = "loading";
-    if (phaseRef.current === "loading" && isFetching === 0) {
-      phaseRef.current = "done";
-      setDone(true);
+    if (fase !== "cargando" || modo !== "espera") return;
+    if (todoListo) {
+      const t = setTimeout(() => setFase("fin"), 0);
+      return () => clearTimeout(t);
     }
-  }, [isFetching]);
+    const t = setTimeout(() => {
+      ultimoAvance.current = Date.now();
+      setModo("compacta");
+    }, Math.max(0, UMBRAL_MS - (Date.now() - inicio.current)));
+    return () => clearTimeout(t);
+  }, [fase, modo, todoListo]);
 
-  if (done) return <>{children}</>;
+  // Fuera del login la carga se queda en compacto aunque tarde: la experiencia completa es solo la bienvenida.
+
+  // Avance: una etapa por vez, solo cuando está lista y la anterior cumplió su mínimo.
+  useEffect(() => {
+    if (fase !== "cargando" || modo === "espera" || (!completas && !siguienteLista)) return;
+    const minimo = modo === "completa" ? DURACION_ESCENA_MS[enPantalla] : RENGLON_MS;
+    const t = setTimeout(() => {
+      ultimoAvance.current = Date.now();
+      if (completas) setFase("cierre");
+      else setMostradas(mostradas + 1);
+    }, Math.max(0, minimo - (Date.now() - ultimoAvance.current)));
+    return () => clearTimeout(t);
+  }, [fase, modo, mostradas, siguienteLista, enPantalla, completas]);
+
+  useEffect(() => {
+    if (fase !== "cierre") return;
+    const t = setTimeout(() => setFase("fin"), CIERRE_MS[modo]);
+    return () => clearTimeout(t);
+  }, [fase, modo]);
 
   return (
-    <div
-      style={{
-        minHeight: "100dvh",
-        background: "var(--bg)",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      {/* Header bar */}
-      <div
-        style={{
-          padding: "12px 24px",
-          display: "flex",
-          gap: 12,
-          alignItems: "center",
-          borderBottom: "1px solid var(--border)",
-          background: "var(--surface)",
-          height: 57,
-          flexShrink: 0,
-        }}
-      >
-        <Skeleton height={20} width={130} radius="sm" />
-        <Skeleton height={34} style={{ flex: 1, maxWidth: 480 }} radius="sm" />
-      </div>
-
-      {/* Body */}
-      <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
-        {/* Filter panel */}
-        <div
-          style={{
-            width: 280,
-            flexShrink: 0,
-            borderRight: "1px solid var(--border)",
-            background: "var(--surface)",
-            padding: "14px 16px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 0,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              paddingBottom: 14,
-              borderBottom: "1px solid var(--border)",
-              marginBottom: 4,
-            }}
-          >
-            <Skeleton height={13} width={55} radius="sm" />
-            <Skeleton height={28} width={72} radius="sm" />
-          </div>
-          {([52, 40, 64, 36, 48] as const).map((w, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "11px 0",
-                borderBottom: "1px solid var(--border)",
-              }}
-            >
-              <Skeleton height={11} width={`${w}%`} radius="sm" />
-              <Skeleton height={11} width={11} radius="sm" />
-            </div>
-          ))}
-        </div>
-
-        {/* Main content */}
-        <div
-          style={{
-            flex: 1,
-            padding: "28px 28px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-          }}
-        >
-          <Skeleton height={22} width={180} radius="sm" />
-          <Skeleton height={13} width={300} radius="sm" />
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
-              gap: 12,
-              marginTop: 8,
-            }}
-          >
-            {Array.from({ length: 9 }).map((_, i) => (
-              <Skeleton key={i} height={175} radius="md" />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+    <>
+      {/* La sección se monta al cierre, detrás de la pantalla, para no competir con la precarga. */}
+      {fase !== "cargando" && children}
+      <AnimatePresence>
+        {fase !== "fin" && (
+          <PantallaCarga
+            key="pantalla-carga"
+            modo={modo}
+            etapas={arranque.etapas}
+            datos={arranque.datos}
+            mostradas={mostradas}
+            cerrando={fase === "cierre"}
+            destino={etiquetaDeRuta(pathname) ?? "la app"}
+            onReintentar={arranque.reintentar}
+            onEntrar={() => setFase("fin")}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 }

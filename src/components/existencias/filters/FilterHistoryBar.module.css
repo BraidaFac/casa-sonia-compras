@@ -1,0 +1,61 @@
+.div1 {
+  margin-bottom: 20px;
+}
+
+.span1 {
+  display: block;
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cs-texto-atenuado);
+  font-family: var(--cs-texto-fuente);
+  margin-bottom: 8px;
+}
+
+.div2 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.div3 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--cs-radio-medio);
+  border: 1px solid var(--cs-borde);
+  background: var(--cs-superficie);
+}
+
+.button1 {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--cs-texto-secundario);
+  font-family: var(--cs-texto-fuente);
+  font-size: var(--cs-tam-texto-chico);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+}
+
+.button2 {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--cs-radio-chico);
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--cs-texto-atenuado);
+  padding: 0;
+}

@@ -1,0 +1,10 @@
+.span1 {
+  display: block;
+  font-size: calc(var(--cs-tam-etiqueta) - 1px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cs-texto-atenuado);
+  font-family: var(--cs-texto-fuente);
+  margin-bottom: 8px;
+}

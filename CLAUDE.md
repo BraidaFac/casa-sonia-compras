@@ -33,6 +33,7 @@ Guía para Claude Code en este repo.
 pnpm dev          # servidor de desarrollo (localhost:3000)
 pnpm build        # build de producción
 pnpm lint         # ESLint
+pnpm estilos:check # colores/fuentes/breakpoints literales + style inline pendientes por módulo
 pnpm db:generate  # regenerar cliente Prisma tras cambiar el schema
 pnpm db:migrate   # migraciones de MariaDB (dev)
 pnpm db:studio    # Prisma Studio
@@ -47,5 +48,6 @@ No hay framework de tests.
 - Prisma: importar desde `prisma/generated/client`. Modelos nuevos en español con `creadoPorId`/`creadoEn`/`actualizadoEn`.
 - React Query: un hook por entidad en `src/hooks/use*.ts`, claves en `src/lib/queryKeys.ts`.
 - Rutas API envueltas en `withAuth` (`src/lib/withAuth.ts`); errores como `{ error: string }`.
-- UI: Mantine 9 tema oscuro + ámbar, fuentes `--font-display` (Syne), `--font-sans` (DM Sans), `--font-mono` (DM Mono).
+- UI: Mantine 9 + CSS Modules, tema configurable desde Configuración → Estilos. Todo valor visual sale de tokens `--cs-*` (registro en `src/lib/estilosTema.ts`, guía en `docs/diseno.md`). **Prohibido `style={{}}` con colores, fuentes, tamaños o radios literales**; títulos de página con `PageHeader`/`PageTitle` (`src/components/ui/Base.tsx`); breakpoints solo `MQ_MOVIL`/`MQ_TABLET`. Verificar con `pnpm estilos:check`. Sin Tailwind.
+- Feedback de acciones (éxito/error al guardar, ejecutar, actualizar en lote): **siempre** `notifications.show` de `@mantine/notifications`, verde/rojo. No inventar otro mecanismo (ni `Alert` con estado propio); `Alert` solo para errores de carga que reemplazan contenido y validaciones dentro de un modal o formulario. Detalle en `docs/diseno.md` → Reglas.
 - Roles: `ADMIN`, `MANAGER`, `EMPLEADO` ("Encargado"), `EMPLEADO_BASICO` ("Empleado"), `TESORERO` ("Tesorero").

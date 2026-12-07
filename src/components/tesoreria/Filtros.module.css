@@ -1,0 +1,14 @@
+.textInput1.textInput1 {
+  min-width: 260px;
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.multiSelect1.multiSelect1 {
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.select1.select1 {
+  min-width: 200px;
+}

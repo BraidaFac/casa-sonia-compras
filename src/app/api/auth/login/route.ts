@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { COOKIE_BIENVENIDA } from "@/lib/arranque";
 import { SignJWT } from "jose";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
@@ -41,6 +42,8 @@ export async function POST(request: NextRequest) {
     maxAge: 60 * 60 * 24 * 365,
     path: "/",
   });
+  // Marca de recién logueado: la pantalla de carga muestra la experiencia completa y la borra (ver openspec/specs/arranque).
+  response.cookies.set(COOKIE_BIENVENIDA, "1", { sameSite: "lax", maxAge: 300, path: "/" });
 
   return response;
 }

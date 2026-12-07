@@ -7,6 +7,7 @@ import { useWarehouses } from "@/hooks/useWarehouses";
 import { CategoryPicker } from "@/components/inventario/CategoryPicker";
 import { LlevarACeroSwitch } from "@/components/inventario/LlevarACeroSwitch";
 import type { Warehouse } from "@/types";
+import css from "./NuevoInventarioModal.module.css";
 
 interface NuevoInventarioModalProps {
   opened: boolean;
@@ -77,7 +78,7 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
       opened={opened}
       onClose={handleClose}
       title={
-        <Text fw={700} size="md" style={{ fontFamily: "var(--font-display)" }}>
+        <Text fw={700} size="md" className={css.text1}>
           Nuevo Inventario
         </Text>
       }
@@ -87,7 +88,7 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
       closeOnClickOutside={!creating}
       closeOnEscape={!creating}
     >
-      <div style={{ padding: "2px 0 12px", display: "flex", flexDirection: "column", gap: 24 }}>
+      <div className={css.div1}>
         {/* Nombre */}
         <div>
           <Text
@@ -95,9 +96,9 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
             fw={600}
             c="dimmed"
             mb="sm"
-            style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
+            className={css.text2}
           >
-            Nombre <span style={{ fontWeight: 400, textTransform: "none" }}>(opcional)</span>
+            Nombre <span className={css.span1}>(opcional)</span>
           </Text>
           <TextInput
             placeholder="Ej: Conteo enero 2026, Cierre de temporada…"
@@ -109,14 +110,14 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
         </div>
 
         {/* Fechas */}
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 140px" }}>
+        <div className={css.div2}>
+          <div className={css.div3}>
             <Text
               size="xs"
               fw={600}
               c="dimmed"
               mb="sm"
-              style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
+              className={css.text2}
             >
               Fecha de Conteo
             </Text>
@@ -127,13 +128,13 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
               size="sm"
             />
           </div>
-          <div style={{ flex: "1 1 140px" }}>
+          <div className={css.div3}>
             <Text
               size="xs"
               fw={600}
               c="dimmed"
               mb="sm"
-              style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
+              className={css.text2}
             >
               Fecha Contable
             </Text>
@@ -153,48 +154,30 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
             fw={600}
             c="dimmed"
             mb="sm"
-            style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
+            className={css.text2}
           >
             Depósito
           </Text>
 
           {wLoading ? (
             <div
-              style={{
-                display: "flex",
-                gap: 8,
-                alignItems: "center",
-                color: "var(--text3)",
-                fontSize: 13,
-              }}
+              className={css.div4}
             >
               <Loader size={14} color="gray" /> Cargando depósitos...
             </div>
           ) : (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div className={css.div5}>
               {warehouses.map((wh) => {
                 const active = selectedWarehouse?.id === wh.id;
                 return (
                   <button
                     key={wh.id}
                     onClick={() => setSelectedWarehouse(wh)}
-                    style={{
-                      padding: "10px 18px",
-                      borderRadius: 8,
-                      border: active
+                    className={css.button1} style={{ border: active
                         ? "2px solid var(--mantine-color-amber-6)"
-                        : "1px solid var(--border)",
-                      background: active
+                        : "1px solid var(--cs-borde)", background: active
                         ? "color-mix(in srgb, var(--mantine-color-amber-6) 10%, transparent)"
-                        : "var(--surface)",
-                      color: active ? "var(--mantine-color-amber-4)" : "var(--text2)",
-                      fontFamily: "var(--font-sans)",
-                      fontSize: 14,
-                      fontWeight: active ? 600 : 400,
-                      cursor: "pointer",
-                      transition: "border-color 120ms ease, background 120ms ease, color 120ms ease",
-                      outline: "none",
-                    }}
+                        : "var(--cs-superficie)", color: active ? "var(--mantine-color-amber-4)" : "var(--cs-texto-secundario)", fontWeight: active ? 600 : 400 }}
                     onMouseEnter={(e) => {
                       if (!active)
                         (e.currentTarget as HTMLElement).style.borderColor =
@@ -202,7 +185,7 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
                     }}
                     onMouseLeave={(e) => {
                       if (!active)
-                        (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
+                        (e.currentTarget as HTMLElement).style.borderColor = "var(--cs-borde)";
                     }}
                   >
                     {wh.name}
@@ -224,7 +207,7 @@ export function NuevoInventarioModal({ opened, onClose }: NuevoInventarioModalPr
         justify="flex-end"
         gap="xs"
         pt="md"
-        style={{ borderTop: "1px solid var(--border)" }}
+        className={css.group1}
       >
         <Button
           size="sm"

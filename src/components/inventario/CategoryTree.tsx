@@ -2,6 +2,7 @@
 import { useState, useMemo } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { InventoryArticle } from "@/types";
+import css from "./CategoryTree.module.css";
 
 interface CategoryTreeProps {
   articles: InventoryArticle[];
@@ -44,10 +45,7 @@ export function CategoryTree({ articles }: CategoryTreeProps) {
 
   if (articles.length === 0) {
     return (
-      <div style={{
-        textAlign: "center", padding: "48px 24px", color: "var(--text3)",
-        border: "1px dashed var(--border)", borderRadius: 8, fontSize: 13,
-      }}>
+      <div className={css.div1}>
         Escaneá un artículo para comenzar.
       </div>
     );
@@ -97,21 +95,15 @@ function ParentSection({
   const [expanded, setExpanded] = useState(true);
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div className={css.div2}>
       {parentName && (
         <button
           onClick={() => setExpanded((v) => !v)}
-          style={{
-            display: "flex", alignItems: "center", gap: 8, width: "100%",
-            background: "var(--surface)", border: "1px solid var(--border)",
-            borderRadius: 6, padding: "8px 12px", cursor: "pointer",
-            color: "var(--text)", fontFamily: "var(--font-sans)", fontSize: 13,
-            fontWeight: 600, marginBottom: 4,
-          }}
+          className={css.button1}
         >
           {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          <span style={{ flex: 1, textAlign: "left" }}>{parentName}</span>
-          <span style={{ color: "var(--text3)", fontWeight: 400, fontSize: 12 }}>
+          <span className={css.span1}>{parentName}</span>
+          <span className={css.span2}>
             {parentDistinct} art. · {parentTotal} uds
           </span>
         </button>
@@ -145,38 +137,31 @@ function LeafCategory({
   const total = articles.reduce((s, a) => s + a.qty, 0);
 
   return (
-    <div style={{ marginLeft: indented ? 16 : 0, marginBottom: 8 }}>
+    <div className={css.div3} style={{ marginLeft: indented ? 16 : 0 }}>
       <button
         onClick={() => setExpanded((v) => !v)}
-        style={{
-          display: "flex", alignItems: "center", gap: 8, width: "100%",
-          background: "color-mix(in srgb, var(--mantine-color-amber-6) 6%, transparent)",
-          border: "1px solid color-mix(in srgb, var(--mantine-color-amber-6) 25%, transparent)",
-          borderRadius: 6, padding: "6px 12px", cursor: "pointer",
-          color: "var(--mantine-color-amber-3)", fontFamily: "var(--font-sans)",
-          fontSize: 12, fontWeight: 600, marginBottom: 4,
-        }}
+        className={css.button2}
       >
         {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        <span style={{ flex: 1, textAlign: "left" }}>{categoryName}</span>
-        <span style={{ color: "var(--mantine-color-amber-5)", fontWeight: 400 }}>
+        <span className={css.span1}>{categoryName}</span>
+        <span className={css.span3}>
           {articles.length} art. · {total} uds
         </span>
       </button>
 
       {expanded && (
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontFamily: "var(--font-sans)" }}>
+        <table className={css.table1}>
           <tbody>
             {articles.map((a) => (
-              <tr key={a.varianteId} style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "6px 12px", color: "var(--text3)", fontFamily: "var(--font-mono)", fontSize: 11 }}>
+              <tr key={a.varianteId} className={css.tr1}>
+                <td className={css.td1}>
                   {a.barcode}
                 </td>
-                <td style={{ padding: "6px 12px", color: "var(--text)" }}>{a.name}</td>
-                <td style={{ padding: "6px 12px", color: "var(--text2)", fontSize: 11 }}>
+                <td className={css.td2}>{a.name}</td>
+                <td className={css.td3}>
                   {a.brand}{a.brand && a.size ? " · " : ""}{a.size}
                 </td>
-                <td style={{ padding: "6px 12px", textAlign: "right", color: "var(--mantine-color-amber-4)", fontWeight: 700, fontFamily: "var(--font-mono)" }}>
+                <td className={css.td4}>
                   {a.qty}
                 </td>
               </tr>

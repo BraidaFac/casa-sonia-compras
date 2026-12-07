@@ -1,0 +1,12 @@
+.span1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.span2 {
+  cursor: help;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--cs-tam-etiqueta);
+  line-height: 1;
+}

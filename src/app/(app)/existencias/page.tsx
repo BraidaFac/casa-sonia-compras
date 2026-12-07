@@ -41,6 +41,8 @@ import type {
   FilterState,
   FilterHistoryEntry,
 } from "@/types";
+import { MQ_MOVIL } from "@/lib/breakpoints";
+import css from "./page.module.css";
 
 const EMPTY_FILTERS: FilterState = {
   categoryIds: [],
@@ -87,7 +89,7 @@ export default function ExistenciasPage() {
   const [filterPanelWidth, setFilterPanelWidth] = useState(280);
   const [returnToFilters, setReturnToFilters] = useState(false);
 
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useMediaQuery(MQ_MOVIL);
   const searchRef = useRef<ExistenciasSearchInputHandle>(null);
   const isResizingRef = useRef(false);
   const resizeStartXRef = useRef(0);
@@ -269,21 +271,10 @@ export default function ExistenciasPage() {
   );
 
   return (
-    <div style={{ minHeight: "100dvh", background: "var(--bg)", display: "flex", flexDirection: "column" }}>
+    <div className={css.div1}>
       {/* Header bar */}
       <div
-        style={{
-          padding: "12px 24px",
-          display: "flex",
-          gap: 12,
-          alignItems: "center",
-          borderBottom: "1px solid var(--border)",
-          background: "var(--surface)",
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-          flexShrink: 0,
-        }}
+        className={css.div2}
       >
         {showArticle && (
           <Tooltip label="Volver">
@@ -311,12 +302,12 @@ export default function ExistenciasPage() {
         <Text
           fw={700}
           size="lg"
-          style={{ fontFamily: "var(--font-display)", marginRight: 4, flexShrink: 0 }}
+          className={css.text1}
         >
           Existencias
         </Text>
 
-        <div style={{ flex: "1 1 0", maxWidth: 480 }}>
+        <div className={css.div3}>
           <ExistenciasSearchInput
             ref={searchRef}
             onBarcodeResult={handleBarcodeResult}
@@ -350,15 +341,7 @@ export default function ExistenciasPage() {
       {/* Banners */}
       {notFoundBarcode && (
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "8px 24px",
-            background: "color-mix(in srgb, var(--mantine-color-orange-9) 20%, transparent)",
-            borderBottom: "1px solid color-mix(in srgb, var(--mantine-color-orange-6) 30%, transparent)",
-            flexShrink: 0,
-          }}
+          className={css.div4}
         >
           <AlertCircle size={14} color="var(--mantine-color-orange-4)" />
           <Text size="sm" c="var(--mantine-color-orange-4)">
@@ -368,15 +351,7 @@ export default function ExistenciasPage() {
       )}
       {errorMsg && (
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "8px 24px",
-            background: "color-mix(in srgb, var(--mantine-color-red-9) 20%, transparent)",
-            borderBottom: "1px solid color-mix(in srgb, var(--mantine-color-red-6) 30%, transparent)",
-            flexShrink: 0,
-          }}
+          className={css.div5}
         >
           <AlertCircle size={14} color="var(--mantine-color-red-4)" />
           <Text size="sm" c="var(--mantine-color-red-4)">{errorMsg}</Text>
@@ -384,51 +359,22 @@ export default function ExistenciasPage() {
       )}
 
       {/* Body: filter column + content */}
-      <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
+      <div className={css.div6}>
         {/* Left filter column — desktop only */}
         {!isMobile && (
           <div
-            style={{
-              width: filterPanelCollapsed ? 40 : filterPanelWidth,
-              flexShrink: 0,
-              borderRight: "1px solid var(--border)",
-              background: "var(--surface)",
-              display: "flex",
-              flexDirection: "column",
-              transition: filterPanelCollapsed ? "width 200ms ease" : undefined,
-              overflow: "hidden",
-              position: "relative",
-            }}
+            className={css.div7} style={{ width: filterPanelCollapsed ? 40 : filterPanelWidth, transition: filterPanelCollapsed ? "width 200ms ease" : undefined }}
           >
             {filterPanelCollapsed ? (
               <button
                 onClick={() => setFilterPanelCollapsed(false)}
                 title="Mostrar filtros"
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  paddingTop: 14,
-                  width: "100%",
-                  height: "100%",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "var(--text3)",
-                  gap: 6,
-                }}
+                className={css.button1}
               >
                 <PanelLeftOpen size={16} />
                 {isSearchActive && (
                   <span
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: "50%",
-                      background: "var(--mantine-color-amber-5)",
-                      flexShrink: 0,
-                    }}
+                    className={css.span1}
                   />
                 )}
               </button>
@@ -447,15 +393,7 @@ export default function ExistenciasPage() {
                   document.body.style.userSelect = "none";
                   e.preventDefault();
                 }}
-                style={{
-                  position: "absolute",
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 5,
-                  cursor: "col-resize",
-                  zIndex: 10,
-                }}
+                className={css.div8}
                 title="Arrastrar para cambiar ancho"
               />
             )}
@@ -463,13 +401,13 @@ export default function ExistenciasPage() {
         )}
 
         {/* Right content */}
-        <div style={{ flex: 1, overflowY: "auto" }}>
+        <div className={css.div9}>
           {/* Article detail */}
           {showArticle && (
             <>
               {hasError ? (
-                <div style={{ padding: 48, textAlign: "center" }}>
-                  <AlertCircle size={32} color="var(--mantine-color-red-5)" style={{ marginBottom: 12 }} />
+                <div className={css.div10}>
+                  <AlertCircle size={32} color="var(--mantine-color-red-5)" className={css.alertCircle1} />
                   <Text c="dimmed" mb={16}>Error al cargar datos de Odoo</Text>
                   <Button
                     leftSection={<RefreshCw size={14} />}
@@ -509,7 +447,7 @@ export default function ExistenciasPage() {
                     />
                   )}
                   {stockLoading ? (
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: 32, justifyContent: "center", color: "var(--text2)" }}>
+                    <div className={css.div11}>
                       <Loader size={18} /> Cargando stock...
                     </div>
                   ) : stockData && product ? (
@@ -528,10 +466,10 @@ export default function ExistenciasPage() {
 
           {/* Filter results */}
           {showResults && (
-            <div style={{ padding: 20 }}>
+            <div className={css.div12}>
               {/* Results count */}
               {filterResults && !filterFetching && (
-                <Text size="sm" c="dimmed" mb={16} style={{ fontFamily: "var(--font-sans)" }}>
+                <Text size="sm" c="dimmed" mb={16} className={css.text2}>
                   {filterResults.total === 0
                     ? "No hay artículos que coincidan con los filtros seleccionados."
                     : `${filterResults.total} artículo${filterResults.total !== 1 ? "s" : ""} encontrado${filterResults.total !== 1 ? "s" : ""}`}
@@ -540,19 +478,14 @@ export default function ExistenciasPage() {
 
               {/* No filters message */}
               {!hasActiveFilters(appliedFilters) && (
-                <Text size="sm" c="dimmed" style={{ fontFamily: "var(--font-sans)" }}>
+                <Text size="sm" c="dimmed" className={css.text2}>
                   Seleccioná al menos un filtro para buscar.
                 </Text>
               )}
 
               {/* Grid */}
               <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
-                  gap: 12,
-                  marginBottom: 24,
-                }}
+                className={css.div13}
               >
                 {filterFetching
                   ? Array.from({ length: 12 }).map((_, i) => (
@@ -570,13 +503,7 @@ export default function ExistenciasPage() {
               {/* Pagination */}
               {totalPages > 1 && (
                 <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    justifyContent: "center",
-                    paddingBottom: 24,
-                  }}
+                  className={css.div14}
                 >
                   <ActionIcon
                     variant="subtle"
@@ -585,7 +512,7 @@ export default function ExistenciasPage() {
                   >
                     <ChevronLeft size={16} />
                   </ActionIcon>
-                  <Text size="sm" c="dimmed" style={{ fontFamily: "var(--font-sans)" }}>
+                  <Text size="sm" c="dimmed" className={css.text2}>
                     Página {searchPage} de {totalPages}
                   </Text>
                   <ActionIcon

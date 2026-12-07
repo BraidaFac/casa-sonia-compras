@@ -1,5 +1,5 @@
-// src/components/orders/ArticleEditorDrawer.tsx
 "use client";
+// src/components/orders/ArticleEditorDrawer.tsx
 import { useState, useEffect, startTransition } from "react";
 import {
   Drawer,
@@ -30,6 +30,7 @@ import { CategoryCombobox } from "@/components/orders/CategoryCombobox";
 import { useColorBaseOptions } from "@/hooks/useColorBaseOptions";
 import { useSizeAttributes } from "@/hooks/useSizeAttributes";
 import type { Article, ArticleRow, ProductImage, ColorImages } from "@/types";
+import css from "./ArticleEditorDrawer.module.css";
 
 interface Props {
   orderId: number;
@@ -110,20 +111,20 @@ export function ArticleEditorDrawer({
       position="right"
       size="xl"
       title={
-        <Text fw={600} size="sm" style={{ color: "var(--text2)" }}>
+        <Text fw={600} size="sm" className={css.text1}>
           Editar artículo — {local.name || "(sin nombre)"}
         </Text>
       }
       styles={{
         body: { padding: 0, display: "flex", flexDirection: "column", height: "100%" },
-        content: { background: "var(--surface)" },
+        content: { background: "var(--cs-superficie)" },
         header: {
-          background: "var(--surface)",
-          borderBottom: "1px solid var(--border)",
+          background: "var(--cs-superficie)",
+          borderBottom: "1px solid var(--cs-borde)",
         },
       }}
     >
-      <ScrollArea style={{ flex: 1 }}>
+      <ScrollArea className={css.scrollArea1}>
         <Tabs defaultValue="general" styles={{ root: { height: "100%" } }}>
           <Tabs.List px="md" pt="xs">
             <Tabs.Tab value="general">General</Tabs.Tab>
@@ -191,25 +192,18 @@ export function ArticleEditorDrawer({
                   align="center"
                   gap="sm"
                   p="xs"
-                  style={{ border: "1px solid var(--border)", borderRadius: 6 }}
+                  className={css.group1}
                 >
                   {/* Swatch de color */}
                   {row.color?.hexColor && (
                     <div
-                      style={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: "50%",
-                        background: row.color.hexColor,
-                        border: "1px solid var(--border)",
-                        flexShrink: 0,
-                      }}
+                      className={css.div1} style={{ background: row.color.hexColor }}
                     />
                   )}
 
                   {row.color?.isNew ? (
                     /* Color nuevo — editable */
-                    <div style={{ flex: 1 }}>
+                    <div className={css.scrollArea1}>
                       <ColorProveedorCell
                         value={row.color}
                         allColors={allColors}
@@ -232,7 +226,7 @@ export function ArticleEditorDrawer({
                     </div>
                   ) : (
                     /* Color existente en Odoo — solo lectura */
-                    <Text size="sm" style={{ flex: 1, color: "var(--text2)" }}>
+                    <Text size="sm" className={css.text2}>
                       {row.color?.name ?? "(sin color)"}
                     </Text>
                   )}
@@ -384,16 +378,10 @@ export function ArticleEditorDrawer({
                       <Group gap="xs">
                         {row.color?.hexColor && (
                           <div
-                            style={{
-                              width: 12,
-                              height: 12,
-                              borderRadius: "50%",
-                              background: row.color.hexColor,
-                              border: "1px solid var(--border)",
-                            }}
+                            className={css.div2} style={{ background: row.color.hexColor }}
                           />
                         )}
-                        <Text size="sm" fw={500} style={{ color: "var(--text2)" }}>
+                        <Text size="sm" fw={500} className={css.text1}>
                           {colorName}
                         </Text>
                       </Group>
@@ -402,25 +390,19 @@ export function ArticleEditorDrawer({
                         {images.map((img, imgIdx) => (
                           <div
                             key={img.id}
-                            style={{ position: "relative", width: 72, height: 72 }}
+                            className={css.div3}
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={img.previewUrl || `data:${img.mimeType};base64,${img.base64}`}
                               alt={img.fileName}
-                              style={{
-                                width: 72,
-                                height: 72,
-                                objectFit: "cover",
-                                borderRadius: 4,
-                                border: "1px solid var(--border)",
-                              }}
+                              className={css.img1}
                             />
                             <ActionIcon
                               size="xs"
                               color="red"
                               variant="filled"
-                              style={{ position: "absolute", top: 2, right: 2 }}
+                              className={css.actionIcon1}
                               onClick={() => {
                                 const newImages = images.filter((_, i) => i !== imgIdx);
                                 const isLastForColor = newImages.length === 0;
@@ -500,12 +482,7 @@ export function ArticleEditorDrawer({
                               {...props}
                               variant="outline"
                               color="gray"
-                              style={{
-                                width: 72,
-                                height: 72,
-                                borderRadius: 4,
-                                border: "1px dashed var(--border)",
-                              }}
+                              className={css.actionIcon2}
                             >
                               <Plus size={16} />
                             </ActionIcon>
@@ -522,14 +499,7 @@ export function ArticleEditorDrawer({
 
       {/* Footer fijo con botones */}
       <div
-        style={{
-          borderTop: "1px solid var(--border)",
-          padding: "12px 16px",
-          background: "var(--surface)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-        }}
+        className={css.div4}
       >
         {saveError && (
           <Alert

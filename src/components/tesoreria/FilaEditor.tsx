@@ -24,6 +24,7 @@ import { ComboBox } from "@/components/ui/ComboBox";
 import { DialogoCartera, DialogoChequePropio, DialogoChequesEmitidos, DialogoChequesNuevos } from "./DialogosCheques";
 import { DialogoCuentas, DialogoFactura, DialogoImputacion } from "./DialogosCuentas";
 import { ClipAdjuntos, type AdjuntoNuevo } from "./Adjuntos";
+import css from "./FilaEditor.module.css";
 
 export type Borrador = {
   id?: number;
@@ -36,8 +37,8 @@ export type Borrador = {
   adjuntosNuevos?: AdjuntoNuevo[]; // elegidos y todavía no guardados
 };
 
-const TD: React.CSSProperties = { padding: "8px", borderRight: "1px solid var(--border)", verticalAlign: "top" };
-const CELDA_DIALOGO: React.CSSProperties = { border: "1px dashed var(--border2)", borderRadius: 6, padding: "4px 8px", minWidth: 0, minHeight: 30, background: "none", color: "var(--text2)", cursor: "pointer", fontSize: 12, textAlign: "right", width: "100%" };
+const TD = css.kTd;
+const CELDA_DIALOGO = css.kCeldaDialogo;
 
 /** Cuenta de la configuración → opción del ComboBox de la app. */
 const aOpcion = (c: { odooAccountId: number; codigo: string; nombre: string }) => ({ id: c.odooAccountId, name: `${c.codigo} ${c.nombre}` });
@@ -109,8 +110,8 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
 
   // Importe en cheque propio debajo del input: etiquetado para no confundirlo con el importe que sale ya
   const botonPropio = (id: number) => (
-    <button type="button" style={{ ...CELDA_DIALOGO, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }} title="Cheque propio (pendiente de débito)" onClick={() => setDlg({ k: "propio", diarioId: id })}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 11 }}><Receipt size={12} />Cheque</span>
+    <button type="button" className={[CELDA_DIALOGO, css.button1].filter(Boolean).join(" ")}  title="Cheque propio (pendiente de débito)" onClick={() => setDlg({ k: "propio", diarioId: id })}>
+      <span className={css.span1}><Receipt size={12} />Cheque</span>
       <Monto v={ef.pend[id]} pend />
     </button>
   );
@@ -125,12 +126,12 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
         if (esChq) {
           const k = b.tipo === "PAGO" ? "cartera" : "nuevos";
           const m = medio(id, b.tipo === "PAGO" ? "CARTERA" : "NUEVOS");
-          return <button type="button" style={CELDA_DIALOGO} onClick={() => setDlg({ k, diarioId: id })}>{m ? <Monto v={ef.mov[id]} /> : b.tipo === "PAGO" ? "Elegir cheques" : "Cargar cheques"}</button>;
+          return <button type="button" className={CELDA_DIALOGO} onClick={() => setDlg({ k, diarioId: id })}>{m ? <Monto v={ef.mov[id]} /> : b.tipo === "PAGO" ? "Elegir cheques" : "Cargar cheques"}</button>;
         }
         const imp = medio(id, "IMPORTE") as Extract<Medio, { tipo: "IMPORTE" }> | undefined;
         const propio = medio(id, "PROPIO");
         return (
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div className={css.div1}>
             <ImporteInput autoFocus={foco} value={imp?.importe} onChange={(v) => setMedio(id, "IMPORTE", v ? { tipo: "IMPORTE", diarioId: id, importe: v } : null)} ariaLabel={`Importe ${col.nombre}`} />
             {propio && botonPropio(id)}
           </div>
@@ -144,11 +145,11 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
         // La línea guarda el total de la columna; el input muestra solo lo que sale ya del banco (sin los cheques propios), como en el Pago
         const chq = sum(chequesPropios(id).map((c) => c.importe));
         return (
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div className={css.div1}>
           <Group gap={2} wrap="nowrap" justify="flex-end">
             {varias ? (
               // Total de la columna: lo que sale ya más lo pagado con cheque propio
-              <button type="button" style={CELDA_DIALOGO} onClick={() => setDlg({ k: "cuentas", diarioId: id })}><Monto v={(ef.mov[id] ?? 0) + (ef.pend[id] ?? 0)} /></button>
+              <button type="button" className={CELDA_DIALOGO} onClick={() => setDlg({ k: "cuentas", diarioId: id })}><Monto v={(ef.mov[id] ?? 0) + (ef.pend[id] ?? 0)} /></button>
             ) : (
               <ImporteInput
                 autoFocus={foco}
@@ -173,11 +174,11 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
       case "CAMBIO_ENTREGO":
         if (esChq) {
           const hay = b.tipo === "CAMBIO_RECIBO" ? d.chequesNuevos?.length : d.chequesCartera?.length;
-          return <button type="button" style={CELDA_DIALOGO} onClick={() => setDlg({ k: b.tipo === "CAMBIO_RECIBO" ? "nuevos" : "cartera", diarioId: id })}>{hay ? <Monto v={ef.mov[id]} /> : b.tipo === "CAMBIO_RECIBO" ? "Cargar cheques" : "Elegir cheques"}</button>;
+          return <button type="button" className={CELDA_DIALOGO} onClick={() => setDlg({ k: b.tipo === "CAMBIO_RECIBO" ? "nuevos" : "cartera", diarioId: id })}>{hay ? <Monto v={ef.mov[id]} /> : b.tipo === "CAMBIO_RECIBO" ? "Cargar cheques" : "Elegir cheques"}</button>;
         }
         return <ImporteInput autoFocus={foco} value={d.diarioEfectivoId === id ? d.efectivo : undefined} onChange={(v) => unico(id, v, "cambio")} ariaLabel={`Efectivo ${col.nombre}`} />;
       default:
-        return <div style={{ textAlign: "right", paddingTop: 6 }}><Monto v={ef.mov[id]} /></div>;
+        return <div className={css.div2}><Monto v={ef.mov[id]} /></div>;
     }
   }
 
@@ -211,7 +212,7 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
       case "INGRESO":
         return (
           <Group gap={4} wrap="nowrap">
-            <div style={{ minWidth: 190, flex: 1 }}>
+            <div className={css.div3}>
             <ComboBox placeholder="Elegir cuenta…"
               options={cuentasLista.map(aOpcion)}
               value={cuentasLista.map(aOpcion).find((o) => o.id === cuentaDefault) ?? null}
@@ -245,8 +246,8 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
         const opts = cat.diarios.filter((x) => x.tipo !== "CHEQUES").map((x) => ({ value: String(x.odooJournalId), label: x.nombre }));
         return (
           <Group gap={4} wrap="nowrap">
-            <Select size="xs" placeholder="Sale de…" data={opts} value={d.origenId ? String(d.origenId) : null} onChange={(v) => setD({ origenId: v ? Number(v) : undefined })} style={{ minWidth: 130 }} />
-            <Select size="xs" placeholder="Entra en…" data={opts} value={d.destinoId ? String(d.destinoId) : null} onChange={(v) => setD({ destinoId: v ? Number(v) : undefined })} style={{ minWidth: 130 }} />
+            <Select size="xs" placeholder="Sale de…" data={opts} value={d.origenId ? String(d.origenId) : null} onChange={(v) => setD({ origenId: v ? Number(v) : undefined })} className={css.select1} />
+            <Select size="xs" placeholder="Entra en…" data={opts} value={d.destinoId ? String(d.destinoId) : null} onChange={(v) => setD({ destinoId: v ? Number(v) : undefined })} className={css.select1} />
             <ImporteInput value={d.importe} onChange={(v) => setD({ importe: v })} />
           </Group>
         );
@@ -255,7 +256,7 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
         return (
           <Group gap={4} wrap="nowrap">
             <SegmentedControl size="xs" data={[{ value: "RETIRO", label: "Retiro" }, { value: "DEPOSITO", label: "Depósito" }]} value={d.sentido ?? "RETIRO"} onChange={(v) => setD({ sentido: v as Datos["sentido"] })} />
-            <div style={{ minWidth: 150, flex: 1 }}>
+            <div className={css.div4}>
               <ComboBox placeholder="Cuenta del socio…"
                 options={cat.cuentas.SOCIO.map(aOpcion)}
                 value={cat.cuentas.SOCIO.map(aOpcion).find((o) => o.id === d.cuentaId) ?? null}
@@ -266,7 +267,7 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
       case "PAGO_CHEQUES_PROPIOS":
         return (
           <Group gap={4} wrap="nowrap">
-            <Select size="xs" placeholder="Banco…" style={{ minWidth: 130 }}
+            <Select size="xs" placeholder="Banco…" className={css.select1}
               data={cat.diarios.filter((x) => x.tipo === "BANCO").map((x) => ({ value: String(x.odooJournalId), label: x.nombre }))}
               value={d.diarioId ? String(d.diarioId) : null}
               onChange={(v) => setD({ diarioId: v ? Number(v) : undefined, chequesEmitidos: [] })} />
@@ -314,20 +315,20 @@ export function FilaEditor({ b, setB, cat, columnas, sugerido }: {
   return (
     <>
       <tr>
-        <td style={TD}>
+        <td className={TD}>
           <TextoInput placeholder={["GASTO", "INGRESO", "CAMBIO_RECIBO", "CAMBIO_ENTREGO"].includes(b.tipo) ? "Observación (obligatoria)" : "Observación (opcional)"}
             value={b.observacion} onChange={(v) => setB({ ...b, observacion: v })} ariaLabel="Observación" />
         </td>
-        <td style={TD}>
+        <td className={TD}>
           {SIN_CONTACTO.includes(b.tipo) ? <Text size="xs" c="dimmed" pt={6}>—</Text> : (
             <ContactoSelect value={{ id: b.contactoId, nombre: b.contactoNombre }} onChange={(c) => setB({ ...b, contactoId: c.id, contactoNombre: c.nombre, datos: c.id === b.contactoId ? d : { ...d, imputaciones: [] } })} responsabilidades={cat.responsabilidades} />
           )}
         </td>
-        <td style={TD}>{detalle()}</td>
+        <td className={TD}>{detalle()}</td>
         {columnas.map((c) => (
-          <td key={c.odooJournalId} style={TD}>
+          <td key={c.odooJournalId} className={TD}>
             <Group gap={2} wrap="nowrap" align="flex-start">
-              <div style={{ flex: 1, minWidth: 0 }}>{celda(c)}</div>
+              <div className={css.div5}>{celda(c)}</div>
               {acciones(c)}
             </Group>
           </td>

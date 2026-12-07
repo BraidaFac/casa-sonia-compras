@@ -4,6 +4,7 @@ import type { ExistenciasProduct } from "@/types";
 import { useConfigVigente } from "@/hooks/useConfigVigente";
 import { useCategoriasFlat } from "@/hooks/useCategoriasFlat";
 import { resolverTodos, BandaDescuentosPromos } from "./PreciosCalculados";
+import css from "./ArticleHeader.module.css";
 
 interface ArticleHeaderProps {
   product: ExistenciasProduct;
@@ -38,30 +39,14 @@ export function ArticleHeader({ product, selectedColorValueId, loading }: Articl
     (configVigente.descuentos.length > 0 || configVigente.promos.hoy.length > 0);
 
   return (
-    <div style={{ borderBottom: "1px solid var(--border)", background: "var(--surface)" }}>
+    <div className={css.div1}>
       {/* ── Fila principal ── */}
       <div
-        style={{
-          display: "flex",
-          gap: 16,
-          padding: "14px 20px 12px",
-          alignItems: "flex-start",
-        }}
+        className={css.div2}
       >
         {/* Foto */}
         <div
-          style={{
-            width: 88,
-            height: 106,
-            flexShrink: 0,
-            borderRadius: 8,
-            overflow: "hidden",
-            background: "var(--bg)",
-            border: "1px solid var(--border)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          className={css.div3}
         >
           {loading ? (
             <Skeleton width={88} height={106} />
@@ -69,7 +54,7 @@ export function ArticleHeader({ product, selectedColorValueId, loading }: Articl
             <img
               src={imageUrl}
               alt={product.name}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              className={css.img1}
             />
           ) : (
             <Text size="xs" c="dimmed" ta="center" px={4}>
@@ -79,15 +64,15 @@ export function ArticleHeader({ product, selectedColorValueId, loading }: Articl
         </div>
 
         {/* Info: nombre + ref + atributos + precios */}
-        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 0 }}>
+        <div className={css.div4}>
           {loading ? (
             <>
               <Skeleton height={20} width="65%" mb={6} />
               <Skeleton height={12} width="35%" mb={10} />
               <Skeleton height={14} width="80%" mb={12} />
-              <div style={{ display: "flex", gap: 10 }}>
-                <Skeleton height={58} width={140} radius={8} />
-                <Skeleton height={58} width={140} radius={8} />
+              <div className={css.div5}>
+                <Skeleton height={58} width={140} radius="md" />
+                <Skeleton height={58} width={140} radius="md" />
               </div>
             </>
           ) : (
@@ -96,46 +81,32 @@ export function ArticleHeader({ product, selectedColorValueId, loading }: Articl
               <Text
                 fw={700}
                 size="md"
-                style={{ fontFamily: "var(--font-display)", lineHeight: 1.25, wordBreak: "break-word" }}
+                className={css.text1}
               >
                 {product.name}
               </Text>
 
               {/* Referencia */}
               {product.ref && (
-                <Text size="xs" c="dimmed" style={{ lineHeight: 1, marginTop: 2 }}>
+                <Text size="xs" c="dimmed" className={css.text2}>
                   {product.ref}
                 </Text>
               )}
 
               {/* Atributos descriptivos */}
               {product.attributes.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 7 }}>
+                <div className={css.div6}>
                   {product.attributes.map((attr) => (
                     <div
                       key={attr.label}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        padding: "2px 7px",
-                        borderRadius: 4,
-                        background: "var(--bg)",
-                        border: "1px solid var(--border)",
-                      }}
+                      className={css.div7}
                     >
                       <span
-                        style={{
-                          fontSize: 9,
-                          fontWeight: 700,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.05em",
-                          color: "var(--text3)",
-                        }}
+                        className={css.span1}
                       >
                         {attr.label}
                       </span>
-                      <span style={{ fontSize: 11, fontWeight: 500, color: "var(--text1)" }}>
+                      <span className={css.span2}>
                         {attr.value}
                       </span>
                     </div>
@@ -145,22 +116,15 @@ export function ArticleHeader({ product, selectedColorValueId, loading }: Articl
 
               {/* ── Precios ── */}
               {product.listPrice !== null && (
-                <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                <div className={css.div8}>
                   {/* TARJETA — siempre visible */}
                   <div
-                    style={{
-                      padding: "5px 10px",
-                      borderRadius: 7,
-                      width: 120,
-                      flexShrink: 0,
-                      background: "color-mix(in srgb, var(--mantine-color-indigo-6) 12%, transparent)",
-                      border: "1px solid color-mix(in srgb, var(--mantine-color-indigo-6) 35%, transparent)",
-                    }}
+                    className={css.div9}
                   >
-                    <Text c="dimmed" fw={600} style={{ lineHeight: 1, textTransform: "uppercase", letterSpacing: "0.05em", fontSize: 8 }}>
+                    <Text c="dimmed" fw={600} className={css.text3}>
                       Precio tarjeta
                     </Text>
-                    <Text fw={700} size="md" c="var(--mantine-color-indigo-4)" style={{ lineHeight: 1.2, fontFamily: "var(--font-display)", marginTop: 2 }}>
+                    <Text fw={700} size="md" c="var(--mantine-color-blue-4)" className={css.text4}>
                       ${fmtPrecio(product.listPrice)}
                     </Text>
                   </div>
@@ -169,22 +133,15 @@ export function ArticleHeader({ product, selectedColorValueId, loading }: Articl
                   {descuentosResueltos.map((d) => (
                     <div
                       key={d.medioPagoId}
-                      style={{
-                        padding: "5px 10px",
-                        borderRadius: 7,
-                        width: 120,
-                        flexShrink: 0,
-                        background: "color-mix(in srgb, var(--mantine-color-green-6) 14%, transparent)",
-                        border: "1px solid color-mix(in srgb, var(--mantine-color-green-6) 40%, transparent)",
-                      }}
+                      className={css.div10}
                     >
-                      <Text c="dimmed" fw={600} style={{ lineHeight: 1, textTransform: "uppercase", letterSpacing: "0.05em", fontSize: 8 }}>
+                      <Text c="dimmed" fw={600} className={css.text3}>
                         {d.nombre}
                       </Text>
-                      <Text fw={700} size="md" c="var(--mantine-color-green-4)" style={{ lineHeight: 1.2, fontFamily: "var(--font-display)", marginTop: 2 }}>
+                      <Text fw={700} size="md" c="var(--mantine-color-green-4)" className={css.text4}>
                         ${fmtPrecio(d.precio)}
                       </Text>
-                      <Text size="10px" c="var(--mantine-color-green-5)" fw={600} style={{ lineHeight: 1, marginTop: 3 }}>
+                      <Text size="10px" c="var(--mantine-color-green-5)" fw={600} className={css.text5}>
                         {d.label}
                       </Text>
                     </div>

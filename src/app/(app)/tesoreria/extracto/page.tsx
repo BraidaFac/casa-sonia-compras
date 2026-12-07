@@ -12,13 +12,14 @@ import { DateRangeInput } from "@/components/ui/DateRangeInput";
 import { MONO, Monto } from "@/components/tesoreria/comunes";
 import { DialogoOperacion } from "@/components/tesoreria/DialogoOperacion";
 import { mover, PestanasTesoreria, tituloPeriodo, useParamsTesoreria, type ParamsTesoreria } from "@/components/tesoreria/Navegacion";
+import css from "./page.module.css";
 
-const TH: React.CSSProperties = { padding: "8px", fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--text3)", textAlign: "left", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap", background: "var(--surface)", position: "sticky", top: 0, zIndex: 2 };
-const TD: React.CSSProperties = { padding: "6px 8px", fontSize: 13, borderBottom: "1px solid var(--border)", verticalAlign: "top" };
-const PIE: React.CSSProperties = { ...TD, fontWeight: 700, background: "var(--surface)", borderTop: "1px solid var(--border2)" };
+const TH = css.kTh;
+const TD = css.kTd;
+const PIE = `${TD} ${css.kPie}`;
 // Fecha fija al hacer scroll horizontal (celular)
-const FIJA: React.CSSProperties = { position: "sticky", left: 0, zIndex: 1, background: "var(--bg)" };
-const NUM: React.CSSProperties = { textAlign: "right", whiteSpace: "nowrap" };
+const FIJA = css.kFija;
+const NUM = css.kNum;
 
 const fechaAR = (f: string) => f.split("-").reverse().join("/");
 const Saldo = ({ v }: { v: number }) => <span style={{ ...MONO, whiteSpace: "nowrap" }}>{fmt(v)}</span>;
@@ -62,11 +63,11 @@ export default function ExtractoPage({ searchParams }: { searchParams: Promise<P
   };
 
   return (
-    <div className="page-pad" style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+    <div className={`page-pad ${css.div1}`} >
       {/* Las otras vistas no entienden rangos: con rango personalizado van al día "hasta" */}
       <PestanasTesoreria periodo={personalizado ? "dia" : periodo} fecha={personalizado ? hasta : fecha} />
       <div>
-        <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Vista Extracto</h2>
+        <h2 className={css.h21}>Vista Extracto</h2>
         <Text size="xs" c="dimmed">Movimientos de un diario con su saldo y conciliación.</Text>
       </div>
 
@@ -97,45 +98,45 @@ export default function ExtractoPage({ searchParams }: { searchParams: Promise<P
       {ext?.truncado && <Alert color="yellow" p={8}><Text size="sm">El período tiene demasiados movimientos: se muestran los primeros. Elegí un período más corto.</Text></Alert>}
 
       {cargando ? <LoadingSpinner size={20} label="Cargando extracto…" /> : ext && odooOk && (
-        <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }}>
-          <table style={{ borderCollapse: "separate", borderSpacing: 0, width: "100%", minWidth: 760 }}>
+        <div className={css.div2}>
+          <table className={css.table1}>
             <thead>
               <tr>
-                <th style={{ ...TH, ...FIJA, zIndex: 3, background: "var(--surface)", width: 100 }}>Fecha</th>
-                <th style={TH}>Etiqueta</th>
-                <th style={TH}>Contacto</th>
-                <th style={{ ...TH, ...NUM }}>Importe</th>
-                <th style={{ ...TH, ...NUM }}>Balance</th>
-                <th style={{ ...TH, textAlign: "center", width: 90 }}>Conciliado</th>
+                <th className={[[TH, FIJA].join(" "), css.th1].filter(Boolean).join(" ")} >Fecha</th>
+                <th className={TH}>Etiqueta</th>
+                <th className={TH}>Contacto</th>
+                <th className={[TH, NUM].join(" ")}>Importe</th>
+                <th className={[TH, NUM].join(" ")}>Balance</th>
+                <th className={[TH, css.th2].filter(Boolean).join(" ")} >Conciliado</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style={{ ...TD, ...FIJA, color: "var(--text2)" }}>{fechaAR(ext.desde)}</td>
-                <td style={{ ...TD, color: "var(--text2)" }} colSpan={3}>Saldo inicial</td>
-                <td style={{ ...TD, ...NUM }}><Saldo v={ext.saldoInicial} /></td>
-                <td style={TD} />
+                <td className={[[TD, FIJA].join(" "), css.td1].filter(Boolean).join(" ")} >{fechaAR(ext.desde)}</td>
+                <td className={[TD, css.td1].filter(Boolean).join(" ")}  colSpan={3}>Saldo inicial</td>
+                <td className={[TD, NUM].join(" ")}><Saldo v={ext.saldoInicial} /></td>
+                <td className={TD} />
               </tr>
               {!filas.length && (
-                <tr><td colSpan={6} style={{ ...TD, textAlign: "center", color: "var(--text3)", padding: 32 }}>
+                <tr><td colSpan={6} className={[TD, css.td2].filter(Boolean).join(" ")} >
                   {soloSinConciliar && ext.filas.length ? "No hay movimientos sin conciliar." : `Sin movimientos ${titulo}.`}
                 </td></tr>
               )}
               {filas.map((f) => (
                 <tr key={f.key}>
-                  <td style={{ ...TD, ...FIJA }}>{fechaAR(f.fecha)}</td>
-                  <td style={TD}>
+                  <td className={[TD, FIJA].join(" ")}>{fechaAR(f.fecha)}</td>
+                  <td className={TD}>
                     <button type="button" onClick={() => abrir(f)} title={f.operacionId ? "Ver detalle" : "Abrir en Odoo"}
-                      style={{ background: "none", border: "none", color: "var(--text)", cursor: "pointer", textAlign: "left", padding: 0, font: "inherit", display: "inline-flex", gap: 6, alignItems: "flex-start" }}>
-                      {f.operacionId ? <Eye size={14} color="var(--text2)" style={{ flexShrink: 0, marginTop: 2 }} /> : <ExternalLink size={14} color="var(--text2)" style={{ flexShrink: 0, marginTop: 2 }} />}
+                      className={css.button1}>
+                      {f.operacionId ? <Eye size={14} color="var(--cs-texto-secundario)" className={css.eye1} /> : <ExternalLink size={14} color="var(--cs-texto-secundario)" className={css.eye1} />}
                       <span>{f.etiqueta}</span>
                     </button>
-                    {f.clase === "EXTERNO" && <Badge size="xs" ml={6} variant="light" color="violet">Cargado en Odoo</Badge>}
+                    {f.clase === "EXTERNO" && <Badge size="xs" ml={6} variant="light" color="blue">Cargado en Odoo</Badge>}
                   </td>
-                  <td style={TD}>{f.contacto}</td>
-                  <td style={{ ...TD, ...NUM }}><Monto v={f.importe} /></td>
-                  <td style={{ ...TD, ...NUM }}><Saldo v={f.balance} /></td>
-                  <td style={{ ...TD, textAlign: "center", fontWeight: 700, color: f.conciliado ? (f.importe < 0 ? "var(--red)" : "var(--green)") : "var(--text3)" }}
+                  <td className={TD}>{f.contacto}</td>
+                  <td className={[TD, NUM].join(" ")}><Monto v={f.importe} /></td>
+                  <td className={[TD, NUM].join(" ")}><Saldo v={f.balance} /></td>
+                  <td className={[TD, css.td3].filter(Boolean).join(" ")} style={{ color: f.conciliado ? (f.importe < 0 ? "var(--cs-error)" : "var(--cs-exito)") : "var(--cs-texto-atenuado)" }}
                     aria-label={f.conciliado ? "Conciliado" : "Sin conciliar"}>
                     {f.conciliado ? "✓" : "✗"}
                   </td>
@@ -144,11 +145,11 @@ export default function ExtractoPage({ searchParams }: { searchParams: Promise<P
             </tbody>
             <tfoot>
               <tr>
-                <td style={{ ...PIE, ...FIJA, background: "var(--surface)" }}>TOTAL</td>
-                <td style={PIE} colSpan={2}>{soloSinConciliar && <Text span size="xs" c="dimmed" fw={400}>(sin conciliar)</Text>}</td>
-                <td style={{ ...PIE, ...NUM }}>{total ? <Monto v={total} /> : <Saldo v={0} />}</td>
-                <td style={{ ...PIE, ...NUM }}><Saldo v={ext.saldoFinal} /></td>
-                <td style={PIE} />
+                <td className={[[PIE, FIJA].join(" "), css.td4].filter(Boolean).join(" ")} >TOTAL</td>
+                <td className={PIE} colSpan={2}>{soloSinConciliar && <Text span size="xs" c="dimmed" fw={400}>(sin conciliar)</Text>}</td>
+                <td className={[PIE, NUM].join(" ")}>{total ? <Monto v={total} /> : <Saldo v={0} />}</td>
+                <td className={[PIE, NUM].join(" ")}><Saldo v={ext.saldoFinal} /></td>
+                <td className={PIE} />
               </tr>
             </tfoot>
           </table>

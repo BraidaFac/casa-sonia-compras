@@ -1,0 +1,31 @@
+.div1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px;
+  color: var(--cs-texto-secundario);
+}
+
+.div2 {
+  padding: 24px;
+  color: var(--cs-error);
+  font-size: var(--cs-tam-texto);
+}
+
+.div3 {
+  position: relative;
+}
+
+.div4 {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+}
+
+.button1.button1 {
+  border: 1px dashed var(--cs-borde-2);
+}

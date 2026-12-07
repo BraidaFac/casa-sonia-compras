@@ -56,6 +56,7 @@ import type {
   ProductCategory,
   ProductImage,
 } from "@/types";
+import css from "./ArticleRow.module.css";
 
 interface Props {
   article: Article;
@@ -917,34 +918,11 @@ export function ArticleRow({
     });
   }
 
-  const cellStyle: React.CSSProperties = {
-    border: "1px solid var(--border)",
-    padding: "4px",
-    background: "var(--surface)",
-    textAlign: "center",
-  };
+  const cellStyle = css.kCellStyle;
 
-  const headerCellStyle: React.CSSProperties = {
-    ...cellStyle,
-    background: "var(--surface3)",
-    color: "var(--text2)",
-    fontSize: 12,
-    fontWeight: 600,
-    padding: "4px 8px",
-    position: "relative",
-    userSelect: "none",
-    overflow: "hidden",
-  };
+  const headerCellStyle = `${cellStyle} ${css.kHeaderCellStyle}`;
 
-  const resizeHandle: React.CSSProperties = {
-    position: "absolute",
-    right: 0,
-    top: 0,
-    bottom: 0,
-    width: 5,
-    cursor: "col-resize",
-    zIndex: 1,
-  };
+  const resizeHandle = css.kResizeHandle;
 
   const visibleSizes = article.sizes.filter(
     (size, idx, arr) => arr.findIndex((s) => s.id === size.id) === idx,
@@ -1053,26 +1031,12 @@ export function ArticleRow({
       </Modal>
 
       <div
-        style={{
-          background: "var(--surface)",
-          border: "1px solid var(--border)",
-          borderRadius: 8,
-          padding: 16,
-          paddingTop: 28,
-          marginBottom: 12,
-          position: "relative",
-        }}
+        className={css.div1}
       >
         {/* Duplicate & Remove — top-right corner */}
         {allowArticleActions && !readOnly && (
           <div
-            style={{
-              position: "absolute",
-              top: 6,
-              right: 8,
-              display: "flex",
-              gap: 4,
-            }}
+            className={css.div2}
           >
             <Tooltip label="Duplicar artículo (sin nombre ni código)" withArrow>
               <ActionIcon
@@ -1098,31 +1062,17 @@ export function ArticleRow({
         )}
 
         {/* Article header — always visible */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 12,
-            marginBottom: 12,
-            flexWrap: "wrap",
-            ...(readOnly ? { pointerEvents: "none", userSelect: "none", opacity: 0.85 } : {}),
-          }}
-        >
+        <div className={readOnly ? `${css.cabeceraArticulo} ${css.soloLectura}` : css.cabeceraArticulo}>
           {/* Product name autocomplete */}
           <div
-            style={{
-              flex: 1,
-              minWidth: 200,
-              position: "relative",
-              paddingTop: article.name ? 20 : 0,
-            }}
+            className={css.div3} style={{ paddingTop: article.name ? 20 : 0 }}
           >
             {article.name && !article.existingProductId && (
               <Badge
-                color="teal"
+                color="green"
                 variant="light"
                 size="xs"
-                style={{ position: "absolute", top: -10, left: 0 }}
+                className={css.badge1}
               >
                 Artículo nuevo
               </Badge>
@@ -1132,7 +1082,7 @@ export function ArticleRow({
                 color="blue"
                 variant="light"
                 size="xs"
-                style={{ position: "absolute", top: -10, left: 0 }}
+                className={css.badge1}
               >
                 Existente en Odoo
               </Badge>
@@ -1155,8 +1105,8 @@ export function ArticleRow({
                   value={article.name}
                   placeholder="Nombre del artículo..."
                   size="xs"
-                  style={{ width: "100%" }}
-                  styles={{ input: { fontWeight: 600, color: "#ffffff", opacity: 1 }, label: { color: "#ffffff" } }}
+                  className={css.textInput1}
+                  styles={{ input: { fontWeight: 600, color: "var(--cs-texto)", opacity: 1 }, label: { color: "var(--cs-texto)" } }}
                   disabled={readOnlyQuantities}
                   rightSection={
                     isFetchingProducts || isFetchingDetail ? (
@@ -1199,19 +1149,15 @@ export function ArticleRow({
               <Combobox.Dropdown>
                 <Combobox.Options
                   mah={200}
-                  style={{ overflowY: "auto", overscrollBehavior: "contain" }}
+                  className={css.options1}
                 >
                   {filteredProducts.map((p) => (
                     <Combobox.Option key={p.id} value={String(p.id)}>
                       <div>
-                        <span style={{ fontWeight: 600 }}>{p.name}</span>
+                        <span className={css.span1}>{p.name}</span>
                         {p.referencia && (
                           <span
-                            style={{
-                              color: "var(--text3)",
-                              fontSize: 11,
-                              marginLeft: 6,
-                            }}
+                            className={css.span2}
                           >
                             {p.referencia}
                           </span>
@@ -1222,15 +1168,10 @@ export function ArticleRow({
                   {article.name.trim() && !isFetchingProducts && (
                     <Combobox.Option
                       value="__new__"
-                      style={{
-                        borderTop:
+                      className={css.option1} style={{ borderTop:
                           filteredProducts.length > 0
-                            ? "1px solid var(--border)"
-                            : undefined,
-                        color: "var(--mantine-color-teal-6)",
-                        fontWeight: 600,
-                        fontSize: 13,
-                      }}
+                            ? "1px solid var(--cs-borde)"
+                            : undefined }}
                     >
                       + Crear &ldquo;{article.name}&rdquo; como artículo nuevo
                     </Combobox.Option>
@@ -1241,7 +1182,7 @@ export function ArticleRow({
           </div>
 
           {/* Código Referencia */}
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 4 }}>
+          <div className={css.div4}>
             <Tooltip
               label="Este código ya existe en Odoo. No se puede confirmar la orden."
               withArrow
@@ -1254,7 +1195,7 @@ export function ArticleRow({
                 size="xs"
                 w={140}
                 disabled={readOnlyQuantities}
-                styles={{ label: { color: "#ffffff" }, input: { color: "#ffffff", opacity: 1 } }}
+                styles={{ label: { color: "var(--cs-texto)" }, input: { color: "var(--cs-texto)", opacity: 1 } }}
                 value={article.referencia}
                 error={
                   article.referenciaExistsInOdoo
@@ -1353,7 +1294,7 @@ export function ArticleRow({
                 onChange({ ...article, priceGranular: !article.priceGranular })
               }
               size="md"
-              style={{ alignSelf: "flex-end", marginBottom: 2 }}
+              className={css.actionIcon1}
             >
               {article.priceGranular ? (
                 <ToggleRight size={16} />
@@ -1364,7 +1305,7 @@ export function ArticleRow({
           </Tooltip>
 
           {/* Precio Venta + apply suggested */}
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 4 }}>
+          <div className={css.div4}>
             <NumberInput
               label="Precio Venta $"
               placeholder={
@@ -1395,7 +1336,7 @@ export function ArticleRow({
                   variant="subtle"
                   color="amber"
                   size="md"
-                  style={{ marginBottom: 0 }}
+                  className={css.actionIcon2}
                   onClick={() => {
                     onChange({
                       ...article,
@@ -1414,7 +1355,7 @@ export function ArticleRow({
             <Badge
               color="amber"
               variant="light"
-              style={{ alignSelf: "flex-end", marginBottom: 4 }}
+              className={css.badge2}
             >
               {totalUnits} u.
             </Badge>
@@ -1448,19 +1389,10 @@ export function ArticleRow({
               {/* Hidden print cols chips */}
               {hiddenPrintColsList.length > 0 && (
                 <div
-                  style={{
-                    display: "flex",
-                    gap: 4,
-                    marginBottom: 8,
-                    flexWrap: "wrap",
-                  }}
+                  className={css.div5}
                 >
                   <span
-                    style={{
-                      fontSize: 11,
-                      color: "var(--text3)",
-                      alignSelf: "center",
-                    }}
+                    className={css.span3}
                   >
                     Col. PDF ocultas:
                   </span>
@@ -1470,18 +1402,7 @@ export function ArticleRow({
                       type="button"
                       onClick={() => toggleHidePrintCol(col.id)}
                       title="Mostrar columna"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 3,
-                        background: "var(--surface2)",
-                        border: "1px solid var(--border)",
-                        color: "var(--text3)",
-                        borderRadius: 4,
-                        padding: "2px 7px",
-                        fontSize: 11,
-                        cursor: "pointer",
-                      }}
+                      className={css.button1}
                     >
                       <Eye size={10} />
                       {col.header || "—"}
@@ -1491,14 +1412,10 @@ export function ArticleRow({
               )}
 
               {/* Grid */}
-              <div style={{ overflowX: "auto" }}>
+              <div className={css.div6}>
                 <table
                   ref={tableRef}
-                  style={{
-                    borderCollapse: "collapse",
-                    tableLayout: "fixed",
-                    fontSize: 13,
-                  }}
+                  className={css.table1}
                 >
                   <colgroup>
                     <col style={{ width: ADD_BTN_W }} />
@@ -1515,7 +1432,7 @@ export function ArticleRow({
                       style={{ width: getColWidth("__color_base__", 110) }}
                     />
                     {selectedWarehouses.length > 0 && (
-                      <col style={{ width: 90 }} />
+                      <col className={css.col1} />
                     )}
                     {visibleSizes.map((size) => (
                       <col
@@ -1525,21 +1442,13 @@ export function ArticleRow({
                         }}
                       />
                     ))}
-                    <col style={{ width: 60 }} />
+                    <col className={css.col2} />
                   </colgroup>
                   <thead>
                     <tr>
                       {/* + columna de impresión */}
                       <th
-                        style={{
-                          ...headerCellStyle,
-                          width: ADD_BTN_W,
-                          padding: "4px",
-                          position: "sticky",
-                          left: 0,
-                          zIndex: 4,
-                          background: "var(--surface3)",
-                        }}
+                        className={[headerCellStyle, css.th1].filter(Boolean).join(" ")} style={{ width: ADD_BTN_W }}
                       >
                         <Tooltip
                           label="Agregar columna de impresión"
@@ -1562,21 +1471,10 @@ export function ArticleRow({
                       {visiblePrintColumns.map((col, colIdx) => (
                         <th
                           key={col.id}
-                          style={{
-                            ...headerCellStyle,
-                            position: "sticky",
-                            left: printColLeftOffsets[colIdx],
-                            zIndex: 3 + (visiblePrintColumns.length - colIdx),
-                            background: "var(--surface3)",
-                          }}
+                          className={[headerCellStyle, css.th2].filter(Boolean).join(" ")} style={{ left: printColLeftOffsets[colIdx], zIndex: 3 + (visiblePrintColumns.length - colIdx) }}
                         >
                           <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 2,
-                              paddingRight: 2,
-                            }}
+                            className={css.div7}
                           >
                             <input
                               type="text"
@@ -1588,16 +1486,7 @@ export function ArticleRow({
                                   e.target.value,
                                 )
                               }
-                              style={{
-                                flex: 1,
-                                minWidth: 0,
-                                background: "transparent",
-                                border: "none",
-                                color: "var(--text)",
-                                outline: "none",
-                                fontSize: 12,
-                                textAlign: "center",
-                              }}
+                              className={css.input1}
                             />
                             <ActionIcon
                               variant="subtle"
@@ -1606,7 +1495,7 @@ export function ArticleRow({
                               tabIndex={-1}
                               title="Ocultar columna"
                               onClick={() => toggleHidePrintCol(col.id)}
-                              style={{ padding: 0, flexShrink: 0 }}
+                              className={css.actionIcon3}
                             >
                               <EyeOff size={10} />
                             </ActionIcon>
@@ -1617,7 +1506,7 @@ export function ArticleRow({
                               tabIndex={-1}
                               title="Eliminar columna"
                               onClick={() => onRemovePrintColumn(col.id)}
-                              style={{ padding: 0, flexShrink: 0 }}
+                              className={css.actionIcon3}
                             >
                               <X size={10} />
                             </ActionIcon>
@@ -1627,18 +1516,11 @@ export function ArticleRow({
 
                       {/* Color Proveedor */}
                       <th
-                        style={{
-                          ...headerCellStyle,
-                          textAlign: "left",
-                          position: "sticky",
-                          left: colorStickyLeft,
-                          zIndex: 3,
-                          background: "var(--surface3)",
-                        }}
+                        className={[headerCellStyle, css.th3].filter(Boolean).join(" ")} style={{ left: colorStickyLeft }}
                       >
                         Color Proveedor
                         <div
-                          style={resizeHandle}
+                          className={resizeHandle}
                           onMouseDown={(e) =>
                             startResize(e, COLOR_COL, DEFAULT_COLOR_W)
                           }
@@ -1646,10 +1528,10 @@ export function ArticleRow({
                       </th>
 
                       {/* Color Base */}
-                      <th style={{ ...headerCellStyle, minWidth: 110 }}>
+                      <th className={[headerCellStyle, css.th4].filter(Boolean).join(" ")} >
                         Color Base
                         <div
-                          style={resizeHandle}
+                          className={resizeHandle}
                           onMouseDown={(e) =>
                             startResize(e, "__color_base__", 110)
                           }
@@ -1658,7 +1540,7 @@ export function ArticleRow({
 
                       {/* Sucursal — solo cuando hay sucursales seleccionadas */}
                       {selectedWarehouses.length > 0 && (
-                        <th style={{ ...headerCellStyle, minWidth: 90 }}>
+                        <th className={[headerCellStyle, css.th5].filter(Boolean).join(" ")} >
                           Sucursal
                         </th>
                       )}
@@ -1671,16 +1553,13 @@ export function ArticleRow({
                         return (
                           <th
                             key={size.id}
-                            style={{
-                              ...headerCellStyle,
-                              ...(isInvalid
+                            className={headerCellStyle} style={{ ...(isInvalid
                                 ? {
-                                    background: "rgba(239,68,68,0.15)",
-                                    color: "var(--red)",
-                                    border: "1px solid var(--red)",
+                                    background: "color-mix(in srgb, var(--cs-error) 15%, transparent)",
+                                    color: "var(--cs-error)",
+                                    border: "1px solid var(--cs-error)",
                                   }
-                                : {}),
-                            }}
+                                : {}) }}
                           >
                             {!isOdooSize(realIdx) && !readOnlyQuantities && (
                               <ActionIcon
@@ -1689,40 +1568,27 @@ export function ArticleRow({
                                 size={14}
                                 title="Eliminar talle"
                                 onClick={() => removeSize(realIdx)}
-                                style={{
-                                  position: "absolute",
-                                  top: 2,
-                                  right: 2,
-                                }}
+                                className={css.actionIcon4}
                               >
                                 <X size={10} />
                               </ActionIcon>
                             )}
                             <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "center",
-                                gap: 1,
-                              }}
+                              className={css.div8}
                             >
-                              <span style={{ fontWeight: 600, fontSize: 12 }}>
+                              <span className={css.span4}>
                                 {size.name}
                               </span>
                               {size.equivalencia && (
                                 <span
-                                  style={{
-                                    fontSize: 10,
-                                    color: "var(--text3)",
-                                    fontWeight: 400,
-                                  }}
+                                  className={css.span5}
                                 >
                                   {size.equivalencia}
                                 </span>
                               )}
                             </div>
                             <div
-                              style={resizeHandle}
+                              className={resizeHandle}
                               onMouseDown={(e) =>
                                 startResize(e, size.name, DEFAULT_SIZE_W)
                               }
@@ -1732,24 +1598,14 @@ export function ArticleRow({
                       })}
 
                       {!readOnly && (
-                        <th style={{ ...headerCellStyle, pointerEvents: "all", opacity: 1 }}>
+                        <th className={[headerCellStyle, css.th6].filter(Boolean).join(" ")} >
                           <button
                             type="button"
                             onClick={() => {
                               onOpenSizeModal?.();
                               setSizePickerOpen(true);
                             }}
-                            style={{
-                              background: "none",
-                              border: "1px dashed var(--border2)",
-                              color: "var(--text3)",
-                              cursor: "pointer",
-                              padding: "2px 6px",
-                              borderRadius: 4,
-                              fontSize: 11,
-                              whiteSpace: "nowrap",
-                              pointerEvents: "all",
-                            }}
+                            className={css.button2}
                           >
                             + talle
                           </button>
@@ -1769,26 +1625,14 @@ export function ArticleRow({
                           <tr key={row.id}>
                             {/* Celda bajo botón + */}
                             <td
-                              style={{
-                                ...cellStyle,
-                                position: "sticky",
-                                left: 0,
-                                zIndex: 2,
-                                background: "var(--surface)",
-                              }}
+                              className={[cellStyle, css.td1].filter(Boolean).join(" ")} 
                             />
 
                             {/* Celdas de columnas de impresión */}
                             {visiblePrintColumns.map((col, colIdx) => (
                               <td
                                 key={col.id}
-                                style={{
-                                  ...cellStyle,
-                                  position: "sticky",
-                                  left: printColLeftOffsets[colIdx],
-                                  zIndex: 1,
-                                  background: "var(--surface)",
-                                }}
+                                className={[cellStyle, css.td2].filter(Boolean).join(" ")} style={{ left: printColLeftOffsets[colIdx] }}
                               >
                                 <input
                                   type="text"
@@ -1800,43 +1644,19 @@ export function ArticleRow({
                                       e.target.value,
                                     )
                                   }
-                                  style={{
-                                    width: "100%",
-                                    background: "transparent",
-                                    border: "none",
-                                    color: "var(--text)",
-                                    outline: "none",
-                                    textAlign: "center",
-                                    fontSize: 12,
-                                    padding: "2px",
-                                  }}
+                                  className={css.input2}
                                 />
                               </td>
                             ))}
 
                             {/* Color Proveedor */}
                             <td
-                              style={{
-                                ...cellStyle,
-                                textAlign: "left",
-                                padding: "4px 8px",
-                                overflow: "hidden",
-                                maxWidth: 0,
-                                position: "sticky",
-                                left: colorStickyLeft,
-                                zIndex: 1,
-                                background: "var(--surface)",
-                                pointerEvents: !readOnly ? "auto" : undefined,
-                              }}
+                              className={[cellStyle, css.td3].filter(Boolean).join(" ")} style={{ left: colorStickyLeft, pointerEvents: !readOnly ? "auto" : undefined }}
                             >
                               <div
-                                style={{
-                                  display: "flex",
-                                  alignItems: "flex-start",
-                                  gap: 6,
-                                }}
+                                className={css.div9}
                               >
-                                <div style={{ flex: 1, minWidth: 0 }}>
+                                <div className={css.div10}>
                                   <ColorProveedorCell
                                     value={row.color}
                                     allColors={allColors}
@@ -1867,7 +1687,7 @@ export function ArticleRow({
                                     size="xs"
                                     tabIndex={-1}
                                     onClick={() => removeRow(row.id)}
-                                    style={{ flexShrink: 0, marginTop: 2 }}
+                                    className={css.actionIcon5}
                                   >
                                     <X size={12} />
                                   </ActionIcon>
@@ -1876,7 +1696,7 @@ export function ArticleRow({
                             </td>
 
                             {/* Color Base */}
-                            <td style={{ ...cellStyle, padding: 0, pointerEvents: !readOnly ? "auto" : undefined }}>
+                            <td className={[cellStyle, css.td4].filter(Boolean).join(" ")} style={{ pointerEvents: !readOnly ? "auto" : undefined }}>
                               <ColorBaseCell
                                 color={row.color}
                                 colorBaseOptions={colorBaseOptions}
@@ -1887,7 +1707,7 @@ export function ArticleRow({
                             </td>
 
                             {visibleSizes.map((size) => (
-                              <td key={size.id} style={cellStyle}>
+                              <td key={size.id} className={cellStyle}>
                                 <input
                                   type="number"
                                   min={0}
@@ -1897,16 +1717,7 @@ export function ArticleRow({
                                     updateQty(row.id, size.name, e.target.value)
                                   }
                                   onKeyDown={handleSizeKeyDown}
-                                  style={{
-                                    width: "100%",
-                                    background: "transparent",
-                                    border: "none",
-                                    color: "var(--text)",
-                                    outline: "none",
-                                    textAlign: "center",
-                                    fontSize: 13,
-                                    padding: "2px",
-                                  }}
+                                  className={css.input3}
                                 />
                                 {article.priceGranular &&
                                   (() => {
@@ -1930,27 +1741,17 @@ export function ArticleRow({
                                             prices: newPrices,
                                           });
                                         }}
-                                        style={{
-                                          width: "100%",
-                                          background: missing
-                                            ? "rgba(239,68,68,0.12)"
-                                            : "transparent",
-                                          border: "none",
-                                          borderTop: `1px solid ${missing ? "var(--red)" : "var(--border)"}`,
-                                          color: missing
-                                            ? "var(--red)"
-                                            : "var(--text2)",
-                                          outline: "none",
-                                          textAlign: "center",
-                                          fontSize: 11,
-                                          padding: "2px",
-                                        }}
+                                        className={css.input4} style={{ background: missing
+                                            ? "color-mix(in srgb, var(--cs-error) 12%, transparent)"
+                                            : "transparent", borderTop: `1px solid ${missing ? "var(--cs-error)" : "var(--cs-borde)"}`, color: missing
+                                            ? "var(--cs-error)"
+                                            : "var(--cs-texto-secundario)" }}
                                       />
                                     );
                                   })()}
                               </td>
                             ))}
-                            <td style={cellStyle} />
+                            <td className={cellStyle} />
                           </tr>
                         );
                       }
@@ -1964,14 +1765,7 @@ export function ArticleRow({
                               {wIdx === 0 && (
                                 <td
                                   rowSpan={selectedWarehouses.length}
-                                  style={{
-                                    ...cellStyle,
-                                    position: "sticky",
-                                    left: 0,
-                                    zIndex: 2,
-                                    background: "var(--surface)",
-                                    borderTop: "2px solid var(--border2)",
-                                  }}
+                                  className={[cellStyle, css.td5].filter(Boolean).join(" ")} 
                                 />
                               )}
 
@@ -1981,14 +1775,7 @@ export function ArticleRow({
                                   <td
                                     key={col.id}
                                     rowSpan={selectedWarehouses.length}
-                                    style={{
-                                      ...cellStyle,
-                                      position: "sticky",
-                                      left: printColLeftOffsets[colIdx],
-                                      zIndex: 1,
-                                      background: "var(--surface)",
-                                      borderTop: "2px solid var(--border2)",
-                                    }}
+                                    className={[cellStyle, css.td6].filter(Boolean).join(" ")} style={{ left: printColLeftOffsets[colIdx] }}
                                   >
                                     <input
                                       type="text"
@@ -2000,16 +1787,7 @@ export function ArticleRow({
                                           e.target.value,
                                         )
                                       }
-                                      style={{
-                                        width: "100%",
-                                        background: "transparent",
-                                        border: "none",
-                                        color: "var(--text)",
-                                        outline: "none",
-                                        textAlign: "center",
-                                        fontSize: 12,
-                                        padding: "2px",
-                                      }}
+                                      className={css.input2}
                                     />
                                   </td>
                                 ))}
@@ -2018,28 +1796,12 @@ export function ArticleRow({
                               {wIdx === 0 && (
                                 <td
                                   rowSpan={selectedWarehouses.length}
-                                  style={{
-                                    ...cellStyle,
-                                    textAlign: "left",
-                                    padding: "4px 8px",
-                                    overflow: "hidden",
-                                    maxWidth: 0,
-                                    position: "sticky",
-                                    left: colorStickyLeft,
-                                    zIndex: 1,
-                                    background: "var(--surface)",
-                                    borderTop: "2px solid var(--border2)",
-                                    pointerEvents: !readOnly ? "auto" : undefined,
-                                  }}
+                                  className={[cellStyle, css.td7].filter(Boolean).join(" ")} style={{ left: colorStickyLeft, pointerEvents: !readOnly ? "auto" : undefined }}
                                 >
                                   <div
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "flex-start",
-                                      gap: 6,
-                                    }}
+                                    className={css.div9}
                                   >
-                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                    <div className={css.div10}>
                                       <ColorProveedorCell
                                         value={row.color}
                                         allColors={allColors}
@@ -2075,7 +1837,7 @@ export function ArticleRow({
                                         size="xs"
                                         tabIndex={-1}
                                         onClick={() => removeRow(row.id)}
-                                        style={{ flexShrink: 0, marginTop: 2 }}
+                                        className={css.actionIcon5}
                                       >
                                         <X size={12} />
                                       </ActionIcon>
@@ -2088,12 +1850,7 @@ export function ArticleRow({
                               {wIdx === 0 && (
                                 <td
                                   rowSpan={selectedWarehouses.length}
-                                  style={{
-                                    ...cellStyle,
-                                    padding: 0,
-                                    borderTop: "2px solid var(--border2)",
-                                    pointerEvents: !readOnly ? "auto" : undefined,
-                                  }}
+                                  className={[cellStyle, css.td8].filter(Boolean).join(" ")} style={{ pointerEvents: !readOnly ? "auto" : undefined }}
                                 >
                                   <ColorBaseCell
                                     color={row.color}
@@ -2107,17 +1864,10 @@ export function ArticleRow({
 
                               {/* Sucursal */}
                               <td
-                                style={{
-                                  ...cellStyle,
-                                  fontSize: 12,
-                                  color: "var(--text2)",
-                                  padding: "4px 8px",
-                                  whiteSpace: "nowrap",
-                                  borderTop:
+                                className={[cellStyle, css.td9].filter(Boolean).join(" ")} style={{ borderTop:
                                     wIdx === 0
-                                      ? "2px solid var(--border2)"
-                                      : undefined,
-                                }}
+                                      ? "2px solid var(--cs-borde-2)"
+                                      : undefined }}
                               >
                                 {warehouse.name}
                               </td>
@@ -2126,13 +1876,10 @@ export function ArticleRow({
                               {visibleSizes.map((size) => (
                                 <td
                                   key={size.id}
-                                  style={{
-                                    ...cellStyle,
-                                    borderTop:
+                                  className={cellStyle} style={{ borderTop:
                                       wIdx === 0
-                                        ? "2px solid var(--border2)"
-                                        : undefined,
-                                  }}
+                                        ? "2px solid var(--cs-borde-2)"
+                                        : undefined }}
                                 >
                                   <input
                                     type="number"
@@ -2152,28 +1899,16 @@ export function ArticleRow({
                                       )
                                     }
                                     onKeyDown={handleSizeKeyDown}
-                                    style={{
-                                      width: "100%",
-                                      background: "transparent",
-                                      border: "none",
-                                      color: "var(--text)",
-                                      outline: "none",
-                                      textAlign: "center",
-                                      fontSize: 13,
-                                      padding: "2px",
-                                    }}
+                                    className={css.input3}
                                   />
                                 </td>
                               ))}
 
                               <td
-                                style={{
-                                  ...cellStyle,
-                                  borderTop:
+                                className={cellStyle} style={{ borderTop:
                                     wIdx === 0
-                                      ? "2px solid var(--border2)"
-                                      : undefined,
-                                }}
+                                      ? "2px solid var(--cs-borde-2)"
+                                      : undefined }}
                               />
                             </tr>
                           ))}
@@ -2183,13 +1918,7 @@ export function ArticleRow({
                             <tr key={`${row.id}:prices`}>
                               <td
                                 colSpan={4 + visiblePrintColumns.length}
-                                style={{
-                                  ...cellStyle,
-                                  fontSize: 11,
-                                  color: "var(--text3)",
-                                  textAlign: "right",
-                                  padding: "2px 6px",
-                                }}
+                                className={[cellStyle, css.td10].filter(Boolean).join(" ")} 
                               >
                                 Costo X Variante$
                               </td>
@@ -2198,7 +1927,7 @@ export function ArticleRow({
                                 const hasFallback = !!article.price;
                                 const missing = !hasSpecific && !hasFallback;
                                 return (
-                                  <td key={size.id} style={cellStyle}>
+                                  <td key={size.id} className={cellStyle}>
                                     <input
                                       type="number"
                                       min={0}
@@ -2213,26 +1942,16 @@ export function ArticleRow({
                                           prices: newPrices,
                                         });
                                       }}
-                                      style={{
-                                        width: "100%",
-                                        background: missing
-                                          ? "rgba(239,68,68,0.12)"
-                                          : "transparent",
-                                        border: "none",
-                                        borderTop: `1px solid ${missing ? "var(--red)" : "var(--border)"}`,
-                                        color: missing
-                                          ? "var(--red)"
-                                          : "var(--text2)",
-                                        outline: "none",
-                                        textAlign: "center",
-                                        fontSize: 11,
-                                        padding: "2px",
-                                      }}
+                                      className={css.input4} style={{ background: missing
+                                          ? "color-mix(in srgb, var(--cs-error) 12%, transparent)"
+                                          : "transparent", borderTop: `1px solid ${missing ? "var(--cs-error)" : "var(--cs-borde)"}`, color: missing
+                                          ? "var(--cs-error)"
+                                          : "var(--cs-texto-secundario)" }}
                                     />
                                   </td>
                                 );
                               })}
-                              <td style={cellStyle} />
+                              <td className={cellStyle} />
                             </tr>
                           )}
                         </React.Fragment>
@@ -2261,7 +1980,7 @@ export function ArticleRow({
                 leftSection={<Plus size={12} />}
                 mt="xs"
                 onClick={addRow}
-                style={{ border: "1px dashed var(--border2)" }}
+                className={css.button3}
               >
                 color
               </Button>
@@ -2288,7 +2007,7 @@ export function ArticleRow({
               <Stack gap="md">
                 {/* ── SECCIÓN IMÁGENES ── */}
                 <div>
-                  <Text size="sm" fw={600} mb="xs" c="var(--text2)">
+                  <Text size="sm" fw={600} mb="xs" c="var(--cs-texto-secundario)">
                     Imágenes por color
                   </Text>
 
@@ -2338,22 +2057,13 @@ export function ArticleRow({
                               imageFiles.forEach((f) => dt.items.add(f));
                               handleImageUpload(color.name, dt.files);
                             }}
-                            style={{
-                              border:
+                            className={css.div11} style={{ border:
                                 focusedColor === color.name
-                                  ? "1px solid var(--accent)"
-                                  : "1px solid var(--border)",
-                              borderRadius: 8,
-                              padding: 12,
-                              background: "var(--surface2)",
-                              outline: "none",
-                              boxShadow:
+                                  ? "1px solid var(--cs-acento)"
+                                  : "1px solid var(--cs-borde)", boxShadow:
                                 focusedColor === color.name
-                                  ? "0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent)"
-                                  : "none",
-                              transition:
-                                "border-color 0.15s, box-shadow 0.15s",
-                            }}
+                                  ? "0 0 0 2px color-mix(in srgb, var(--cs-acento) 25%, transparent)"
+                                  : "none" }}
                           >
                             <Group justify="space-between" mb="xs">
                               <Text size="sm" fw={600}>
@@ -2369,39 +2079,18 @@ export function ArticleRow({
 
                             {images.length > 0 && (
                               <div
-                                style={{
-                                  display: "flex",
-                                  flexWrap: "wrap",
-                                  gap: 8,
-                                  marginBottom: 10,
-                                }}
+                                className={css.div12}
                               >
                                 {images.map((img) => (
                                   <div
                                     key={img.id}
-                                    style={{
-                                      position: "relative",
-                                      width: 80,
-                                      height: 80,
-                                      borderRadius: 6,
-                                      overflow: "hidden",
-                                      border: img.error
-                                        ? "1px solid var(--red)"
-                                        : "1px solid var(--border)",
-                                      background: "var(--surface3)",
-                                    }}
+                                    className={css.div13} style={{ border: img.error
+                                        ? "1px solid var(--cs-error)"
+                                        : "1px solid var(--cs-borde)" }}
                                   >
                                     {img.error ? (
                                       <div
-                                        style={{
-                                          width: "100%",
-                                          height: "100%",
-                                          display: "flex",
-                                          flexDirection: "column",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                          padding: 4,
-                                        }}
+                                        className={css.div14}
                                       >
                                         <Text
                                           size="xs"
@@ -2422,15 +2111,7 @@ export function ArticleRow({
                                       </div>
                                     ) : !img.previewUrl ? (
                                       <div
-                                        style={{
-                                          width: "100%",
-                                          height: "100%",
-                                          display: "flex",
-                                          flexDirection: "column",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                          padding: 4,
-                                        }}
+                                        className={css.div14}
                                       >
                                         <Text
                                           size="xs"
@@ -2446,11 +2127,7 @@ export function ArticleRow({
                                       <img
                                         src={img.previewUrl}
                                         alt={img.fileName}
-                                        style={{
-                                          width: "100%",
-                                          height: "100%",
-                                          objectFit: "cover",
-                                        }}
+                                        className={css.img1}
                                       />
                                     )}
 
@@ -2458,12 +2135,7 @@ export function ArticleRow({
                                       size="xs"
                                       color="red"
                                       variant="filled"
-                                      style={{
-                                        position: "absolute",
-                                        top: 2,
-                                        right: 2,
-                                        opacity: 0.85,
-                                      }}
+                                      className={css.actionIcon6}
                                       onClick={() =>
                                         handleRemoveImage(color.name, img.id)
                                       }
@@ -2477,23 +2149,11 @@ export function ArticleRow({
 
                             {!readOnly && (
                               <label
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 6,
-                                  padding: "6px 12px",
-                                  borderRadius: 6,
-                                  border: "1px dashed var(--border2)",
-                                  cursor: isUploading
+                                className={css.label1} style={{ cursor: isUploading
                                     ? "not-allowed"
-                                    : "pointer",
-                                  fontSize: 12,
-                                  color: isUploading
-                                    ? "var(--text3)"
-                                    : "var(--accent)",
-                                  background: "none",
-                                  transition: "all 0.15s",
-                                }}
+                                    : "pointer", color: isUploading
+                                    ? "var(--cs-texto-atenuado)"
+                                    : "var(--cs-acento)" }}
                               >
                                 {isUploading ? (
                                   <>
@@ -2505,11 +2165,7 @@ export function ArticleRow({
                                     <Plus size={12} />
                                     Agregar imágenes
                                     <span
-                                      style={{
-                                        color: "var(--text3)",
-                                        fontSize: 11,
-                                        marginLeft: 4,
-                                      }}
+                                      className={css.span6}
                                     >
                                       · o hacé click acá y pegá con Ctrl+V
                                     </span>
@@ -2520,7 +2176,7 @@ export function ArticleRow({
                                   accept="image/jpeg,image/png,image/webp,image/gif"
                                   multiple
                                   disabled={isUploading}
-                                  style={{ display: "none" }}
+                                  className={css.input5}
                                   onChange={(e) => {
                                     if (e.target.files) {
                                       handleImageUpload(
@@ -2542,20 +2198,17 @@ export function ArticleRow({
 
                 {/* Divider */}
                 <div
-                  style={{
-                    borderTop: "1px solid var(--border)",
-                    paddingTop: 12,
-                  }}
+                  className={css.div15}
                 />
 
                 {/* ── SECCIÓN DESCRIPCIÓN ── */}
                 <div>
-                  <Text size="sm" fw={600} mb="xs" c="var(--text2)">
+                  <Text size="sm" fw={600} mb="xs" c="var(--cs-texto-secundario)">
                     Descripción para la web
                   </Text>
 
                   <Stack gap="xs">
-                    <div style={{ position: "relative" }}>
+                    <div className={css.div16}>
                       <Textarea
                         placeholder={
                           isGenerating
@@ -2581,16 +2234,7 @@ export function ArticleRow({
                       />
                       {isGenerating && (
                         <div
-                          style={{
-                            position: "absolute",
-                            inset: 0,
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 8,
-                            pointerEvents: "none",
-                          }}
+                          className={css.div17}
                         >
                           <Loader size="sm" color="amber" />
                           <Text size="xs" c="dimmed">
@@ -2656,15 +2300,7 @@ export function ArticleRow({
 
         {totalUnits > 0 && (
           <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              alignItems: "center",
-              gap: 10,
-              marginTop: 10,
-              paddingTop: 8,
-              borderTop: "1px solid var(--border)",
-            }}
+            className={css.div18}
           >
             <Text size="xs" c="dimmed">
               {totalUnits} {totalUnits === 1 ? "unidad" : "unidades"}
@@ -2672,18 +2308,14 @@ export function ArticleRow({
             {articleSubtotal > 0 && (
               <>
                 <span
-                  style={{
-                    color: "var(--mantine-color-dark-4)",
-                    fontSize: 12,
-                    lineHeight: 1,
-                  }}
+                  className={css.span7}
                 >
                   ·
                 </span>
                 <Text
                   size="xs"
                   fw={600}
-                  style={{ color: "var(--mantine-color-amber-4)" }}
+                  className={css.text1}
                 >
                   Subtotal $
                   {articleSubtotal.toLocaleString("es-AR", {

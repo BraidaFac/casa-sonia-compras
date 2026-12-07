@@ -1,0 +1,71 @@
+.button1 {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  color: var(--mantine-color-dimmed);
+}
+
+.options1.options1 {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.span1 {
+  color: var(--mantine-color-placeholder);
+}
+
+.div1 {
+  padding: 6px 8px 4px;
+}
+
+.div2 {
+  width: 12px;
+}
+
+.div3 {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.div4 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.div5 {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.button2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  font-family: var(--cs-texto-fuente);
+  cursor: pointer;
+  opacity: 1;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.deshabilitado {
+  pointer-events: none;
+}

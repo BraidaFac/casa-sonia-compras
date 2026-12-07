@@ -41,6 +41,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { queryKeys } from "@/lib/queryKeys";
 import type { BarcodeLookupResult } from "@/hooks/useBarcodeLookup";
 import type { InventoryArticle, LocalInventory } from "@/types";
+import css from "./page.module.css";
 
 type Params = Promise<{ id: string }>;
 type SearchParamsType = Promise<{ categories?: string }>;
@@ -90,7 +91,7 @@ export default function InventarioCargarPage({
   }
   if (!inventory) {
     return (
-      <div style={{ padding: 48, textAlign: "center" }}>
+      <div className={css.div1}>
         <Text c="red">Inventario no encontrado</Text>
       </div>
     );
@@ -118,20 +119,7 @@ function WarmupBanner({
   if (status === "loading") {
     return (
       <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          margin: "8px 24px 0",
-          padding: "8px 12px",
-          background:
-            "color-mix(in srgb, var(--mantine-color-amber-9) 20%, transparent)",
-          border:
-            "1px solid color-mix(in srgb, var(--mantine-color-amber-6) 30%, transparent)",
-          borderRadius: 6,
-          fontSize: 12,
-          color: "var(--mantine-color-amber-3)",
-        }}
+        className={css.div2}
       >
         <Loader size={12} color="amber" />
         <Zap size={12} />
@@ -143,20 +131,7 @@ function WarmupBanner({
   if (status === "done") {
     return (
       <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          margin: "8px 24px 0",
-          padding: "8px 12px",
-          background:
-            "color-mix(in srgb, var(--mantine-color-green-9) 20%, transparent)",
-          border:
-            "1px solid color-mix(in srgb, var(--mantine-color-green-6) 30%, transparent)",
-          borderRadius: 6,
-          fontSize: 12,
-          color: "var(--mantine-color-green-3)",
-        }}
+        className={css.div3}
       >
         <CheckCircle2 size={12} />
         <Zap size={12} />
@@ -168,20 +143,7 @@ function WarmupBanner({
 
   return (
     <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        margin: "8px 24px 0",
-        padding: "8px 12px",
-        background:
-          "color-mix(in srgb, var(--mantine-color-red-9) 20%, transparent)",
-        border:
-          "1px solid color-mix(in srgb, var(--mantine-color-red-6) 30%, transparent)",
-        borderRadius: 6,
-        fontSize: 12,
-        color: "var(--mantine-color-red-3)",
-      }}
+      className={css.div4}
     >
       <AlertCircle size={12} />
       Error al precargar caché — el scanner seguirá funcionando con fallback a
@@ -696,67 +658,36 @@ function InventarioCargarContent({
     : articles;
 
   return (
-    <div style={{ paddingBottom: 100 }}>
+    <div className={css.div5}>
       {/* Sticky header */}
       <div
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-          background: "var(--mantine-color-dark-8)",
-          borderBottom: "1px solid var(--mantine-color-dark-5)",
-          padding: "14px 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-        }}
+        className={css.div6}
       >
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            minWidth: 0,
-          }}
+          className={css.div7}
         >
           <button
             onClick={() => router.push("/inventario")}
             aria-label="Volver a inventarios"
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "var(--text3)",
-              display: "flex",
-              alignItems: "center",
-              padding: "4px 2px",
-              flexShrink: 0,
-              transition: "color 120ms ease",
-            }}
+            className={css.button1}
             onMouseEnter={(e) =>
-              ((e.currentTarget as HTMLElement).style.color = "var(--text)")
+              ((e.currentTarget as HTMLElement).style.color = "var(--cs-texto)")
             }
             onMouseLeave={(e) =>
-              ((e.currentTarget as HTMLElement).style.color = "var(--text3)")
+              ((e.currentTarget as HTMLElement).style.color = "var(--cs-texto-atenuado)")
             }
           >
             <ArrowLeft size={16} />
           </button>
           <div>
             <div
-              style={{
-                fontSize: 15,
-                fontWeight: 700,
-                color: "var(--text)",
-                fontFamily: "var(--font-display)",
-              }}
+              className={css.div8}
             >
               {inventory.warehouseName}
             </div>
             {/* Nombre editable */}
             {editingName ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 2 }}>
+              <div className={css.div9}>
                 <input
                   ref={nameInputRef}
                   value={inventoryName}
@@ -769,42 +700,25 @@ function InventarioCargarContent({
                   disabled={savingName}
                   placeholder="Nombre del inventario…"
                   autoFocus
-                  style={{
-                    fontSize: 12,
-                    color: "var(--text2)",
-                    background: "var(--mantine-color-dark-6)",
-                    border: "1px solid var(--mantine-color-dark-4)",
-                    borderRadius: 4,
-                    padding: "2px 6px",
-                    outline: "none",
-                    width: 200,
-                    fontFamily: "var(--font-sans)",
-                  }}
+                  className={css.input1}
                 />
               </div>
             ) : (
               <div
                 onClick={() => { if (!isReadonly) setEditingName(true); }}
-                style={{
-                  fontSize: 12,
-                  color: inventoryName ? "var(--text2)" : "var(--text3)",
-                  marginTop: 2,
-                  cursor: isReadonly ? "default" : "text",
-                  fontStyle: inventoryName ? "normal" : "italic",
-                  padding: "1px 0",
-                }}
+                className={css.div10} style={{ color: inventoryName ? "var(--cs-texto-secundario)" : "var(--cs-texto-atenuado)", cursor: isReadonly ? "default" : "text", fontStyle: inventoryName ? "normal" : "italic" }}
               >
                 {inventoryName || (isReadonly ? "" : "Agregar nombre…")}
               </div>
             )}
-            <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 1 }}>
+            <div className={css.div11}>
               {inventory.countDate && (
                 <span>
                   Conteo: {inventory.countDate.split("-").reverse().join("/")}
                 </span>
               )}
               {inventory.accountingDate && (
-                <span style={{ marginLeft: 8 }}>
+                <span className={css.span1}>
                   · Contable:{" "}
                   {inventory.accountingDate.split("-").reverse().join("/")}
                 </span>
@@ -814,25 +728,17 @@ function InventarioCargarContent({
         </div>
 
         {/* Search filter */}
-        <div style={{ flex: 1, maxWidth: 280, margin: "0 12px" }}>
+        <div className={css.div12}>
           <TextInput
             placeholder="Filtrar escaneados..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.currentTarget.value)}
-            leftSection={<Search size={13} color="var(--text3)" />}
+            leftSection={<Search size={13} color="var(--cs-texto-atenuado)" />}
             rightSection={
               searchQuery ? (
                 <button
                   onClick={() => setSearchQuery("")}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    color: "var(--text3)",
-                    display: "flex",
-                    alignItems: "center",
-                    padding: 0,
-                  }}
+                  className={css.button2}
                 >
                   <X size={12} />
                 </button>
@@ -843,21 +749,13 @@ function InventarioCargarContent({
               input: {
                 background: "var(--mantine-color-dark-7)",
                 border: "1px solid var(--mantine-color-dark-4)",
-                fontSize: 12,
+                fontSize: "var(--cs-tam-texto-chico)",
               },
             }}
           />
           {searchQuery.trim() && (
             <div
-              style={{
-                position: "absolute",
-                top: "calc(100% + 4px)",
-                left: "50%",
-                transform: "translateX(-50%)",
-                fontSize: 10,
-                color: "var(--text3)",
-                whiteSpace: "nowrap",
-              }}
+              className={css.div13}
             >
               {filteredArticles.length} de {articles.length}
             </div>
@@ -869,11 +767,7 @@ function InventarioCargarContent({
             {/* Save reminder — shown after 5 min of unsaved changes */}
             {reminderVisible && (
               <span
-                style={{
-                  fontSize: 11,
-                  color: "var(--mantine-color-yellow-6)",
-                  opacity: 0.75,
-                }}
+                className={css.span2}
               >
                 Recuerde guardar
               </span>
@@ -881,17 +775,11 @@ function InventarioCargarContent({
 
             {/* Save feedback */}
             {savedAt && !isDirty && (
-              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <div className={css.div14}>
                 <div
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: "50%",
-                    background: "var(--mantine-color-green-5)",
-                    flexShrink: 0,
-                  }}
+                  className={css.div15}
                 />
-                <span style={{ fontSize: 11, color: "var(--text3)" }}>
+                <span className={css.span3}>
                   Guardado
                 </span>
               </div>
@@ -914,7 +802,7 @@ function InventarioCargarContent({
               color="green"
               variant="dot"
               size="sm"
-              style={{ cursor: "default" }}
+              className={css.badge1}
             >
               Scanner activo
             </Badge>
@@ -968,14 +856,7 @@ function InventarioCargarContent({
         {/* Scan feedback pill — centered below header */}
         {scanFeedback && (
           <div
-            style={{
-              position: "fixed",
-              left: "50%",
-              top: 62,
-              transform: "translateX(-50%)",
-              pointerEvents: "none",
-              zIndex: 200,
-            }}
+            className={css.div16}
           >
             <ScanFeedbackPill
               type={scanFeedback.type}
@@ -998,13 +879,7 @@ function InventarioCargarContent({
           value={scanBuffer}
           onKeyDown={handleHiddenKeyDown}
           onChange={() => {}}
-          style={{
-            position: "absolute",
-            opacity: 0,
-            width: 1,
-            height: 1,
-            pointerEvents: "none",
-          }}
+          className={css.input2}
           aria-hidden="true"
           tabIndex={-1}
         />
@@ -1033,20 +908,7 @@ function InventarioCargarContent({
       {/* Sticky bottom action bar */}
       {inventory.status === "BORRADOR" && (
         <div
-          style={{
-            position: "fixed",
-            bottom: 0,
-            left: "var(--sidebar-width, 0px)",
-            right: 0,
-            zIndex: 50,
-            background: "var(--mantine-color-dark-8)",
-            borderTop: "1px solid var(--mantine-color-dark-5)",
-            padding: "12px 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-          }}
+          className={css.div17}
         >
           <Tooltip
             label={
@@ -1073,46 +935,31 @@ function InventarioCargarContent({
       )}
 
       {/* Articles table */}
-      <div style={{ padding: "0 24px" }}>
+      <div className={css.div18}>
         {articles.length === 0 ? (
           <div
-            style={{
-              textAlign: "center",
-              padding: "64px 24px",
-              color: "var(--text3)",
-              fontSize: 13,
-            }}
+            className={css.div19}
           >
-            <ScanBarcode size={32} style={{ opacity: 0.3, marginBottom: 12 }} />
+            <ScanBarcode size={32} className={css.scanBarcode1} />
             <div>Escaneá un código de barras para comenzar</div>
-            <div style={{ fontSize: 11, marginTop: 4, opacity: 0.6 }}>
+            <div className={css.div20}>
               o usá el botón &quot;Manual&quot; para ingresar uno a mano
             </div>
           </div>
         ) : filteredArticles.length === 0 ? (
           <div
-            style={{
-              textAlign: "center",
-              padding: "64px 24px",
-              color: "var(--text3)",
-              fontSize: 13,
-            }}
+            className={css.div19}
           >
-            <Search size={28} style={{ opacity: 0.3, marginBottom: 12 }} />
+            <Search size={28} className={css.scanBarcode1} />
             <div>Sin resultados para &quot;{searchQuery.trim()}&quot;</div>
           </div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
+          <div className={css.div21}>
             <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: 13,
-                fontFamily: "var(--font-sans)",
-              }}
+              className={css.table1}
             >
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                <tr className={css.tr1}>
                   {[
                     { label: "Código", w: 120 },
                     { label: "Descripción", w: undefined },
@@ -1128,17 +975,7 @@ function InventarioCargarContent({
                   ].map(({ label, w }) => (
                     <th
                       key={label || "acc"}
-                      style={{
-                        padding: "10px 12px",
-                        textAlign: "left",
-                        color: "var(--text3)",
-                        fontWeight: 500,
-                        fontSize: 11,
-                        letterSpacing: "0.04em",
-                        textTransform: "uppercase",
-                        whiteSpace: "nowrap",
-                        width: w,
-                      }}
+                      className={css.th1} style={{ width: w }}
                     >
                       {label}
                     </th>
@@ -1201,44 +1038,23 @@ function ScanFeedbackPill({
       `}</style>
       <div
         key={animKey}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 7,
-          padding: "7px 14px",
-          borderRadius: 100,
-          background: isSuccess
+        className={css.div22} style={{ background: isSuccess
             ? "color-mix(in srgb, var(--mantine-color-green-9) 96%, transparent)"
-            : "color-mix(in srgb, var(--mantine-color-red-9) 96%, transparent)",
-          border: `1px solid ${isSuccess
+            : "color-mix(in srgb, var(--mantine-color-red-9) 96%, transparent)", border: `1px solid ${isSuccess
             ? "color-mix(in srgb, var(--mantine-color-green-5) 40%, transparent)"
-            : "color-mix(in srgb, var(--mantine-color-red-5) 40%, transparent)"}`,
-          boxShadow: isSuccess
-            ? "0 4px 20px rgba(34,197,94,0.18), 0 1px 4px rgba(0,0,0,0.3)"
-            : "0 4px 20px rgba(239,68,68,0.22), 0 1px 4px rgba(0,0,0,0.3)",
-          fontSize: 12,
-          fontFamily: "var(--font-sans)",
-          fontWeight: 500,
-          color: isSuccess
+            : "color-mix(in srgb, var(--mantine-color-red-5) 40%, transparent)"}`, boxShadow: isSuccess
+            ? "0 4px 20px color-mix(in srgb, var(--cs-exito) 18%, transparent), 0 1px 4px rgba(0,0,0,0.3)"
+            : "0 4px 20px color-mix(in srgb, var(--cs-error) 22%, transparent), 0 1px 4px rgba(0,0,0,0.3)", color: isSuccess
             ? "var(--mantine-color-green-3)"
-            : "var(--mantine-color-red-3)",
-          maxWidth: 300,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          animation: `scanPill ${duration}s cubic-bezier(0.22, 1, 0.36, 1) forwards`,
-        }}
+            : "var(--mantine-color-red-3)", animation: `scanPill ${duration}s cubic-bezier(0.22, 1, 0.36, 1) forwards` }}
       >
         {isSuccess ? (
-          <CheckCircle2 size={13} style={{ flexShrink: 0 }} />
+          <CheckCircle2 size={13} className={css.checkCircle21} />
         ) : (
-          <AlertCircle size={13} style={{ flexShrink: 0 }} />
+          <AlertCircle size={13} className={css.checkCircle21} />
         )}
         <span
-          style={{
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
+          className={css.span4}
         >
           {message}
         </span>
@@ -1345,26 +1161,14 @@ function VariantSearchModal({
       title={
         <Group gap={10} align="center">
           <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background:
-                "color-mix(in srgb, var(--mantine-color-amber-6) 12%, transparent)",
-              border:
-                "1px solid color-mix(in srgb, var(--mantine-color-amber-6) 25%, transparent)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
+            className={css.div23}
           >
             <ScanBarcode size={16} color="var(--mantine-color-amber-4)" />
           </div>
           <Text
             fw={700}
             size="md"
-            style={{ fontFamily: "var(--font-display)" }}
+            className={css.text1}
           >
             Buscar Artículo
           </Text>
@@ -1412,16 +1216,11 @@ function VariantSearchModal({
                     value={String(r.varianteId)}
                   >
                     <Group justify="space-between" wrap="nowrap" gap="xs">
-                      <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className={css.div24}>
                         <Text
                           size="sm"
                           fw={500}
-                          style={{
-                            lineHeight: 1.35,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
+                          className={css.text2}
                         >
                           {r.name}
                         </Text>
@@ -1429,18 +1228,13 @@ function VariantSearchModal({
                           <Text
                             size="xs"
                             c="dimmed"
-                            style={{
-                              fontFamily: "var(--font-mono)",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                            }}
+                            className={css.text3}
                           >
                             {meta}
                           </Text>
                         )}
                       </div>
-                      <Group gap={4} style={{ flexShrink: 0 }}>
+                      <Group gap={4} className={css.checkCircle21}>
                         {r.qtyOnHand > 0 && (
                           <Badge
                             size="xs"
@@ -1472,7 +1266,7 @@ function VariantSearchModal({
       </Combobox>
 
       {noResults && (
-        <Text size="xs" c="dimmed" mt="xs" style={{ paddingLeft: 2 }}>
+        <Text size="xs" c="dimmed" mt="xs" className={css.text4}>
           Sin resultados para &quot;{query.trim()}&quot;
         </Text>
       )}
@@ -1481,7 +1275,7 @@ function VariantSearchModal({
         justify="flex-end"
         pt="sm"
         mt="md"
-        style={{ borderTop: "1px solid var(--mantine-color-dark-5)" }}
+        className={css.group1}
       >
         <Button size="sm" variant="subtle" color="gray" onClick={onClose}>
           Cancelar
@@ -1550,59 +1344,46 @@ function ArticleRow({
 
   return (
     <tr
-      style={{
-        borderBottom: "1px solid var(--border)",
-        background: isLastScanned
-          ? "rgba(251,191,36,0.18)"
+      className={css.tr1} style={{ background: isLastScanned
+          ? "color-mix(in srgb, var(--mantine-color-amber-4) 18%, transparent)"
           : isDirty
-            ? "rgba(251,191,36,0.04)"
-            : undefined,
-        boxShadow: isLastScanned
-          ? "inset 4px 0 0 var(--mantine-color-amber-4), 0 0 16px rgba(251,191,36,0.25)"
-          : undefined,
-      }}
+            ? "color-mix(in srgb, var(--mantine-color-amber-4) 4%, transparent)"
+            : undefined, boxShadow: isLastScanned
+          ? "inset 4px 0 0 var(--mantine-color-amber-4), 0 0 16px color-mix(in srgb, var(--mantine-color-amber-4) 25%, transparent)"
+          : undefined }}
     >
       {/* Código */}
       <td
-        style={{
-          padding: "10px 12px",
-          color: "var(--text2)",
-          fontFamily: "var(--font-mono)",
-          fontSize: 12,
-        }}
+        className={css.td1}
       >
         {article.barcode}
       </td>
 
       {/* Descripción */}
-      <td style={{ padding: "10px 12px", color: "var(--text2)" }}>
+      <td className={css.td2}>
         {article.name}
       </td>
 
       {/* Marca */}
-      <td style={{ padding: "10px 12px", color: "var(--text3)", fontSize: 12 }}>
+      <td className={css.td3}>
         {article.brand ?? "-"}
       </td>
 
       {/* Talle */}
-      <td style={{ padding: "10px 12px", color: "var(--text3)", fontSize: 12 }}>
+      <td className={css.td3}>
         {article.size ?? "-"}
       </td>
 
       {/* Color */}
-      <td style={{ padding: "10px 12px", color: "var(--text3)", fontSize: 12 }}>
+      <td className={css.td3}>
         {article.color ?? "-"}
       </td>
 
       {/* Precio Venta */}
-      <td style={{ padding: "4px 8px" }}>
+      <td className={css.td4}>
         {readonly ? (
           <span
-            style={{
-              padding: "10px 4px",
-              color: "var(--text2)",
-              display: "block",
-            }}
+            className={css.span5}
           >
             {formatCurrency(local.salePrice)}
           </span>
@@ -1619,22 +1400,15 @@ function ArticleRow({
             min={0}
             autoFocus
             hideControls
-            styles={{ input: { fontFamily: "var(--font-mono)" } }}
+            styles={{ input: { fontFamily: "var(--cs-numeros-fuente)" } }}
           />
         ) : (
           <div
             onClick={() => setEditingPrice(true)}
-            style={{
-              padding: "6px 4px",
-              borderRadius: 4,
-              color: "var(--text2)",
-              border: "1px solid transparent",
-              cursor: "text",
-              fontSize: 13,
-            }}
+            className={css.div25}
             onMouseEnter={(e) =>
               ((e.currentTarget as HTMLElement).style.borderColor =
-                "var(--border)")
+                "var(--cs-borde)")
             }
             onMouseLeave={(e) =>
               ((e.currentTarget as HTMLElement).style.borderColor =
@@ -1647,14 +1421,10 @@ function ArticleRow({
       </td>
 
       {/* Costo */}
-      <td style={{ padding: "4px 8px" }}>
+      <td className={css.td4}>
         {readonly ? (
           <span
-            style={{
-              padding: "10px 4px",
-              color: "var(--text2)",
-              display: "block",
-            }}
+            className={css.span5}
           >
             {formatCurrency(local.cost)}
           </span>
@@ -1669,22 +1439,15 @@ function ArticleRow({
             min={0}
             autoFocus
             hideControls
-            styles={{ input: { fontFamily: "var(--font-mono)" } }}
+            styles={{ input: { fontFamily: "var(--cs-numeros-fuente)" } }}
           />
         ) : (
           <div
             onClick={() => setEditingCost(true)}
-            style={{
-              padding: "6px 4px",
-              borderRadius: 4,
-              color: "var(--text2)",
-              border: "1px solid transparent",
-              cursor: "text",
-              fontSize: 13,
-            }}
+            className={css.div25}
             onMouseEnter={(e) =>
               ((e.currentTarget as HTMLElement).style.borderColor =
-                "var(--border)")
+                "var(--cs-borde)")
             }
             onMouseLeave={(e) =>
               ((e.currentTarget as HTMLElement).style.borderColor =
@@ -1697,15 +1460,10 @@ function ArticleRow({
       </td>
 
       {/* Últ. Compra */}
-      <td style={{ padding: "4px 8px" }}>
+      <td className={css.td4}>
         {readonly ? (
           <span
-            style={{
-              padding: "10px 4px",
-              color: "var(--text3)",
-              display: "block",
-              fontSize: 13,
-            }}
+            className={css.span6}
           >
             {formatDate(local.lastPurchaseDate)}
           </span>
@@ -1723,45 +1481,33 @@ function ArticleRow({
             clearable
             size="xs"
             w={130}
-            styles={{ input: { color: "var(--text3)", fontSize: 13 } }}
+            styles={{ input: { color: "var(--cs-texto-atenuado)", fontSize: "calc(var(--cs-tam-texto) - 1px)" } }}
           />
         )}
       </td>
 
       {/* En Mano */}
-      <td style={{ padding: "10px 12px", textAlign: "right" }}>
+      <td className={css.td5}>
         <span
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: 13,
-            fontWeight: 600,
-            color:
+          className={css.span7} style={{ color:
               local.qty === local.qtyOnHand
                 ? "var(--mantine-color-green-5)"
-                : "var(--mantine-color-red-5)",
-          }}
+                : "var(--mantine-color-red-5)" }}
         >
           {article.qtyOnHand}
         </span>
       </td>
 
       {/* Cantidad */}
-      <td style={{ padding: "4px 8px" }}>
+      <td className={css.td4}>
         {readonly ? (
           <span
-            style={{
-              padding: "6px 4px",
-              color: "var(--mantine-color-amber-4)",
-              fontFamily: "var(--font-mono)",
-              fontWeight: 700,
-              fontSize: 15,
-              display: "block",
-            }}
+            className={css.span8}
           >
             {local.qty}
           </span>
         ) : (
-          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <div className={css.div14}>
             <ActionIcon
               size="xs"
               variant="subtle"
@@ -1799,10 +1545,10 @@ function ArticleRow({
               hideControls
               styles={{
                 input: {
-                  fontFamily: "var(--font-mono)",
+                  fontFamily: "var(--cs-numeros-fuente)",
                   color: "var(--mantine-color-amber-4)",
                   fontWeight: 700,
-                  fontSize: 15,
+                  fontSize: "var(--cs-tam-titulo-seccion)",
                   textAlign: "center",
                 },
               }}
@@ -1824,8 +1570,8 @@ function ArticleRow({
       </td>
 
       {/* Acciones */}
-      <td style={{ padding: "6px 8px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+      <td className={css.td6}>
+        <div className={css.div14}>
           {!readonly && isDirty && (
             <>
               {isSaving ? (
@@ -1893,23 +1639,11 @@ function ScanHistoryModal({
       title={
         <Group gap={10} align="center">
           <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background:
-                "color-mix(in srgb, var(--mantine-color-amber-6) 12%, transparent)",
-              border:
-                "1px solid color-mix(in srgb, var(--mantine-color-amber-6) 25%, transparent)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
+            className={css.div23}
           >
             <History size={16} color="var(--mantine-color-amber-4)" />
           </div>
-          <Text fw={700} size="md" style={{ fontFamily: "var(--font-display)" }}>
+          <Text fw={700} size="md" className={css.text1}>
             Últimos escaneos
           </Text>
         </Group>
@@ -1921,31 +1655,17 @@ function ScanHistoryModal({
           Todavía no se escaneó ningún artículo.
         </Text>
       ) : (
-        <div style={{ overflowX: "auto" }}>
+        <div className={css.div21}>
           <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              fontSize: 13,
-              fontFamily: "var(--font-sans)",
-            }}
+            className={css.table1}
           >
             <thead>
-              <tr style={{ borderBottom: "1px solid var(--border)" }}>
+              <tr className={css.tr1}>
                 {["#", "Código", "Descripción", "Marca", "Color", "Talle"].map(
                   (label) => (
                     <th
                       key={label}
-                      style={{
-                        padding: "8px 10px",
-                        textAlign: "left",
-                        color: "var(--text3)",
-                        fontWeight: 500,
-                        fontSize: 11,
-                        letterSpacing: "0.04em",
-                        textTransform: "uppercase",
-                        whiteSpace: "nowrap",
-                      }}
+                      className={css.th2}
                     >
                       {label}
                     </th>
@@ -1957,62 +1677,36 @@ function ScanHistoryModal({
               {history.map((a, i) => (
                 <tr
                   key={i}
-                  style={{
-                    borderBottom: "1px solid var(--border)",
-                    background: i === 0 ? "rgba(251,191,36,0.18)" : undefined,
-                    boxShadow:
+                  className={css.tr1} style={{ background: i === 0 ? "color-mix(in srgb, var(--mantine-color-amber-4) 18%, transparent)" : undefined, boxShadow:
                       i === 0
                         ? "inset 4px 0 0 var(--mantine-color-amber-4)"
-                        : undefined,
-                  }}
+                        : undefined }}
                 >
                   <td
-                    style={{
-                      padding: "8px 10px",
-                      color: "var(--text3)",
-                      fontSize: 11,
-                      fontFamily: "var(--font-mono)",
-                    }}
+                    className={css.td7}
                   >
                     {i + 1}
                   </td>
                   <td
-                    style={{
-                      padding: "8px 10px",
-                      color: "var(--text2)",
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                    }}
+                    className={css.td8}
                   >
                     {a.barcode}
                   </td>
-                  <td style={{ padding: "8px 10px", color: "var(--text2)" }}>
+                  <td className={css.td9}>
                     {a.name}
                   </td>
                   <td
-                    style={{
-                      padding: "8px 10px",
-                      color: "var(--text3)",
-                      fontSize: 12,
-                    }}
+                    className={css.td10}
                   >
                     {a.brand ?? "-"}
                   </td>
                   <td
-                    style={{
-                      padding: "8px 10px",
-                      color: "var(--text3)",
-                      fontSize: 12,
-                    }}
+                    className={css.td10}
                   >
                     {a.color ?? "-"}
                   </td>
                   <td
-                    style={{
-                      padding: "8px 10px",
-                      color: "var(--text3)",
-                      fontSize: 12,
-                    }}
+                    className={css.td10}
                   >
                     {a.size ?? "-"}
                   </td>
@@ -2027,7 +1721,7 @@ function ScanHistoryModal({
         justify="flex-end"
         pt="sm"
         mt="md"
-        style={{ borderTop: "1px solid var(--mantine-color-dark-5)" }}
+        className={css.group1}
       >
         <Button size="sm" variant="subtle" color="gray" onClick={onClose}>
           Cerrar

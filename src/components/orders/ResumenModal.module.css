@@ -1,0 +1,131 @@
+/* Constantes de estilo compartidas */
+.kThBase {
+  background: var(--cs-superficie-3);
+  color: var(--cs-texto-secundario);
+  font-size: var(--cs-tam-etiqueta);
+  font-family: var(--cs-numeros-fuente);
+  border: 1px solid var(--cs-borde-2);
+  padding: 4px 8px;
+  text-align: center;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.kTdBase {
+  background: var(--cs-superficie-2);
+  color: var(--cs-texto);
+  font-family: var(--cs-numeros-fuente);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  border: 1px solid var(--cs-borde);
+  padding: 6px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.kTdZero {
+  color: var(--cs-texto-atenuado);
+}
+
+.kTdLabel {
+  text-align: left;
+  color: var(--cs-texto-secundario);
+  font-family: var(--cs-texto-fuente);
+  font-size: var(--cs-tam-etiqueta);
+}
+
+.kThAccent {
+  color: var(--cs-acento);
+  background: color-mix(in srgb, var(--cs-acento) 6%, transparent);
+}
+
+.kTdAccent {
+  color: var(--cs-acento);
+  background: color-mix(in srgb, var(--cs-acento) 6%, transparent);
+}
+
+.div1 {
+  overflow-x: auto;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.table1 {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.div2 {
+  margin-bottom: 2px;
+}
+
+.button1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease;
+}
+
+.span1 {
+  flex: 1;
+  font-family: var(--cs-texto-fuente);
+}
+
+.div3 {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-shrink: 0;
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-etiqueta);
+  font-variant-numeric: tabular-nums;
+}
+
+.span2 {
+  color: var(--cs-texto-secundario);
+}
+
+.span3 {
+  color: var(--cs-acento);
+}
+
+.span4 {
+  color: var(--cs-texto-atenuado);
+}
+
+.div4 {
+  margin-top: 2px;
+}
+
+.text1.text1 {
+  color: var(--cs-texto-atenuado);
+  text-align: center;
+  padding: 32px 0;
+}
+
+.div5 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.th1.th1 {
+  text-align: left;
+  min-width: 80px;
+  color: transparent;
+}
+
+.th2.th2 {
+  width: 52px;
+}
+
+.th3.th3 {
+  width: 80px;
+}
+
+.th4.th4 {
+  width: 100px;
+}

@@ -1,0 +1,4 @@
+.div1 {
+  color: var(--mantine-color-red-4);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}

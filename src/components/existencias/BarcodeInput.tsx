@@ -75,7 +75,7 @@ export const BarcodeInput = forwardRef<BarcodeInputHandle, BarcodeInputProps>(
         onKeyDown={handleKeyDown}
         disabled={disabled || loading}
         autoFocus
-        styles={{ input: { fontFamily: "var(--font-mono)", letterSpacing: 2 } }}
+        styles={{ input: { fontFamily: "var(--cs-numeros-fuente)", letterSpacing: 2 } }}
       />
     );
   }

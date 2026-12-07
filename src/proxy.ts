@@ -54,7 +54,7 @@ export async function proxy(request: NextRequest) {
 
       // Guard para rol Manager (sin Tesorería)
       if (payload.role === "MANAGER") {
-        const blocked = ["/tesoreria", "/api/tesoreria"].some((prefix) => pathname.startsWith(prefix));
+        const blocked = ["/tesoreria", "/api/tesoreria", "/api/config/estilos"].some((prefix) => pathname.startsWith(prefix));
         if (blocked) {
           if (pathname.startsWith("/api/")) {
             return NextResponse.json({ error: "Sin permisos" }, { status: 403 });
@@ -65,7 +65,7 @@ export async function proxy(request: NextRequest) {
 
       // Guard para rol Empleado (sin gestión de empleados ni Tesorería)
       if (payload.role === "EMPLEADO") {
-        const blocked = ["/empleados", "/api/employees", "/tesoreria", "/api/tesoreria"].some((prefix) => pathname.startsWith(prefix));
+        const blocked = ["/empleados", "/api/employees", "/tesoreria", "/api/tesoreria", "/api/config/estilos"].some((prefix) => pathname.startsWith(prefix));
         if (blocked) {
           if (pathname.startsWith("/api/")) {
             return NextResponse.json({ error: "Sin permisos" }, { status: 403 });

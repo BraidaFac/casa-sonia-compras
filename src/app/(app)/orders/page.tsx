@@ -15,7 +15,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { DateInput } from "@/components/ui/DateInput";
 import {
-  CirclePlus,
+  Plus,
   Send,
   Copy,
   Trash2,
@@ -30,6 +30,8 @@ import { SupplierSearch } from "@/components/orders/SupplierSearch";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import type { LocalOrderSummary, LocalOrder, OrderStatus, Supplier } from "@/types";
 import { validateForConfirm } from "@/lib/orderValidation";
+import { PageHeader } from "@/components/ui/Base";
+import css from "./page.module.css";
 
 const PAGE_SIZE = 30;
 
@@ -151,30 +153,9 @@ export default function OrdersPage() {
   return (
     <div className="page-pad">
       {/* Header */}
-      <Group justify="space-between" align="center" mb="lg">
-        <h1
-          style={{
-            margin: 0,
-            fontFamily: "var(--font-display)",
-            fontSize: 20,
-            fontWeight: 700,
-            color: "var(--text)",
-          }}
-        >
-          Órdenes
-        </h1>
-        <Tooltip label="Nueva Orden" withArrow position="left">
-          <ActionIcon
-            color="amber"
-            variant="filled"
-            size="lg"
-            onClick={() => router.push("/orders/new")}
-            aria-label="Nueva Orden"
-          >
-            <CirclePlus size={20} />
-          </ActionIcon>
-        </Tooltip>
-      </Group>
+      <PageHeader titulo="Órdenes" acciones={
+        <Button leftSection={<Plus size={16} />} onClick={() => router.push("/orders/new")}>Nueva orden</Button>
+      } />
 
       {/* Filters */}
       <Group mb="lg" gap="md" align="flex-end" wrap="wrap">
@@ -232,35 +213,20 @@ export default function OrdersPage() {
         <LoadingSpinner size={20} label="Cargando..." />
       ) :orders.length === 0 ? (
         <div
-          style={{
-            textAlign: "center",
-            padding: "64px 24px",
-            color: "var(--text3)",
-            border: "1px dashed var(--border)",
-            borderRadius: 8,
-          }}
+          className={css.div1}
         >
           <Text size="sm">No hay órdenes</Text>
         </div>
       ) : (
         <>
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, fontFamily: "var(--font-sans)" }}>
+          <div className={css.div2}>
+            <table className={css.table1}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                <tr className={css.tr1}>
                   {["Creada", "N° Borrador", "Proveedor", "Estado", "Artículos", "Fecha OC", "N° Odoo", "Creado por", "Acciones"].map((h) => (
                     <th
                       key={h}
-                      style={{
-                        padding: "10px 12px",
-                        textAlign: "left",
-                        color: "var(--text3)",
-                        fontWeight: 500,
-                        fontSize: 11,
-                        letterSpacing: "0.04em",
-                        textTransform: "uppercase",
-                        whiteSpace: "nowrap",
-                      }}
+                      className={css.th1}
                     >
                       {h}
                     </th>
@@ -273,35 +239,35 @@ export default function OrdersPage() {
                   return (
                     <tr
                       key={row.id}
-                      style={{ borderBottom: "1px solid var(--border)", transition: "background 120ms" }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "var(--surface2, rgba(255,255,255,0.03))"; }}
+                      className={css.tr2}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "var(--cs-superficie-2)"; }}
                       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
                     >
-                      <td style={{ padding: "12px 12px", color: "var(--text3)", whiteSpace: "nowrap" }}>
+                      <td className={css.td1}>
                         {formatDate(row.createdAt)}
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text2)", fontFamily: "var(--font-mono)", fontSize: 12 }}>
+                      <td className={css.td2}>
                         #{row.id}
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text)" }}>
+                      <td className={css.td3}>
                         {row.supplierName}
                       </td>
-                      <td style={{ padding: "12px 12px" }}>
+                      <td className={css.td4}>
                         <Badge color={cfg.color} variant="light" size="sm">{cfg.label}</Badge>
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text2)" }}>
+                      <td className={css.td5}>
                         {row.articleCount}
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text3)", whiteSpace: "nowrap" }}>
+                      <td className={css.td1}>
                         {row.date ? row.date.split("-").reverse().join("/") : "-"}
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text3)", fontFamily: "var(--font-mono)", fontSize: 12 }}>
+                      <td className={css.td6}>
                         {row.odooOrderName ?? "-"}
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text3)", fontSize: 12 }}>
-                        {row.createdByName ?? <span style={{ fontStyle: "italic" }}>—</span>}
+                      <td className={css.td7}>
+                        {row.createdByName ?? <span className={css.span1}>—</span>}
                       </td>
-                      <td style={{ padding: "12px 12px" }}>
+                      <td className={css.td4}>
                         <Group gap={4} wrap="nowrap">
                           {row.status === "ERROR" && (
                             <Tooltip label="Ver error" withArrow>

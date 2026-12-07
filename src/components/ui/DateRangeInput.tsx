@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { DatePickerInput, type DatePickerInputProps } from "@mantine/dates";
 import { useMediaQuery } from "@mantine/hooks";
+import { MQ_MOVIL } from "@/lib/breakpoints";
 import "dayjs/locale/es";
 
 type Rango = [string | null, string | null];
@@ -17,7 +18,7 @@ const dia = (v: unknown) => (v ? String(v).slice(0, 10) : null);
 
 /** Rango de fechas tipo selector de vuelos. Avisa solo cuando están elegidas las dos fechas. */
 export function DateRangeInput({ value, onChange, valueFormat = "DD/MM/YYYY", locale = "es", ...props }: Props) {
-  const movil = useMediaQuery("(max-width: 768px)");
+  const movil = useMediaQuery(MQ_MOVIL);
   // Selección a medias (solo inicio) local; se resincroniza si cambia el valor de afuera
   const [sel, setSel] = useState<Rango>(value);
   const [prev, setPrev] = useState(value);

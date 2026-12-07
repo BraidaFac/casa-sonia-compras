@@ -1,0 +1,27 @@
+.group1.group1 {
+  padding: 6px 8px;
+  border: 1px solid var(--cs-borde);
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+}
+
+.group2.group2 {
+  min-width: 0;
+}
+
+.a1 {
+  color: var(--cs-texto);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.div1 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.text1.text1 {
+  color: var(--cs-error);
+}

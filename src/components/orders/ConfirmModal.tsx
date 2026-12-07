@@ -217,7 +217,7 @@ export function ConfirmModal({ orderId, supplier, date, articles, selectedWareho
       onClose={step === "done" ? onConfirmed : onClose}
       title={
         <div>
-          <Text fw={700} ff="var(--font-display)" size="lg">
+          <Text fw={700} ff="var(--cs-titulo-fuente)" size="lg">
             Confirmar orden de compra
           </Text>
           <Text size="sm" c="dimmed">
@@ -232,7 +232,7 @@ export function ConfirmModal({ orderId, supplier, date, articles, selectedWareho
     >
       {step === "done" && result ? (
         <Stack align="center" py="lg" gap="md">
-          <CheckCircle size={48} color="var(--green)" />
+          <CheckCircle size={48} color="var(--cs-exito)" />
           <Text fw={600} size="lg">
             Orden creada: {result.odooOrderName}
           </Text>

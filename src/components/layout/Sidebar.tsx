@@ -1,10 +1,11 @@
 "use client";
-import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Tooltip } from "@mantine/core";
 import { ClipboardList, Store, Package, Search, ChevronLeft, ChevronRight, Users, LogOut, Settings, Tag, Landmark } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/auth";
+import { MQ_TABLET } from "@/lib/breakpoints";
+import s from "./Sidebar.module.css";
 
 const NAV_ITEMS_TOP = [
   { href: "/existencias", label: "Existencias", icon: Search },
@@ -18,7 +19,12 @@ const NAV_ITEMS_BOTTOM = [
   { href: "/odoo-orders", label: "Historial Odoo", icon: Store },
 ] as const;
 
-const FUTURE_ITEMS: { href: string; label: string; icon: React.ElementType; soon: boolean }[] = [];
+/** Etiqueta del menú para una ruta (para nombrar el destino al terminar la carga). */
+export function etiquetaDeRuta(pathname: string): string | null {
+  const items = [...NAV_ITEMS_TOP, ...NAV_ITEMS_BOTTOM, { href: "/empleados", label: "Empleados" }, { href: "/configuracion", label: "Configuración" }];
+  const it = items.find((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
+  return it?.label ?? null;
+}
 
 const COLLAPSED_KEY = "sidebar_collapsed";
 
@@ -34,7 +40,7 @@ export function Sidebar({ initialRole, initialName }: { initialRole?: string; in
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState<boolean>(
-    () => window.matchMedia("(max-width: 1023px)").matches || readStoredCollapsed(),
+    () => window.matchMedia(MQ_TABLET).matches || readStoredCollapsed(),
   );
   const [showText, setShowText] = useState<boolean>(true);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -53,7 +59,7 @@ export function Sidebar({ initialRole, initialName }: { initialRole?: string; in
   const canManageEmployees = role === "ADMIN" || role === "MANAGER";
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
+    const mq = window.matchMedia(MQ_TABLET);
     const handler = (e: MediaQueryListEvent) => {
       if (e.matches) setCollapsed(true);
       else setCollapsed(readStoredCollapsed());
@@ -91,431 +97,65 @@ export function Sidebar({ initialRole, initialName }: { initialRole?: string; in
 
   // showText drives layout: collapsed visual state until text is ready to appear
   const exp = showText; // shorthand: true = expanded layout
+  const esActiva = (href: string) => pathname === href || pathname.startsWith(href + "/");
+
+  const item = (href: string, label: string, Icon: React.ElementType) => (
+    <Tooltip key={href} label={label} disabled={!collapsed} position="right" withArrow>
+      <button onClick={() => router.push(href)} className={s.item} data-activo={esActiva(href) || undefined}>
+        <Icon size={16} />
+        {exp && label}
+      </button>
+    </Tooltip>
+  );
 
   return (
-    <aside
-      style={{
-        width,
-        height: "100dvh",
-        background: "var(--surface)",
-        borderRight: "1px solid var(--border)",
-        display: "flex",
-        flexDirection: "column",
-        transition: "width 200ms ease",
-        position: "fixed",
-        top: 0,
-        left: 0,
-        zIndex: 100,
-        overflow: "hidden",
-      }}
-    >
+    <aside className={s.aside} data-colapsado={collapsed || undefined} data-expandido={exp || undefined}>
       {/* Logo + toggle */}
-      <div
-        style={{
-          padding: exp ? "0 16px" : "0 8px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: exp ? "space-between" : "center",
-          borderBottom: "1px solid var(--border)",
-          height: 56,
-          flexShrink: 0,
-        }}
-      >
-        {exp && (
-          <img src="/CS.png" alt="Casa Sonia" style={{ height: 24, width: "auto" }} />
-        )}
-        <button
-          onClick={toggleCollapsed}
-          aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            color: "var(--text3)",
-            padding: 4,
-            borderRadius: 4,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+      <div className={s.cabecera}>
+        {exp && <img src="/CS.png" alt="Casa Sonia" className={s.logo} />}
+        <button onClick={toggleCollapsed} aria-label={collapsed ? "Expandir menú" : "Colapsar menú"} className={s.alternar}>
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
 
       {/* Nav items */}
-      <nav style={{ flex: 1, padding: exp ? "8px 8px" : "8px 4px" }}>
-        {NAV_ITEMS_TOP.filter((item) => {
+      <nav className={s.nav}>
+        {NAV_ITEMS_TOP.filter((it) => {
           if (role === "EMPLEADO_BASICO") {
-            return item.href === "/existencias" || item.href === "/promociones-vigentes";
+            return it.href === "/existencias" || it.href === "/promociones-vigentes";
           }
-          if (role === "TESORERO") return item.href === "/tesoreria";
-          if (item.href === "/tesoreria") return role === "ADMIN";
+          if (role === "TESORERO") return it.href === "/tesoreria";
+          if (it.href === "/tesoreria") return role === "ADMIN";
           return true;
-        }).map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(href + "/");
-          return (
-            <Tooltip key={href} label={label} disabled={!collapsed} position="right" withArrow>
-              <button
-                onClick={() => router.push(href)}
-                style={{
-                  width: "100%",
-                  background: active
-                    ? "color-mix(in srgb, var(--mantine-color-amber-6) 12%, transparent)"
-                    : "none",
-                  border: "none",
-                  borderLeft: active
-                    ? "2px solid var(--mantine-color-amber-6)"
-                    : "2px solid transparent",
-                  borderRadius: active ? "0 6px 6px 0" : 6,
-                  padding: exp ? "10px 12px" : "10px",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: exp ? "flex-start" : "center",
-                  gap: 10,
-                  color: active ? "var(--mantine-color-amber-4)" : "var(--text2)",
-                  fontSize: 13,
-                  fontWeight: active ? 600 : 400,
-                  fontFamily: "var(--font-sans)",
-                  marginBottom: 2,
-                  transition: "background 150ms, color 150ms",
-                }}
-                onMouseEnter={(e) => {
-                  if (!active)
-                    (e.currentTarget as HTMLElement).style.background =
-                      "var(--surface2, rgba(255,255,255,0.05))";
-                }}
-                onMouseLeave={(e) => {
-                  if (!active) (e.currentTarget as HTMLElement).style.background = "none";
-                }}
-              >
-                <Icon size={16} />
-                {exp && label}
-              </button>
-            </Tooltip>
-          );
-        })}
+        }).map(({ href, label, icon }) => item(href, label, icon))}
 
-        {canManageEmployees && (
-          <Tooltip label="Empleados" disabled={!collapsed} position="right" withArrow>
-            <button
-              onClick={() => router.push("/empleados")}
-              style={{
-                width: "100%",
-                background:
-                  pathname === "/empleados" || pathname.startsWith("/empleados/")
-                    ? "color-mix(in srgb, var(--mantine-color-amber-6) 12%, transparent)"
-                    : "none",
-                border: "none",
-                borderLeft:
-                  pathname === "/empleados" || pathname.startsWith("/empleados/")
-                    ? "2px solid var(--mantine-color-amber-6)"
-                    : "2px solid transparent",
-                borderRadius:
-                  pathname === "/empleados" || pathname.startsWith("/empleados/")
-                    ? "0 6px 6px 0"
-                    : 6,
-                padding: exp ? "10px 12px" : "10px",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: exp ? "flex-start" : "center",
-                gap: 10,
-                color:
-                  pathname === "/empleados" || pathname.startsWith("/empleados/")
-                    ? "var(--mantine-color-amber-4)"
-                    : "var(--text2)",
-                fontSize: 13,
-                fontWeight:
-                  pathname === "/empleados" || pathname.startsWith("/empleados/") ? 600 : 400,
-                fontFamily: "var(--font-sans)",
-                marginBottom: 2,
-                transition: "background 150ms, color 150ms",
-              }}
-              onMouseEnter={(e) => {
-                const active =
-                  pathname === "/empleados" || pathname.startsWith("/empleados/");
-                if (!active)
-                  (e.currentTarget as HTMLElement).style.background =
-                    "var(--surface2, rgba(255,255,255,0.05))";
-              }}
-              onMouseLeave={(e) => {
-                const active =
-                  pathname === "/empleados" || pathname.startsWith("/empleados/");
-                if (!active) (e.currentTarget as HTMLElement).style.background = "none";
-              }}
-            >
-              <Users size={16} />
-              {exp && "Empleados"}
-            </button>
-          </Tooltip>
-        )}
+        {canManageEmployees && item("/empleados", "Empleados", Users)}
+        {canManageEmployees && item("/configuracion", "Configuración", Settings)}
 
-        {canManageEmployees && (
-          <Tooltip label="Configuración" disabled={!collapsed} position="right" withArrow>
-            <button
-              onClick={() => router.push("/configuracion")}
-              style={{
-                width: "100%",
-                background:
-                  pathname === "/configuracion" || pathname.startsWith("/configuracion/")
-                    ? "color-mix(in srgb, var(--mantine-color-amber-6) 12%, transparent)"
-                    : "none",
-                border: "none",
-                borderLeft:
-                  pathname === "/configuracion" || pathname.startsWith("/configuracion/")
-                    ? "2px solid var(--mantine-color-amber-6)"
-                    : "2px solid transparent",
-                borderRadius:
-                  pathname === "/configuracion" || pathname.startsWith("/configuracion/")
-                    ? "0 6px 6px 0"
-                    : 6,
-                padding: exp ? "10px 12px" : "10px",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: exp ? "flex-start" : "center",
-                gap: 10,
-                color:
-                  pathname === "/configuracion" || pathname.startsWith("/configuracion/")
-                    ? "var(--mantine-color-amber-4)"
-                    : "var(--text2)",
-                fontSize: 13,
-                fontWeight:
-                  pathname === "/configuracion" || pathname.startsWith("/configuracion/") ? 600 : 400,
-                fontFamily: "var(--font-sans)",
-                marginBottom: 2,
-                transition: "background 150ms, color 150ms",
-              }}
-              onMouseEnter={(e) => {
-                const active =
-                  pathname === "/configuracion" || pathname.startsWith("/configuracion/");
-                if (!active)
-                  (e.currentTarget as HTMLElement).style.background =
-                    "var(--surface2, rgba(255,255,255,0.05))";
-              }}
-              onMouseLeave={(e) => {
-                const active =
-                  pathname === "/configuracion" || pathname.startsWith("/configuracion/");
-                if (!active) (e.currentTarget as HTMLElement).style.background = "none";
-              }}
-            >
-              <Settings size={16} />
-              {exp && "Configuración"}
-            </button>
-          </Tooltip>
-        )}
+        {role !== "EMPLEADO_BASICO" && role !== "TESORERO" && NAV_ITEMS_BOTTOM.map(({ href, label, icon }) => item(href, label, icon))}
 
-        {role !== "EMPLEADO_BASICO" && role !== "TESORERO" && NAV_ITEMS_BOTTOM.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(href + "/");
-          return (
-            <Tooltip key={href} label={label} disabled={!collapsed} position="right" withArrow>
-              <button
-                onClick={() => router.push(href)}
-                style={{
-                  width: "100%",
-                  background: active
-                    ? "color-mix(in srgb, var(--mantine-color-amber-6) 12%, transparent)"
-                    : "none",
-                  border: "none",
-                  borderLeft: active
-                    ? "2px solid var(--mantine-color-amber-6)"
-                    : "2px solid transparent",
-                  borderRadius: active ? "0 6px 6px 0" : 6,
-                  padding: exp ? "10px 12px" : "10px",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: exp ? "flex-start" : "center",
-                  gap: 10,
-                  color: active ? "var(--mantine-color-amber-4)" : "var(--text2)",
-                  fontSize: 13,
-                  fontWeight: active ? 600 : 400,
-                  fontFamily: "var(--font-sans)",
-                  marginBottom: 2,
-                  transition: "background 150ms, color 150ms",
-                }}
-                onMouseEnter={(e) => {
-                  if (!active)
-                    (e.currentTarget as HTMLElement).style.background =
-                      "var(--surface2, rgba(255,255,255,0.05))";
-                }}
-                onMouseLeave={(e) => {
-                  if (!active) (e.currentTarget as HTMLElement).style.background = "none";
-                }}
-              >
-                <Icon size={16} />
-                {exp && label}
-              </button>
-            </Tooltip>
-          );
-        })}
-
-        <div style={{ borderTop: "1px solid var(--border)", margin: "8px 0" }} />
-
-        {FUTURE_ITEMS.map(({ href, label, icon: Icon, soon }) => (
-          <Tooltip
-            key={href}
-            label={soon ? `${label} — Próximamente` : label}
-            disabled={!collapsed}
-            position="right"
-            withArrow
-          >
-            <button
-              disabled
-              style={{
-                width: "100%",
-                background: "none",
-                border: "none",
-                borderLeft: "2px solid transparent",
-                borderRadius: 6,
-                padding: exp ? "10px 12px" : "10px",
-                cursor: "not-allowed",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: exp ? "space-between" : "center",
-                gap: 10,
-                color: "var(--text3)",
-                fontSize: 13,
-                fontFamily: "var(--font-sans)",
-                opacity: 0.5,
-              }}
-            >
-              <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Icon size={16} />
-                {exp && label}
-              </span>
-              {exp && soon && (
-                <span
-                  style={{
-                    fontSize: 10,
-                    background: "var(--border)",
-                    borderRadius: 4,
-                    padding: "1px 5px",
-                    color: "var(--text3)",
-                  }}
-                >
-                  Próximamente
-                </span>
-              )}
-            </button>
-          </Tooltip>
-        ))}
+        <div className={s.separador} />
       </nav>
 
       {/* Footer */}
-      <div
-        style={{
-          padding: exp ? "10px 16px" : "10px 8px",
-        }}
-      >
+      <div className={s.pie}>
         {initialName && (
           exp ? (
-            <div
-              style={{
-                marginBottom: 8,
-                padding: "8px 12px",
-                borderRadius: 6,
-                background: "var(--surface2, rgba(255,255,255,0.04))",
-                border: "1px solid var(--border)",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: "50%",
-                  background: "var(--mantine-color-amber-8)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  color: "var(--mantine-color-amber-1)",
-                  flexShrink: 0,
-                }}
-              >
-                {initialName.charAt(0).toUpperCase()}
-              </div>
-              <div style={{ overflow: "hidden" }}>
-                <div
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "var(--text1)",
-                    fontFamily: "var(--font-sans)",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  {initialName}
-                </div>
-                <div
-                  style={{
-                    fontSize: 10,
-                    color: "var(--mantine-color-amber-4)",
-                    fontFamily: "var(--font-sans)",
-                  }}
-                >
-                  {(initialRole && ROLE_LABELS[initialRole]) ?? initialRole}
-                </div>
+            <div className={s.usuario}>
+              <div className={s.avatar}>{initialName.charAt(0).toUpperCase()}</div>
+              <div className={s.datosUsuario}>
+                <div className={s.nombre}>{initialName}</div>
+                <div className={s.rol}>{(initialRole && ROLE_LABELS[initialRole]) ?? initialRole}</div>
               </div>
             </div>
           ) : (
-            <div
-              style={{
-                marginBottom: 8,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: "50%",
-                  background: "var(--mantine-color-amber-8)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  color: "var(--mantine-color-amber-1)",
-                }}
-              >
-                {initialName.charAt(0).toUpperCase()}
-              </div>
+            <div className={s.usuarioColapsado}>
+              <div className={s.avatar}>{initialName.charAt(0).toUpperCase()}</div>
             </div>
           )
         )}
         <Tooltip label="Cerrar sesión" position="right" withArrow disabled={exp}>
-          <button
-            onClick={handleLogout}
-            disabled={loggingOut}
-            style={{
-              width: "100%",
-              background: "none",
-              border: "none",
-              borderRadius: 6,
-              padding: exp ? "8px 12px" : "8px",
-              cursor: loggingOut ? "default" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: exp ? "flex-start" : "center",
-              gap: 8,
-              color: "var(--mantine-color-red-5)",
-              fontSize: 12,
-              fontFamily: "var(--font-sans)",
-              opacity: loggingOut ? 0.5 : 1,
-              marginTop: 2,
-            }}
-          >
+          <button onClick={handleLogout} disabled={loggingOut} className={s.salir}>
             <LogOut size={14} />
             {exp && (loggingOut ? "Saliendo..." : "Cerrar sesión")}
           </button>

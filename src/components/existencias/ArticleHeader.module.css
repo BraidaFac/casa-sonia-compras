@@ -1,0 +1,128 @@
+.div1 {
+  border-bottom: 1px solid var(--cs-borde);
+  background: var(--cs-superficie);
+}
+
+.div2 {
+  display: flex;
+  gap: 16px;
+  padding: 14px 20px 12px;
+  align-items: flex-start;
+}
+
+.div3 {
+  width: 88px;
+  height: 106px;
+  flex-shrink: 0;
+  border-radius: var(--cs-radio-medio);
+  overflow: hidden;
+  background: var(--cs-fondo);
+  border: 1px solid var(--cs-borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img1 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.div4 {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.div5 {
+  display: flex;
+  gap: 10px;
+}
+
+.text1.text1 {
+  font-family: var(--cs-titulo-fuente);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.text2.text2 {
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.div6 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.div7 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--cs-radio-chico);
+  background: var(--cs-fondo);
+  border: 1px solid var(--cs-borde);
+}
+
+.span1 {
+  font-size: calc(var(--cs-tam-etiqueta) - 2px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cs-texto-atenuado);
+}
+
+.span2 {
+  font-size: var(--cs-tam-etiqueta);
+  font-weight: 500;
+  color: var(--cs-texto);
+}
+
+.div8 {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.div9 {
+  padding: 5px 10px;
+  border-radius: calc(var(--cs-radio-medio) - 1px);
+  width: 120px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--mantine-color-blue-6) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mantine-color-blue-6) 35%, transparent);
+}
+
+.text3.text3 {
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: calc(var(--cs-tam-etiqueta) - 3px);
+}
+
+.text4.text4 {
+  line-height: 1.2;
+  font-family: var(--cs-titulo-fuente);
+  margin-top: 2px;
+}
+
+.div10 {
+  padding: 5px 10px;
+  border-radius: calc(var(--cs-radio-medio) - 1px);
+  width: 120px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--mantine-color-green-6) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mantine-color-green-6) 40%, transparent);
+}
+
+.text5.text5 {
+  line-height: 1;
+  margin-top: 3px;
+}

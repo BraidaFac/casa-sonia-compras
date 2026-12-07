@@ -1,0 +1,30 @@
+.img1 {
+  object-fit: contain;
+}
+
+.span1 {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--cs-texto-atenuado);
+}
+
+.button1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--cs-radio-medio);
+  cursor: pointer;
+  padding: 6px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.img2 {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.svg1 {
+  flex-shrink: 0;
+}

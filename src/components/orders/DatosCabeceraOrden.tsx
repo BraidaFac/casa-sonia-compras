@@ -16,6 +16,7 @@ import { useBrands } from "@/hooks/useBrands";
 import { useWarehouses } from "@/hooks/useWarehouses";
 import { useCompradora } from "@/hooks/useCompradora";
 import type { Supplier, AttributeValue, Warehouse } from "@/types";
+import css from "./DatosCabeceraOrden.module.css";
 
 // Inline clear button — same pattern used in OrderGrid previously
 function ActionIconClear({ onClick }: { onClick: () => void }) {
@@ -23,15 +24,7 @@ function ActionIconClear({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      style={{
-        background: "none",
-        border: "none",
-        cursor: "pointer",
-        padding: 2,
-        display: "flex",
-        alignItems: "center",
-        color: "var(--mantine-color-dimmed)",
-      }}
+      className={css.button1}
       aria-label="Limpiar"
     >
       ✕
@@ -180,15 +173,7 @@ export function DatosCabeceraOrden({
         : `${compradoras[0].name} +${compradoras.length - 1}`;
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-        marginBottom: 8,
-        ...(disabled ? { pointerEvents: "none" } : {}),
-      }}
-    >
+    <div className={disabled ? `${css.contenedor} ${css.deshabilitado}` : css.contenedor}>
       {/* Row 1: Proveedor · Fecha · Marca · Comprador · extraContent */}
       <Group gap="xl" align="flex-end" wrap="wrap">
         {/* Proveedor */}
@@ -289,7 +274,7 @@ export function DatosCabeceraOrden({
               <Combobox.Dropdown>
                 <Combobox.Options
                   mah={200}
-                  style={{ overflowY: "auto", overscrollBehavior: "contain" }}
+                  className={css.options1}
                 >
                   {filteredBrands.length > 0 ? (
                     filteredBrands.map((b) => (
@@ -357,7 +342,7 @@ export function DatosCabeceraOrden({
                   }}
                 >
                   {compradoraLabel || (
-                    <span style={{ color: "var(--mantine-color-placeholder)" }}>
+                    <span className={css.span1}>
                       Seleccionar...
                     </span>
                   )}
@@ -366,7 +351,7 @@ export function DatosCabeceraOrden({
 
               <Combobox.Dropdown>
                 {/* Search box inside dropdown */}
-                <div style={{ padding: "6px 8px 4px" }}>
+                <div className={css.div1}>
                   <TextInput
                     ref={compradoraSearchRef}
                     placeholder="Buscar..."
@@ -384,7 +369,7 @@ export function DatosCabeceraOrden({
                 </div>
                 <Combobox.Options
                   mah={200}
-                  style={{ overflowY: "auto", overscrollBehavior: "contain" }}
+                  className={css.options1}
                 >
                   {filteredCompradoras.length > 0 ? (
                     filteredCompradoras.map((c) => {
@@ -399,7 +384,7 @@ export function DatosCabeceraOrden({
                             {isSelected ? (
                               <CheckIcon size={12} />
                             ) : (
-                              <div style={{ width: 12 }} />
+                              <div className={css.div2} />
                             )}
                             <span>{c.name}</span>
                           </Group>
@@ -420,15 +405,15 @@ export function DatosCabeceraOrden({
 
       {/* Row 2: Sucursales + Coeficiente */}
       {allWarehouses.length > 0 && (
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 24, flexWrap: "wrap" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div className={css.div3}>
+          <div className={css.div4}>
             <Text size="xs" c="dark.0" fw={500}>
               Sucursales
             </Text>
             <div
               role="group"
               aria-label="Sucursales"
-              style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+              className={css.div5}
             >
             {allWarehouses.map((w) => {
               const isSelected = selectedWarehouses.some((s) => s.id === w.id);
@@ -444,41 +429,23 @@ export function DatosCabeceraOrden({
                       : [...selectedWarehouses, w].sort((a, b) => a.name.localeCompare(b.name, "es"));
                     onSelectedWarehousesChange(next);
                   }}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "5px 12px",
-                    borderRadius: 6,
-                    border: `1px solid ${isSelected ? "var(--accent)" : "var(--border2)"}`,
-                    background: isSelected
-                      ? "var(--accent-bg)"
-                      : "var(--surface2)",
-                    color: isSelected ? "var(--accent)" : "var(--text2)",
-                    fontSize: 13,
-                    fontFamily: "var(--font-sans)",
-                    fontWeight: isSelected ? 600 : 400,
-                    cursor: "pointer",
-                    opacity: 1,
-                    transition:
-                      "border-color 150ms ease, background 150ms ease, color 150ms ease",
-                    userSelect: "none",
-                    whiteSpace: "nowrap",
-                  }}
+                  className={css.button2} style={{ border: `1px solid ${isSelected ? "var(--cs-acento)" : "var(--cs-borde-2)"}`, background: isSelected
+                      ? "var(--cs-acento-fondo)"
+                      : "var(--cs-superficie-2)", color: isSelected ? "var(--cs-acento)" : "var(--cs-texto-secundario)", fontWeight: isSelected ? 600 : 400 }}
                   onMouseEnter={(e) => {
                     if (!isSelected) {
                       (e.currentTarget as HTMLButtonElement).style.borderColor =
-                        "var(--border2)";
+                        "var(--cs-borde-2)";
                       (e.currentTarget as HTMLButtonElement).style.background =
-                        "var(--surface3)";
+                        "var(--cs-superficie-3)";
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) {
                       (e.currentTarget as HTMLButtonElement).style.borderColor =
-                        "var(--border2)";
+                        "var(--cs-borde-2)";
                       (e.currentTarget as HTMLButtonElement).style.background =
-                        "var(--surface2)";
+                        "var(--cs-superficie-2)";
                     }
                   }}
                 >

@@ -1,0 +1,35 @@
+/* Tokens de componente aplicados globalmente a Mantine (clases estáticas mantine-*).
+   Mismos selectores/especificidad que Mantine y cargado después: gana sobre sus defaults,
+   pero no sobre props explícitas (radius=…, que Mantine pone inline) ni estados de error. */
+
+.mantine-Button-root {
+  --button-radius: var(--cs-boton-radio);
+  font-weight: var(--cs-boton-peso);
+}
+
+.mantine-Input-wrapper {
+  --input-radius: var(--cs-input-radio);
+}
+
+[data-mantine-color-scheme='dark'] .mantine-Input-wrapper[data-variant='default'] {
+  --input-bd: var(--cs-input-borde);
+  --input-bg: var(--cs-input-fondo);
+}
+
+:where([data-mantine-color-scheme='dark']) .mantine-Table-table {
+  --table-hover-color: var(--cs-tabla-fila-hover);
+  --table-border-color: var(--cs-tabla-borde);
+}
+
+.mantine-Table-th {
+  color: var(--cs-tabla-encabezado-color);
+  background-color: var(--cs-tabla-encabezado-fondo);
+}
+
+.mantine-Badge-root {
+  --badge-radius: var(--cs-badge-radio);
+}
+
+.mantine-Card-root {
+  --card-radius: var(--cs-card-radio);
+}

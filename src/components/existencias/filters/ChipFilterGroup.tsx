@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import css from "./ChipFilterGroup.module.css";
 
 interface Option {
   id: number;
@@ -41,16 +42,7 @@ export function ChipFilterGroup({
     <div style={{ marginBottom: showLabel ? 20 : 4 }}>
       {showLabel && (
         <span
-          style={{
-            display: "block",
-            fontSize: 10,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
-            color: "var(--text3)",
-            fontFamily: "var(--font-sans)",
-            marginBottom: 8,
-          }}
+          className={css.span1}
         >
           {label}
         </span>
@@ -61,49 +53,25 @@ export function ChipFilterGroup({
           placeholder="Buscar marca…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{
-            width: "100%",
-            marginBottom: 8,
-            padding: "5px 10px",
-            borderRadius: 8,
-            border: "1px solid var(--border)",
-            background: "var(--surface)",
-            color: "var(--text1)",
-            fontFamily: "var(--font-sans)",
-            fontSize: 12,
-            outline: "none",
-            boxSizing: "border-box",
-          }}
+          className={css.input1}
         />
       )}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      <div className={css.div1}>
         {visible.map((opt) => {
           const active = selected.includes(opt.id);
           return (
             <button
               key={opt.id}
               onClick={() => toggle(opt.id)}
-              style={{
-                padding: "4px 12px",
-                borderRadius: 20,
-                border: `1px solid ${
+              className={css.button1} style={{ border: `1px solid ${
                   active
                     ? "var(--mantine-color-amber-6)"
-                    : "var(--border)"
-                }`,
-                background: active
+                    : "var(--cs-borde)"
+                }`, background: active
                   ? "color-mix(in srgb, var(--mantine-color-amber-6) 18%, transparent)"
-                  : "var(--surface)",
-                color: active
+                  : "var(--cs-superficie)", color: active
                   ? "var(--mantine-color-amber-4)"
-                  : "var(--text2)",
-                cursor: "pointer",
-                fontFamily: "var(--font-sans)",
-                fontWeight: active ? 600 : 400,
-                fontSize: 13,
-                lineHeight: 1.4,
-                transition: "all 100ms",
-              }}
+                  : "var(--cs-texto-secundario)", fontWeight: active ? 600 : 400 }}
             >
               {opt.name}
             </button>

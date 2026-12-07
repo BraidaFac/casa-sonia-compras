@@ -10,7 +10,8 @@
     "lint": "eslint",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "estilos:check": "node scripts/estilos-cobertura.mts && node scripts/verificar-estilos.mts"
   },
   "dependencies": {
     "@fontsource/caprasimo": "^5.3.0",
@@ -50,7 +51,6 @@
     ]
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^3.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -58,7 +58,6 @@
     "dotenv": "^17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
-    "tailwindcss": "^4",
     "typescript": "^5"
   }
 }

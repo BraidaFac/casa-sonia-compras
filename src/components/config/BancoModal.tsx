@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Modal, Stack, TextInput, Switch, Button, Group, Text, SimpleGrid, Tooltip, ScrollArea } from "@mantine/core";
 import { BANK_ICONS, getBankIcon, BANK_ICON_VIEWBOX, type BankIconEntry } from "@/lib/bankIcons";
+import css from "./BancoModal.module.css";
 
 export interface BancoRecord {
   id: number;
@@ -23,7 +24,7 @@ function BankIconPreview({ entry, size = 32 }: { entry: BankIconEntry; size?: nu
   const scaledSize = Math.round(size * (entry.scale ?? 1));
   if (entry.svgSrc) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={entry.svgSrc} width={scaledSize} height={scaledSize} alt={entry.nombre} style={{ objectFit: "contain" }} />;
+    return <img src={entry.svgSrc} width={scaledSize} height={scaledSize} alt={entry.nombre} className={css.img1} />;
   }
   return (
     <svg
@@ -73,7 +74,7 @@ function BancoModalInner({ opened, onClose, onSave, item, saving, error }: Props
           <Text size="sm" fw={500} mb={6}>
             Ícono
             {selectedEntry && (
-              <span style={{ marginLeft: 8, fontWeight: 400, color: "var(--text3)" }}>
+              <span className={css.span1}>
                 — {selectedEntry.nombre} seleccionado
               </span>
             )}
@@ -87,23 +88,11 @@ function BancoModalInner({ opened, onClose, onSave, item, saving, error }: Props
                     <button
                       type="button"
                       onClick={() => setIcono(selected ? null : entry.key)}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: "100%",
-                        aspectRatio: "1",
-                        borderRadius: 8,
-                        border: selected
+                      className={css.button1} style={{ border: selected
                           ? `2px solid #${entry.color}`
-                          : "2px solid var(--border)",
-                        background: selected
-                          ? `color-mix(in srgb, #${entry.color} 12%, var(--surface))`
-                          : "var(--surface)",
-                        cursor: "pointer",
-                        padding: 6,
-                        transition: "border-color 0.15s, background 0.15s",
-                      }}
+                          : "2px solid var(--cs-borde)", background: selected
+                          ? `color-mix(in srgb, #${entry.color} 12%, var(--cs-superficie))`
+                          : "var(--cs-superficie)" }}
                     >
                       <BankIconPreview entry={entry} size={26} />
                     </button>
@@ -162,7 +151,7 @@ export function BancoIcono({ icono, size = 20 }: { icono: string | null | undefi
   const scaledSize = Math.round(size * (entry.scale ?? 1));
   if (entry.svgSrc) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={entry.svgSrc} width={scaledSize} height={scaledSize} alt={entry.nombre} style={{ flexShrink: 0, objectFit: "contain" }} />;
+    return <img src={entry.svgSrc} width={scaledSize} height={scaledSize} alt={entry.nombre} className={css.img2} />;
   }
   return (
     <svg
@@ -171,7 +160,7 @@ export function BancoIcono({ icono, size = 20 }: { icono: string | null | undefi
       height={size}
       fill={`#${entry.color}`}
       aria-label={entry.nombre}
-      style={{ flexShrink: 0 }}
+      className={css.svg1}
     >
       <path d={entry.svgPath} />
     </svg>

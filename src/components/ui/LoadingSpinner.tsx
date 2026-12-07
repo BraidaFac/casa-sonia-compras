@@ -1,4 +1,5 @@
 import { Loader } from "@mantine/core";
+import s from "@/components/layout/Shell.module.css";
 
 interface Props {
   size?: number;
@@ -8,17 +9,7 @@ interface Props {
 export function LoadingSpinner({ size = 16, label }: Props) {
   if (label) {
     return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          padding: 48,
-          color: "var(--text2)",
-          fontFamily: "var(--font-sans)",
-        }}
-      >
+      <div className={s.spinnerConTexto}>
         <Loader size={size} color="amber" />
         {label}
       </div>

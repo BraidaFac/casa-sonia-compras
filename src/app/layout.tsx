@@ -1,30 +1,13 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans, DM_Mono } from "next/font/google";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { AppMantineProvider } from "@/providers/AppMantineProvider";
+import { clasesFuentes } from "@/lib/estilosFuentes";
+import { temaParaRender } from "@/lib/estilosDb";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import "./globals.css";
-
-const syne = Syne({
-  variable: "--font-display",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-sans",
-  subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500", "600"],
-});
-
-const dmMono = DM_Mono({
-  variable: "--font-mono",
-  subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500"],
-});
 
 export const metadata: Metadata = {
   title: "Casa Sonia — Compras",
@@ -38,18 +21,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const tema = await temaParaRender();
   return (
-    <html
-      lang="es"
-      className={`${syne.variable} ${dmSans.variable} ${dmMono.variable} h-full`}
-    >
-      <body className="min-h-full" suppressHydrationWarning>
-        <AppMantineProvider>
+    <html lang="es" className={clasesFuentes}>
+      <head>
+        {/* Tokens del tema: van en el HTML del servidor para que la primera pintura ya los use */}
+        <style id="cs-tema" dangerouslySetInnerHTML={{ __html: tema.css }} />
+      </head>
+      <body suppressHydrationWarning>
+        <AppMantineProvider paletas={tema.paletas}>
           <QueryProvider>{children}</QueryProvider>
         </AppMantineProvider>
         <ServiceWorkerRegistration />

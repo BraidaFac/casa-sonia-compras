@@ -19,6 +19,7 @@ import type {
   PrintColumn,
   PrintValues,
 } from "@/types";
+import css from "./page.module.css";
 
 const ORDER_DRAFT_KEY = "order_new_draft";
 
@@ -286,11 +287,7 @@ export default function NewOrderPage() {
 
   return (
     <div
-      style={{
-        minHeight: "100dvh",
-        background: "var(--bg)",
-        paddingBottom: 80,
-      }}
+      className={css.div1}
     >
       <OrderStickyBar
         title="Nueva Orden de Compra"
@@ -308,8 +305,8 @@ export default function NewOrderPage() {
       />
 
       <div
-        style={{ maxWidth: 1200, margin: "0 auto" }}
-        className="page-inner-pad"
+        
+        className={`page-inner-pad ${css.div2}`}
       >
         {/* Draft restore banner */}
         {draftBanner && (
@@ -327,15 +324,7 @@ export default function NewOrderPage() {
               </Text>
               <button
                 onClick={discardDraft}
-                style={{
-                  background: "none",
-                  border: "1px solid var(--mantine-color-amber-5)",
-                  borderRadius: 4,
-                  cursor: "pointer",
-                  color: "var(--mantine-color-amber-5)",
-                  fontSize: 12,
-                  padding: "2px 10px",
-                }}
+                className={css.button1}
               >
                 Descartar borrador
               </button>

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Modal, TextInput, PasswordInput, Select, Button, Group, Stack } from "@mantine/core";
 import type { CurrentEmployee } from "@/hooks/useCurrentEmployee";
+import css from "./EmployeeModal.module.css";
 
 export type EmployeeFormData = {
   username: string;
@@ -115,7 +116,7 @@ export function EmployeeModal({
             required={!isEdit}
           />
           {error && (
-            <div style={{ color: "var(--mantine-color-red-4)", fontSize: 13 }}>{error}</div>
+            <div className={css.div1}>{error}</div>
           )}
           <Group justify="flex-end" mt="xs">
             <Button variant="subtle" onClick={onClose} disabled={saving}>

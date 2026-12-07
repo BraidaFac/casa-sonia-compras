@@ -4,6 +4,7 @@ import { Modal, ScrollArea, Text } from "@mantine/core";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { Article } from "@/types";
 import { computeOrderSummary, type CategorySummary } from "@/lib/orderSummary";
+import css from "./ResumenModal.module.css";
 
 interface Props {
   opened: boolean;
@@ -54,45 +55,15 @@ function buildTree(summaries: CategorySummary[]): Map<string, TreeNode> {
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
 
-const thBase: React.CSSProperties = {
-  background: "var(--surface3)",
-  color: "var(--text2)",
-  fontSize: 11,
-  fontFamily: "var(--font-mono)",
-  border: "1px solid var(--border2)",
-  padding: "4px 8px",
-  textAlign: "center",
-  fontWeight: 500,
-  whiteSpace: "nowrap",
-};
+const thBase = css.kThBase;
 
-const thAccent: React.CSSProperties = {
-  ...thBase,
-  color: "var(--accent)",
-  background: "rgba(217,119,6,0.06)",
-};
+const thAccent = `${thBase} ${css.kThAccent}`;
 
-const tdBase: React.CSSProperties = {
-  background: "var(--surface2)",
-  color: "var(--text)",
-  fontFamily: "var(--font-mono)",
-  fontSize: 13,
-  border: "1px solid var(--border)",
-  padding: "6px 8px",
-  textAlign: "center",
-  fontVariantNumeric: "tabular-nums",
-};
+const tdBase = css.kTdBase;
 
-const tdAccent: React.CSSProperties = {
-  ...tdBase,
-  color: "var(--accent)",
-  background: "rgba(217,119,6,0.06)",
-};
+const tdAccent = `${tdBase} ${css.kTdAccent}`;
 
-const tdZero: React.CSSProperties = {
-  ...tdBase,
-  color: "var(--text3)",
-};
+const tdZero = `${tdBase} ${css.kTdZero}`;
 
 function formatCost(n: number): string {
   return "$" + n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -102,37 +73,37 @@ function formatCost(n: number): string {
 
 function SizeTable({ summary }: { summary: CategorySummary }) {
   return (
-    <div style={{ overflowX: "auto", marginTop: 4, marginBottom: 4 }}>
-      <table style={{ borderCollapse: "collapse", width: "100%" }}>
+    <div className={css.div1}>
+      <table className={css.table1}>
         <thead>
           <tr>
-            <th scope="col" style={{ ...thBase, textAlign: "left", minWidth: 80, color: "transparent" }}>
+            <th scope="col" className={[thBase, css.th1].filter(Boolean).join(" ")} >
               —
             </th>
             {summary.canonicalSizes.map((cs) => (
-              <th scope="col" key={cs} style={{ ...thBase, width: 52 }}>{cs}</th>
+              <th scope="col" key={cs} className={[thBase, css.th2].filter(Boolean).join(" ")} >{cs}</th>
             ))}
-            <th scope="col" style={{ ...thAccent, width: 80 }}>Total</th>
-            <th scope="col" style={{ ...thAccent, width: 100 }}>Costo total</th>
-            <th scope="col" style={{ ...thAccent, width: 100 }}>Costo prom.</th>
+            <th scope="col" className={[thAccent, css.th3].filter(Boolean).join(" ")} >Total</th>
+            <th scope="col" className={[thAccent, css.th4].filter(Boolean).join(" ")} >Costo total</th>
+            <th scope="col" className={[thAccent, css.th4].filter(Boolean).join(" ")} >Costo prom.</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style={{ ...tdBase, textAlign: "left", color: "var(--text2)", fontFamily: "var(--font-sans)", fontSize: 11 }}>
+            <td className={`${tdBase} ${css.kTdLabel}`}>
               Totales
             </td>
             {summary.canonicalSizes.map((cs) => {
               const qty = summary.quantityBySize[cs] ?? 0;
               return (
-                <td key={cs} style={qty === 0 ? tdZero : tdBase}>
+                <td key={cs} className={qty === 0 ? tdZero : tdBase}>
                   {qty === 0 ? "—" : qty}
                 </td>
               );
             })}
-            <td style={tdAccent}>{summary.totalUnits}</td>
-            <td style={tdAccent}>{formatCost(summary.totalCost)}</td>
-            <td style={tdAccent}>{formatCost(summary.avgCost)}</td>
+            <td className={tdAccent}>{summary.totalUnits}</td>
+            <td className={tdAccent}>{formatCost(summary.totalCost)}</td>
+            <td className={tdAccent}>{formatCost(summary.avgCost)}</td>
           </tr>
         </tbody>
       </table>
@@ -157,78 +128,49 @@ function TreeNodeRow({ node, depth }: { node: TreeNode; depth: number }) {
   );
 
   return (
-    <div style={{ marginBottom: 2 }}>
+    <div className={css.div2}>
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          width: "100%",
-          background: isTopLevel
-            ? "rgba(217,119,6,0.09)"
-            : "var(--surface2)",
-          border: `1px solid ${isTopLevel ? "rgba(217,119,6,0.28)" : "var(--border)"}`,
-          borderRadius: 6,
-          padding: isTopLevel ? "9px 12px" : "6px 12px",
-          paddingLeft: 12 + indent,
-          cursor: "pointer",
-          textAlign: "left",
-          transition: "background 120ms ease",
-        }}
+        className={css.button1} style={{ background: isTopLevel
+            ? "color-mix(in srgb, var(--cs-acento) 9%, transparent)"
+            : "var(--cs-superficie-2)", border: `1px solid ${isTopLevel ? "color-mix(in srgb, var(--cs-acento) 28%, transparent)" : "var(--cs-borde)"}`, padding: isTopLevel ? "9px 12px" : "6px 12px", paddingLeft: 12 + indent }}
         onMouseEnter={(e) => {
           (e.currentTarget as HTMLElement).style.background = isTopLevel
-            ? "rgba(217,119,6,0.14)"
-            : "var(--surface3)";
+            ? "color-mix(in srgb, var(--cs-acento) 14%, transparent)"
+            : "var(--cs-superficie-3)";
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLElement).style.background = isTopLevel
-            ? "rgba(217,119,6,0.09)"
-            : "var(--surface2)";
+            ? "color-mix(in srgb, var(--cs-acento) 9%, transparent)"
+            : "var(--cs-superficie-2)";
         }}
       >
         {expanded ? (
-          <ChevronDown size={13} color={isTopLevel ? "var(--accent)" : "var(--text3)"} />
+          <ChevronDown size={13} color={isTopLevel ? "var(--cs-acento)" : "var(--cs-texto-atenuado)"} />
         ) : (
-          <ChevronRight size={13} color={isTopLevel ? "var(--accent)" : "var(--text3)"} />
+          <ChevronRight size={13} color={isTopLevel ? "var(--cs-acento)" : "var(--cs-texto-atenuado)"} />
         )}
 
         <span
-          style={{
-            flex: 1,
-            fontSize: isTopLevel ? 12 : 11,
-            fontFamily: "var(--font-sans)",
-            fontWeight: isTopLevel ? 700 : 500,
-            color: isTopLevel ? "var(--accent)" : "var(--text)",
-            letterSpacing: isTopLevel ? "0.05em" : 0,
-            textTransform: isTopLevel ? "uppercase" : "none",
-          }}
+          className={css.span1} style={{ fontSize: isTopLevel ? "var(--cs-tam-texto-chico)" : "var(--cs-tam-etiqueta)", fontWeight: isTopLevel ? 700 : 500, color: isTopLevel ? "var(--cs-acento)" : "var(--cs-texto)", letterSpacing: isTopLevel ? "0.05em" : 0, textTransform: isTopLevel ? "uppercase" : "none" }}
         >
           {node.label}
         </span>
 
         <div
-          style={{
-            display: "flex",
-            gap: 16,
-            alignItems: "center",
-            flexShrink: 0,
-            fontFamily: "var(--font-mono)",
-            fontSize: 11,
-            fontVariantNumeric: "tabular-nums",
-          }}
+          className={css.div3}
         >
-          <span style={{ color: "var(--text2)" }}>{node.totalUnits} u.</span>
-          <span style={{ color: "var(--accent)" }}>{formatCost(node.totalCost)}</span>
+          <span className={css.span2}>{node.totalUnits} u.</span>
+          <span className={css.span3}>{formatCost(node.totalCost)}</span>
           {node.totalUnits > 0 && (
-            <span style={{ color: "var(--text3)" }}>{formatCost(node.avgCost)}/u.</span>
+            <span className={css.span4}>{formatCost(node.avgCost)}/u.</span>
           )}
         </div>
       </button>
 
       {expanded && (
-        <div style={{ marginLeft: indent + 12, marginTop: 2 }}>
+        <div className={css.div4} style={{ marginLeft: indent + 12 }}>
           {isLeaf && node.summary ? (
             <SizeTable summary={node.summary} />
           ) : (
@@ -262,20 +204,20 @@ export function ResumenModal({ opened, onClose, articles }: Props) {
       size="xl"
       scrollAreaComponent={ScrollArea.Autosize}
       styles={{
-        content: { background: "var(--surface)" },
-        header: { background: "var(--surface)", borderBottom: "1px solid var(--border)" },
-        title: { fontSize: 14, fontWeight: 600, color: "var(--text)" },
+        content: { background: "var(--cs-superficie)" },
+        header: { background: "var(--cs-superficie)", borderBottom: "1px solid var(--cs-borde)" },
+        title: { fontSize: "var(--cs-tam-texto)", fontWeight: 600, color: "var(--cs-texto)" },
       }}
     >
       {rootEntries.length === 0 ? (
         <Text
           size="sm"
-          style={{ color: "var(--text3)", textAlign: "center", padding: "32px 0" }}
+          className={css.text1}
         >
           No hay artículos cargados.
         </Text>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <div className={css.div5}>
           {rootEntries.map(([, node]) => (
             <TreeNodeRow key={node.completeName} node={node} depth={0} />
           ))}

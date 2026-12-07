@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { Button, Menu } from "@mantine/core";
 import { Columns3, Square, SquareCheck } from "lucide-react";
+import css from "./anchos.module.css";
 
 const CLAVE = "tesoreria.anchos";
 const MIN = 70;
@@ -55,7 +56,7 @@ export function Manija({ ancho, onCambio, onReset }: { ancho: number; onCambio: 
         e.currentTarget.releasePointerCapture(e.pointerId);
       }}
       onDoubleClick={onReset}
-      style={{ position: "absolute", top: 0, right: -3, width: 8, height: "100%", cursor: "col-resize", touchAction: "none", zIndex: 4 }}
+      className={css.span1}
     />
   );
 }

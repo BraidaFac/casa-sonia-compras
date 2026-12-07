@@ -6,6 +6,7 @@ import { htmlChequesPropios } from "@/lib/htmlChequesPropios";
 import { CUIT_CASA_SONIA, cuitValido, fmt, formatCuit, sum, sumarDias, totalesCheques, type ChequeCartera, type ChequeEmitido, type ChequeNuevo, type ChequePropio } from "@/lib/tesoreria";
 import { useTesoreriaCartera, useTesoreriaChequesPropios } from "@/hooks/useTesoreria";
 import { Dialogo, FechaInput, ImporteInput, MONO } from "./comunes";
+import css from "./DialogosCheques.module.css";
 
 const fechaAR = (f: string) => (f ? f.split("-").reverse().join("/") : "");
 
@@ -67,7 +68,7 @@ export function DialogoChequesNuevos({ opened, inicial, bancos, onCancel, onAcce
   return (
     <Dialogo opened={opened} title="Cheques recibidos" onCancel={onCancel} onAccept={aceptar} size="xl">
       {cs.map((c, i) => (
-        <div key={i} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8, alignItems: "end" }}>
+        <div key={i} className={css.div1}>
           <SegmentedControl size="xs" data={[{ value: "FISICO", label: "Físico" }, { value: "ECHEQ", label: "E-cheq" }]} value={c.tipo} onChange={(v) => set(i, { tipo: v as ChequeNuevo["tipo"] })} />
           <TextInput size="xs" label="Número" value={c.numero} onChange={(e) => set(i, { numero: e.currentTarget.value.trim() })} />
           <Select size="xs" label="Banco" data={bancos.map((b) => ({ value: String(b.id), label: b.nombre }))} value={c.bancoId ? String(c.bancoId) : null} searchable
@@ -83,7 +84,7 @@ export function DialogoChequesNuevos({ opened, inicial, bancos, onCancel, onAcce
           </Group>
         </div>
       ))}
-      <Button variant="subtle" size="xs" onClick={() => setCs((xs) => [...xs, chequeVacio()])} style={{ alignSelf: "flex-start" }}>+ Otro cheque</Button>
+      <Button variant="subtle" size="xs" onClick={() => setCs((xs) => [...xs, chequeVacio()])} className={css.button1}>+ Otro cheque</Button>
       <Total label="Total cheques" v={sum(cs.map((c) => c.importe || 0))} />
       {errores.length > 0 && <Alert color="red">{errores.map((e) => <div key={e}>{e}</div>)}</Alert>}
     </Dialogo>
@@ -131,7 +132,7 @@ export function DialogoCartera({ opened, diarioId, inicial, onCancel, onAccept }
   return (
     <Dialogo opened={opened} title="Cheques de terceros en cartera" onCancel={onCancel} onAccept={() => onAccept(data.filter((c) => sel.has(c.id)))} size="xl">
       <Text size="xs" c="dimmed">No se tipea importe: se suman los cheques elegidos.</Text>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
+      <div className={css.div2}>
         <Select size="xs" placeholder="Todos los bancos" data={[...new Set(data.map((c) => c.bancoNombre))].filter(Boolean)} value={banco} onChange={setBanco} clearable />
         <TextInput size="xs" placeholder="CUIT librador" value={librador} onChange={(e) => setLibrador(e.currentTarget.value)} />
         <FechaInput ariaLabel="Pago desde" value={desde} onChange={setDesde} clearable />
@@ -140,16 +141,16 @@ export function DialogoCartera({ opened, diarioId, inicial, onCancel, onAccept }
         <ImporteInput value={max} onChange={setMax} placeholder="Importe máx." ariaLabel="Importe máximo" />
       </div>
       {error && <Alert color="red">{(error as Error).message}</Alert>}
-      <div style={{ overflowX: "auto", maxHeight: 360 }}>
+      <div className={css.div3}>
         <Table striped highlightOnHover stickyHeader fz="xs">
           <Table.Thead>
-            <Table.Tr><Table.Th /><Table.Th>Número</Table.Th><Table.Th>Banco</Table.Th><Table.Th>Librador</Table.Th><Table.Th>Fecha de pago</Table.Th><Table.Th style={{ textAlign: "right" }}>Importe</Table.Th></Table.Tr>
+            <Table.Tr><Table.Th /><Table.Th>Número</Table.Th><Table.Th>Banco</Table.Th><Table.Th>Librador</Table.Th><Table.Th>Fecha de pago</Table.Th><Table.Th className={css.th1}>Importe</Table.Th></Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {isLoading && <Table.Tr><Table.Td colSpan={6}>Cargando cartera…</Table.Td></Table.Tr>}
             {!isLoading && !data.length && <Table.Tr><Table.Td colSpan={6}>No hay cheques en cartera.</Table.Td></Table.Tr>}
             {visibles.map((c) => (
-              <Table.Tr key={c.id} onClick={() => toggle(c.id)} style={{ cursor: "pointer" }}>
+              <Table.Tr key={c.id} onClick={() => toggle(c.id)} className={css.tr1}>
                 <Table.Td><Checkbox size="xs" checked={sel.has(c.id)} onChange={() => toggle(c.id)} aria-label={`Elegir cheque ${c.numero}`} /></Table.Td>
                 <Table.Td style={MONO}>{c.numero}</Table.Td>
                 <Table.Td>{c.bancoNombre}</Table.Td>
@@ -216,7 +217,7 @@ export function DialogoChequePropio({ opened, diarioId, fechaContable, inicial, 
   return (
     <Dialogo opened={opened} title="Pagar con cheque propio" onCancel={onCancel} onAccept={aceptar} size="lg">
       {cs.map((c, i) => (
-        <div key={i} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8, alignItems: "end" }}>
+        <div key={i} className={css.div4}>
           <SegmentedControl size="xs" data={[{ value: "FISICO", label: "Físico" }, { value: "ECHEQ", label: "E-cheq" }]} value={c.tipo} onChange={(v) => set(i, { tipo: v as ChequePropio["tipo"] })} />
           <TextInput size="xs" label="Número" value={c.numero} onChange={(e) => set(i, { numero: e.currentTarget.value.trim() })} />
           <FechaInput label="Fecha de pago" min={fechaContable} max={limite} value={c.fechaPago} onChange={(v) => set(i, { fechaPago: v })} />
@@ -224,7 +225,7 @@ export function DialogoChequePropio({ opened, diarioId, fechaContable, inicial, 
           <ActionIcon variant="subtle" color="red" aria-label="Quitar" disabled={cs.length === 1} onClick={() => setCs((xs) => xs.filter((_, j) => j !== i))}><Trash2 size={14} /></ActionIcon>
         </div>
       ))}
-      <Button variant="subtle" size="xs" style={{ alignSelf: "flex-start" }}
+      <Button variant="subtle" size="xs" className={css.button1}
         onClick={() => setCs((xs) => [...xs, { tipo: xs[xs.length - 1].tipo, numero: siguiente(xs[xs.length - 1].numero), fechaPago: fechaContable, importe: 0 }])}>
         + Otro cheque
       </Button>
@@ -275,34 +276,34 @@ export function DialogoChequesEmitidos({ opened, diarioId, bancoNombre, hoy, ini
   return (
     <Dialogo opened={opened} title="Cheques propios a debitar" onCancel={onCancel} onAccept={() => onAccept(data.filter((c) => sel.has(c.id)))} size="xl">
       <Group gap={8} align="flex-end">
-        <Select size="xs" placeholder="Todos los proveedores" data={[...new Set(data.map((c) => c.contacto))].filter(Boolean).sort()} value={proveedor} onChange={setProveedor} searchable clearable style={{ flex: 1, minWidth: 180 }} />
+        <Select size="xs" placeholder="Todos los proveedores" data={[...new Set(data.map((c) => c.contacto))].filter(Boolean).sort()} value={proveedor} onChange={setProveedor} searchable clearable className={css.select1} />
         <FechaInput ariaLabel="Pago desde" value={desde} onChange={setDesde} clearable />
         <FechaInput ariaLabel="Pago hasta" value={hasta} onChange={setHasta} clearable />
         <Button size="xs" variant="light" leftSection={<Printer size={14} />} disabled={!visibles.length} onClick={imprimir}>Imprimir</Button>
       </Group>
       {bloqueado && <Alert color="yellow">El navegador bloqueó la ventana de impresión. Permití las ventanas emergentes para este sitio.</Alert>}
-      <div style={{ overflowX: "auto", maxHeight: 400 }}>
+      <div className={css.div5}>
         <Table striped highlightOnHover stickyHeader fz="xs">
           <Table.Thead>
-            <Table.Tr><Table.Th /><Table.Th>Número</Table.Th><Table.Th>Proveedor</Table.Th><Table.Th>Fecha de pago</Table.Th><Table.Th style={{ textAlign: "right" }}>Importe</Table.Th></Table.Tr>
+            <Table.Tr><Table.Th /><Table.Th>Número</Table.Th><Table.Th>Proveedor</Table.Th><Table.Th>Fecha de pago</Table.Th><Table.Th className={css.th1}>Importe</Table.Th></Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {isLoading && <Table.Tr><Table.Td colSpan={5}>Cargando…</Table.Td></Table.Tr>}
             {!isLoading && !data.length && <Table.Tr><Table.Td colSpan={5}>No hay cheques propios pendientes de débito en este banco.</Table.Td></Table.Tr>}
             {!isLoading && data.length > 0 && !visibles.length && <Table.Tr><Table.Td colSpan={5}>Ningún cheque cumple los filtros.</Table.Td></Table.Tr>}
             {visibles.map((c) => (
-              <Table.Tr key={c.id} onClick={() => toggle(c.id)} style={{ cursor: "pointer", fontWeight: c.fechaPago <= hoy ? 600 : undefined }}>
+              <Table.Tr key={c.id} onClick={() => toggle(c.id)} className={css.tr1} style={{ fontWeight: c.fechaPago <= hoy ? 600 : undefined }}>
                 <Table.Td><Checkbox size="xs" checked={sel.has(c.id)} onChange={() => toggle(c.id)} aria-label={`Elegir cheque ${c.numero}`} /></Table.Td>
                 <Table.Td style={MONO}>{c.numero}</Table.Td>
                 <Table.Td>{c.contacto}</Table.Td>
-                <Table.Td style={{ color: c.fechaPago <= hoy ? "var(--accent)" : undefined }}>{fechaAR(c.fechaPago)}</Table.Td>
+                <Table.Td style={{ color: c.fechaPago <= hoy ? "var(--cs-acento)" : undefined }}>{fechaAR(c.fechaPago)}</Table.Td>
                 <Table.Td style={{ ...MONO, textAlign: "right" }}>{fmt(c.importe)}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
         </Table>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <div className={css.div6}>
         <Total label={`Total listado (${t.cantidad})`} v={t.total} />
         <Total label={`Vencidos (al ${fechaAR(hoy)})`} v={t.vencidos} />
         <Total label="Por vencer" v={t.porVencer} />

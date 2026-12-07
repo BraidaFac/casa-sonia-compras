@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Combobox, TextInput, Tooltip, useCombobox } from "@mantine/core";
 import type { ProductCategory } from "@/types";
+import css from "./CategoryCombobox.module.css";
 
 interface Props {
   categories: ProductCategory[];
@@ -108,15 +109,15 @@ export function CategoryCombobox({
           />
         </Tooltip>
       </Combobox.Target>
-      <Combobox.Dropdown style={{ minWidth: 320 }}>
-        <Combobox.Options mah={240} style={{ overflowY: "auto" }}>
+      <Combobox.Dropdown className={css.dropdown1}>
+        <Combobox.Options mah={240} className={css.options1}>
           {filtered.length > 0 ? (
             filtered.map((cat) => (
               <Combobox.Option key={cat.id} value={String(cat.id)}>
                 <div>
-                  <span style={{ fontWeight: 600, fontSize: 13 }}>{cat.name}</span>
+                  <span className={css.span1}>{cat.name}</span>
                   {cat.completeName !== cat.name && (
-                    <div style={{ color: "var(--text3)", fontSize: 11 }}>
+                    <div className={css.div1}>
                       {cat.completeName}
                     </div>
                   )}

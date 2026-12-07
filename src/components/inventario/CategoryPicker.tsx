@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback } from "react";
 import { TextInput, Checkbox, Loader } from "@mantine/core";
 import { Search, ChevronDown, ChevronRight, X } from "lucide-react";
 import { useCategories } from "@/hooks/useCategories";
+import css from "./CategoryPicker.module.css";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -89,12 +90,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
         p.hi ? (
           <mark
             key={i}
-            style={{
-              background: "color-mix(in srgb, var(--mantine-color-amber-6) 28%, transparent)",
-              color: "var(--mantine-color-amber-3)",
-              padding: 0,
-              borderRadius: 2,
-            }}
+            className={css.mark1}
           >
             {p.t}
           </mark>
@@ -139,22 +135,7 @@ function TreeRow({
       <div
         role="row"
         onClick={handleRowClick}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-          paddingLeft: 8 + depth * 18,
-          paddingRight: 8,
-          paddingTop: 5,
-          paddingBottom: 5,
-          borderRadius: 4,
-          cursor: "pointer",
-          userSelect: "none",
-          transition: "background 100ms ease",
-          width: "100%",
-          boxSizing: "border-box",
-          minWidth: 0,
-        }}
+        className={css.div1} style={{ paddingLeft: 8 + depth * 18 }}
         onMouseEnter={(e) => {
           (e.currentTarget as HTMLElement).style.background =
             "color-mix(in srgb, var(--mantine-color-dark-5) 60%, transparent)";
@@ -171,22 +152,12 @@ function TreeRow({
               onToggleExpand(node.path);
             }}
             aria-label={expanded ? "Colapsar" : "Expandir"}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              cursor: "pointer",
-              color: "var(--text3)",
-              display: "flex",
-              alignItems: "center",
-              flexShrink: 0,
-              lineHeight: 1,
-            }}
+            className={css.button1}
           >
             {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           </button>
         ) : (
-          <span style={{ width: 12, flexShrink: 0 }} />
+          <span className={css.span1} />
         )}
 
         <Checkbox
@@ -203,28 +174,14 @@ function TreeRow({
         />
 
         <span
-          style={{
-            fontSize: isLeaf ? 13 : 13,
-            fontWeight: isLeaf ? 400 : 500,
-            color: checked || indeterminate ? "var(--mantine-color-amber-3)" : "var(--text2)",
-            flex: 1,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            transition: "color 100ms ease",
-          }}
+          className={css.span2} style={{ fontSize: "calc(var(--cs-tam-texto) - 1px)", fontWeight: isLeaf ? 400 : 500, color: checked || indeterminate ? "var(--mantine-color-amber-3)" : "var(--cs-texto-secundario)" }}
         >
           {node.label}
         </span>
 
         {!isLeaf && (
           <span
-            style={{
-              fontSize: 11,
-              color: selectedCount > 0 ? "var(--mantine-color-amber-5)" : "var(--text3)",
-              flexShrink: 0,
-              fontVariantNumeric: "tabular-nums",
-            }}
+            className={css.span3} style={{ color: selectedCount > 0 ? "var(--mantine-color-amber-5)" : "var(--cs-texto-atenuado)" }}
           >
             {selectedCount > 0 ? `${selectedCount}/` : ""}
             {leafIds.length}
@@ -296,55 +253,30 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
   const isSearching = query.trim().length > 0;
 
   return (
-    <div style={{ width: "100%", boxSizing: "border-box", minWidth: 0 }}>
+    <div className={css.div2}>
       {/* Header row */}
       <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 8,
-        }}
+        className={css.div3}
       >
         <span
-          style={{
-            fontSize: 11,
-            fontWeight: 600,
-            color: "var(--text3)",
-            textTransform: "uppercase",
-            letterSpacing: "0.06em",
-          }}
+          className={css.span4}
         >
           Categorías
         </span>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className={css.div4}>
           {value.length > 0 && (
             <>
               <span
-                style={{
-                  fontSize: 12,
-                  color: "var(--mantine-color-amber-4)",
-                  fontWeight: 600,
-                }}
+                className={css.span5}
               >
                 {value.length} seleccionada{value.length !== 1 ? "s" : ""}
               </span>
               <button
                 onClick={handleClearAll}
                 title="Limpiar selección"
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "var(--text3)",
-                  display: "flex",
-                  alignItems: "center",
-                  padding: 2,
-                  borderRadius: 3,
-                  transition: "color 100ms ease",
-                }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--text)")}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--text3)")}
+                className={css.button2}
+                onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--cs-texto)")}
+                onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--cs-texto-atenuado)")}
               >
                 <X size={12} />
               </button>
@@ -358,20 +290,12 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
         placeholder="Buscar categoría..."
         value={query}
         onChange={(e) => setQuery(e.currentTarget.value)}
-        leftSection={<Search size={13} color="var(--text3)" />}
+        leftSection={<Search size={13} color="var(--cs-texto-atenuado)" />}
         rightSection={
           query ? (
             <button
               onClick={() => setQuery("")}
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                color: "var(--text3)",
-                display: "flex",
-                alignItems: "center",
-                padding: 0,
-              }}
+              className={css.button3}
             >
               <X size={12} />
             </button>
@@ -381,39 +305,20 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
         autoComplete="off"
         mb={8}
         styles={{
-          input: { fontSize: 13 },
+          input: { fontSize: "calc(var(--cs-tam-texto) - 1px)" },
         }}
       />
 
       {/* Tree / search results */}
       <div
-        style={{
-          border: "1px solid var(--mantine-color-dark-5)",
-          borderRadius: 6,
-          background: "var(--mantine-color-dark-7)",
-          overflow: "hidden",
-          width: "100%",
-          boxSizing: "border-box",
-        }}
+        className={css.div5}
       >
         <div
-          style={{
-            maxHeight: 240,
-            overflowY: "auto",
-            overflowX: "hidden",
-            padding: "4px 4px",
-          }}
+          className={css.div6}
         >
           {isLoading && (
             <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "16px 12px",
-                color: "var(--text3)",
-                fontSize: 13,
-              }}
+              className={css.div7}
             >
               <Loader size={14} color="gray" />
               Cargando categorías...
@@ -422,24 +327,12 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
 
           {isError && !isLoading && (
             <div
-              style={{
-                padding: "16px 12px",
-                color: "var(--mantine-color-red-4)",
-                fontSize: 13,
-              }}
+              className={css.div8}
             >
               Error al cargar categorías.{" "}
               <button
                 onClick={() => window.location.reload()}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "var(--mantine-color-amber-4)",
-                  padding: 0,
-                  fontSize: 13,
-                  textDecoration: "underline",
-                }}
+                className={css.button4}
               >
                 Reintentar
               </button>
@@ -450,11 +343,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
             <>
               {searchResults.length === 0 ? (
                 <div
-                  style={{
-                    padding: "16px 12px",
-                    color: "var(--text3)",
-                    fontSize: 13,
-                  }}
+                  className={css.div9}
                 >
                   Sin resultados para &quot;{query.trim()}&quot;
                 </div>
@@ -465,19 +354,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
                     <div
                       key={leaf.id}
                       onClick={() => handleToggle([leaf.id])}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 8,
-                        padding: "5px 8px",
-                        borderRadius: 4,
-                        cursor: "pointer",
-                        userSelect: "none",
-                        transition: "background 100ms ease",
-                        width: "100%",
-                        boxSizing: "border-box",
-                        minWidth: 0,
-                      }}
+                      className={css.div10}
                       onMouseEnter={(e) => {
                         (e.currentTarget as HTMLElement).style.background =
                           "color-mix(in srgb, var(--mantine-color-dark-5) 60%, transparent)";
@@ -498,15 +375,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
                         styles={{ input: { cursor: "pointer" } }}
                       />
                       <span
-                        style={{
-                          fontSize: 13,
-                          color: checked ? "var(--mantine-color-amber-3)" : "var(--text2)",
-                          flex: 1,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                          transition: "color 100ms ease",
-                        }}
+                        className={css.span6} style={{ color: checked ? "var(--mantine-color-amber-3)" : "var(--cs-texto-secundario)" }}
                       >
                         <HighlightedText text={leaf.completeName} query={query} />
                       </span>
@@ -535,12 +404,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
       {/* Required hint */}
       {value.length === 0 && !isLoading && (
         <div
-          style={{
-            fontSize: 11,
-            color: "var(--text3)",
-            marginTop: 6,
-            paddingLeft: 2,
-          }}
+          className={css.div11}
         >
           Seleccioná al menos una categoría para continuar
         </div>

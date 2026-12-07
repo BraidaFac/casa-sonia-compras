@@ -8,6 +8,7 @@ import {
   type ClassifiedValue,
 } from "@/lib/size-classifier";
 import type { SizeAttribute, SizeValue } from "@/app/api/size-attributes/route";
+import css from "./SizePickerModal.module.css";
 
 interface Props {
   opened: boolean;
@@ -35,8 +36,8 @@ if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
     }
 
     .sp-attr-card {
-      background: var(--surface2);
-      border: 1px solid var(--border);
+      background: var(--cs-superficie-2);
+      border: 1px solid var(--cs-borde);
       border-radius: 8px;
       padding: 14px 16px;
       cursor: pointer;
@@ -45,18 +46,18 @@ if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
       width: 100%;
     }
     .sp-attr-card:hover {
-      background: var(--surface3);
-      border-color: var(--border2);
+      background: var(--cs-superficie-3);
+      border-color: var(--cs-borde-2);
     }
     .sp-attr-card:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--cs-acento);
       outline-offset: 2px;
     }
 
     .sp-type-card {
       flex: 1;
-      background: var(--surface2);
-      border: 1px solid var(--border);
+      background: var(--cs-superficie-2);
+      border: 1px solid var(--cs-borde);
       border-radius: 8px;
       padding: 20px 16px;
       cursor: pointer;
@@ -67,19 +68,19 @@ if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
       gap: 8px;
     }
     .sp-type-card:hover {
-      background: var(--surface3);
-      border-color: var(--accent);
+      background: var(--cs-superficie-3);
+      border-color: var(--cs-acento);
     }
     .sp-type-card:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--cs-acento);
       outline-offset: 2px;
     }
 
     .sp-chip {
       border-radius: 6px;
-      border: 1px solid var(--border2);
-      background: var(--surface2);
-      color: var(--text2);
+      border: 1px solid var(--cs-borde-2);
+      background: var(--cs-superficie-2);
+      color: var(--cs-texto-secundario);
       cursor: pointer;
       transition: background 0.1s, border-color 0.1s, color 0.1s, transform 0.08s;
       display: flex;
@@ -89,24 +90,24 @@ if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
       gap: 2px;
       min-width: 52px;
       padding: 6px 12px;
-      font-family: var(--font-sans);
+      font-family: var(--cs-texto-fuente);
       user-select: none;
     }
     .sp-chip:hover:not(.sp-chip--selected) {
-      background: var(--surface3);
-      border-color: var(--border2);
-      color: var(--text);
+      background: var(--cs-superficie-3);
+      border-color: var(--cs-borde-2);
+      color: var(--cs-texto);
     }
     .sp-chip--selected {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #1c1917;
+      background: var(--cs-acento);
+      border-color: var(--cs-acento);
+      color: var(--cs-fondo);
     }
     .sp-chip:active {
       transform: scale(0.95);
     }
     .sp-chip:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--cs-acento);
       outline-offset: 2px;
     }
 
@@ -114,7 +115,7 @@ if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
       display: flex;
       align-items: center;
       gap: 4px;
-      color: var(--text3);
+      color: var(--cs-texto-atenuado);
       font-size: 13px;
       cursor: pointer;
       padding: 2px 6px 2px 2px;
@@ -124,11 +125,11 @@ if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
       transition: color 0.12s, background 0.12s;
     }
     .sp-back-btn:hover {
-      color: var(--text2);
-      background: var(--surface3);
+      color: var(--cs-texto-secundario);
+      background: var(--cs-superficie-3);
     }
     .sp-back-btn:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--cs-acento);
       outline-offset: 2px;
     }
   `;
@@ -139,21 +140,14 @@ if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
 function Breadcrumb({ parts }: { parts: string[] }) {
   if (parts.length === 0) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+    <div className={css.div1}>
       {parts.map((p, i) => (
-        <span key={i} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+        <span key={i} className={css.span1}>
           {i > 0 && (
-            <span style={{ color: "var(--text3)", fontSize: 12 }}>›</span>
+            <span className={css.span2}>›</span>
           )}
           <span
-            style={{
-              fontSize: 12,
-              padding: "1px 8px",
-              borderRadius: 4,
-              background: i === parts.length - 1 ? "var(--accent-bg)" : "transparent",
-              color: i === parts.length - 1 ? "var(--accent)" : "var(--text3)",
-              fontWeight: i === parts.length - 1 ? 600 : 400,
-            }}
+            className={css.span3} style={{ background: i === parts.length - 1 ? "var(--cs-acento-fondo)" : "transparent", color: i === parts.length - 1 ? "var(--cs-acento)" : "var(--cs-texto-atenuado)", fontWeight: i === parts.length - 1 ? 600 : 400 }}
           >
             {p}
           </span>
@@ -313,7 +307,7 @@ export function SizePickerModal({
       opened={opened}
       onClose={onClose}
       title={
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div className={css.div2}>
           {canGoBack && (
             <button type="button" className="sp-back-btn" onClick={goBack} aria-label="Volver">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
@@ -322,8 +316,8 @@ export function SizePickerModal({
               Volver
             </button>
           )}
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Text size="sm" fw={600} style={{ color: "var(--text)", lineHeight: 1.2 }}>
+          <div className={css.div3}>
+            <Text size="sm" fw={600} className={css.text1}>
               Seleccionar talles
             </Text>
             {breadcrumb.length > 0 && <Breadcrumb parts={breadcrumb} />}
@@ -335,7 +329,7 @@ export function SizePickerModal({
       styles={{
         header: {
           paddingBottom: 12,
-          borderBottom: "1px solid var(--border)",
+          borderBottom: "1px solid var(--cs-borde)",
           marginBottom: 0,
         },
         body: {
@@ -348,33 +342,21 @@ export function SizePickerModal({
         <div key={`attr-${stepKey}`} className="sp-step">
           <Text
             size="xs"
-            style={{
-              color: "var(--text3)",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-              fontWeight: 600,
-              marginBottom: 12,
-            }}
+            className={css.text2}
           >
             {stepLabel}
           </Text>
 
           {sizeAttributes.length === 0 ? (
             <div
-              style={{
-                padding: "32px 16px",
-                textAlign: "center",
-                background: "var(--surface2)",
-                borderRadius: 8,
-                border: "1px dashed var(--border2)",
-              }}
+              className={css.div4}
             >
-              <Text size="sm" style={{ color: "var(--text3)" }}>
+              <Text size="sm" className={css.text3}>
                 No hay atributos de talle en Odoo.
               </Text>
             </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8 }}>
+            <div className={css.div5}>
               {sizeAttributes.map((attr) => (
                 <button
                   key={attr.id}
@@ -382,10 +364,10 @@ export function SizePickerModal({
                   className="sp-attr-card"
                   onClick={() => handleSelectAttribute(attr)}
                 >
-                  <Text size="sm" fw={500} style={{ color: "var(--text)" }}>
+                  <Text size="sm" fw={500} className={css.text4}>
                     {attr.name}
                   </Text>
-                  <Text size="xs" style={{ color: "var(--text3)", marginTop: 2 }}>
+                  <Text size="xs" className={css.text5}>
                     {attr.values?.length ?? 0} talles
                   </Text>
                 </button>
@@ -393,8 +375,8 @@ export function SizePickerModal({
             </div>
           )}
 
-          <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end" }}>
-            <Button variant="default" size="sm" onClick={onClose} style={{ whiteSpace: "nowrap" }}>
+          <div className={css.div6}>
+            <Button variant="default" size="sm" onClick={onClose} className={css.button1}>
               Cancelar
             </Button>
           </div>
@@ -406,27 +388,21 @@ export function SizePickerModal({
         <div key={`type-${stepKey}`} className="sp-step">
           <Text
             size="xs"
-            style={{
-              color: "var(--text3)",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-              fontWeight: 600,
-              marginBottom: 12,
-            }}
+            className={css.text2}
           >
             {stepLabel}
           </Text>
 
-          <div style={{ display: "flex", gap: 10 }}>
+          <div className={css.div7}>
             <button
               type="button"
               className="sp-type-card"
               onClick={() => { advance(); setSelectedType("letter"); }}
             >
-              <span style={{ fontSize: 22, letterSpacing: "-0.03em", color: "var(--text)", fontWeight: 700, fontFamily: "var(--font-mono)" }}>
+              <span className={css.span4}>
                 S·M·L
               </span>
-              <Text size="sm" fw={500} style={{ color: "var(--text2)" }}>Letras</Text>
+              <Text size="sm" fw={500} className={css.text6}>Letras</Text>
             </button>
 
             <button
@@ -434,15 +410,15 @@ export function SizePickerModal({
               className="sp-type-card"
               onClick={() => { advance(); setSelectedType("numeric"); }}
             >
-              <span style={{ fontSize: 22, letterSpacing: "-0.03em", color: "var(--text)", fontWeight: 700, fontFamily: "var(--font-mono)" }}>
+              <span className={css.span4}>
                 32·36
               </span>
-              <Text size="sm" fw={500} style={{ color: "var(--text2)" }}>Numérico</Text>
+              <Text size="sm" fw={500} className={css.text6}>Numérico</Text>
             </button>
           </div>
 
-          <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end" }}>
-            <Button variant="default" size="sm" onClick={onClose} style={{ whiteSpace: "nowrap" }}>
+          <div className={css.div6}>
+            <Button variant="default" size="sm" onClick={onClose} className={css.button1}>
               Cancelar
             </Button>
           </div>
@@ -454,35 +430,29 @@ export function SizePickerModal({
         <div key={`suffix-${stepKey}`} className="sp-step">
           <Text
             size="xs"
-            style={{
-              color: "var(--text3)",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-              fontWeight: 600,
-              marginBottom: 12,
-            }}
+            className={css.text2}
           >
             {stepLabel}
           </Text>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(100px, 1fr))", gap: 8 }}>
+          <div className={css.div8}>
             {hierarchy.suffixes.map((suffix) => (
               <button
                 key={suffix}
                 type="button"
-                className="sp-attr-card"
+                className={`sp-attr-card ${css.button2}`}
                 onClick={() => { advance(); setSelectedSuffix(suffix); }}
-                style={{ textAlign: "center", padding: "16px 12px" }}
+                
               >
-                <Text size="sm" fw={600} style={{ color: "var(--text)", fontFamily: "var(--font-mono)" }}>
+                <Text size="sm" fw={600} className={css.text7}>
                   {suffix}
                 </Text>
               </button>
             ))}
           </div>
 
-          <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end" }}>
-            <Button variant="default" size="sm" onClick={onClose} style={{ whiteSpace: "nowrap" }}>
+          <div className={css.div6}>
+            <Button variant="default" size="sm" onClick={onClose} className={css.button1}>
               Cancelar
             </Button>
           </div>
@@ -495,21 +465,14 @@ export function SizePickerModal({
           {/* Hint */}
           <Text
             size="xs"
-            style={{ color: "var(--text3)", marginBottom: 12 }}
+            className={css.text8}
           >
             Click para seleccionar · Shift+click para rango
           </Text>
 
           {/* Chip grid */}
           <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 6,
-              maxHeight: 280,
-              overflowY: "auto",
-              paddingRight: 2,
-            }}
+            className={css.div9}
           >
             {candidates.map((cv, idx) => {
               const isSelected = selectedIds.has(cv.value.id);
@@ -521,17 +484,12 @@ export function SizePickerModal({
                   onClick={(e) => handleChipClick(idx, cv.value.id, e)}
                   aria-pressed={isSelected}
                 >
-                  <span style={{ fontSize: 13, fontWeight: isSelected ? 700 : 500, lineHeight: 1.2 }}>
+                  <span className={css.span5} style={{ fontWeight: isSelected ? 700 : 500 }}>
                     {cv.value.name}
                   </span>
                   {cv.value.equivalencia && (
                     <span
-                      style={{
-                        fontSize: 10,
-                        opacity: isSelected ? 0.7 : 0.55,
-                        lineHeight: 1,
-                        fontFamily: "var(--font-mono)",
-                      }}
+                      className={css.span6} style={{ opacity: isSelected ? 0.7 : 0.55 }}
                     >
                       {cv.value.equivalencia}
                     </span>
@@ -543,94 +501,49 @@ export function SizePickerModal({
 
           {/* Footer bar */}
           <div
-            style={{
-              marginTop: 16,
-              paddingTop: 14,
-              borderTop: "1px solid var(--border)",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
+            className={css.div10}
           >
             {/* Utility actions */}
             <button
               type="button"
               onClick={() => setSelectedIds(new Set(candidates.map((c) => c.value.id)))}
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                color: "var(--text3)",
-                fontSize: 12,
-                fontFamily: "var(--font-sans)",
-                padding: "4px 6px",
-                borderRadius: 4,
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-                transition: "color 0.12s",
-              }}
-              onMouseEnter={e => (e.currentTarget.style.color = "var(--text2)")}
-              onMouseLeave={e => (e.currentTarget.style.color = "var(--text3)")}
+              className={css.button3}
+              onMouseEnter={e => (e.currentTarget.style.color = "var(--cs-texto-secundario)")}
+              onMouseLeave={e => (e.currentTarget.style.color = "var(--cs-texto-atenuado)")}
             >
               Todos
             </button>
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                color: "var(--text3)",
-                fontSize: 12,
-                fontFamily: "var(--font-sans)",
-                padding: "4px 6px",
-                borderRadius: 4,
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-                transition: "color 0.12s",
-              }}
-              onMouseEnter={e => (e.currentTarget.style.color = "var(--text2)")}
-              onMouseLeave={e => (e.currentTarget.style.color = "var(--text3)")}
+              className={css.button3}
+              onMouseEnter={e => (e.currentTarget.style.color = "var(--cs-texto-secundario)")}
+              onMouseLeave={e => (e.currentTarget.style.color = "var(--cs-texto-atenuado)")}
             >
               Limpiar
             </button>
 
             {/* Count badge */}
             <div
-              style={{
-                marginLeft: 4,
-                padding: "2px 8px",
-                borderRadius: 4,
-                background: selectedIds.size > 0 ? "var(--accent-bg)" : "transparent",
-                border: selectedIds.size > 0 ? "1px solid rgba(217,119,6,0.25)" : "1px solid transparent",
-                transition: "background 0.15s, border-color 0.15s",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
+              className={css.div11} style={{ background: selectedIds.size > 0 ? "var(--cs-acento-fondo)" : "transparent", border: selectedIds.size > 0 ? "1px solid color-mix(in srgb, var(--cs-acento) 25%, transparent)" : "1px solid transparent" }}
             >
               <Text
                 size="xs"
-                style={{
-                  color: selectedIds.size > 0 ? "var(--accent)" : "var(--text3)",
-                  fontWeight: 600,
-                  fontVariantNumeric: "tabular-nums",
-                  transition: "color 0.15s",
-                }}
+                className={css.text9} style={{ color: selectedIds.size > 0 ? "var(--cs-acento)" : "var(--cs-texto-atenuado)" }}
               >
                 {selectedIds.size} sel.
               </Text>
             </div>
 
             {/* Spacer */}
-            <div style={{ flex: 1 }} />
+            <div className={css.div12} />
 
             {/* Primary actions */}
             <Button
               variant="default"
               size="sm"
               onClick={onClose}
-              style={{ whiteSpace: "nowrap", flexShrink: 0 }}
+              className={css.button4}
             >
               Cancelar
             </Button>
@@ -639,7 +552,7 @@ export function SizePickerModal({
               size="sm"
               disabled={selectedIds.size === 0}
               onClick={handleConfirm}
-              style={{ whiteSpace: "nowrap", flexShrink: 0 }}
+              className={css.button4}
             >
               Confirmar ({selectedIds.size})
             </Button>

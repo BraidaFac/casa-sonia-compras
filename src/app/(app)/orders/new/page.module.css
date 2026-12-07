@@ -1,0 +1,20 @@
+.div1 {
+  min-height: 100dvh;
+  background: var(--cs-fondo);
+  padding-bottom: 80px;
+}
+
+.div2 {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.button1 {
+  background: none;
+  border: 1px solid var(--mantine-color-amber-5);
+  border-radius: var(--cs-radio-chico);
+  cursor: pointer;
+  color: var(--mantine-color-amber-5);
+  font-size: var(--cs-tam-texto-chico);
+  padding: 2px 10px;
+}

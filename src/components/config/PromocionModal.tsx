@@ -6,6 +6,7 @@ import {
 } from "@mantine/core";
 import { DateInput } from "@/components/ui/DateInput";
 import type { BancoRecord } from "./BancoModal";
+import css from "./PromocionModal.module.css";
 
 export interface PromocionRecord {
   id: number;
@@ -177,7 +178,7 @@ export function PromocionModal({ opened, onClose, onSave, item, bancos, saving, 
 
         <div>
           <Group justify="space-between" mb={4}>
-            <Text size="sm" fw={500}>Banco <span style={{ color: "var(--mantine-color-red-6)" }}>*</span></Text>
+            <Text size="sm" fw={500}>Banco <span className={css.span1}>*</span></Text>
             <Button
               size="compact-xs"
               variant="subtle"
@@ -317,10 +318,10 @@ export function PromocionModal({ opened, onClose, onSave, item, bancos, saving, 
           />
           <DateInput
             label={
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <span className={css.span2}>
                 Vigencia hasta
                 <Tooltip label="Vacío = sin fecha de fin" withArrow position="top">
-                  <span style={{ cursor: "help", color: "var(--mantine-color-dimmed)", fontSize: 11, lineHeight: 1 }}>ⓘ</span>
+                  <span className={css.span3}>ⓘ</span>
                 </Tooltip>
               </span>
             }

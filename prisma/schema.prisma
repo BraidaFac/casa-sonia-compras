@@ -53,6 +53,8 @@ model Employee {
   tesoreriaDiariosCreados         TesoreriaDiario[]    @relation("TesoreriaDiarioCreador")
   tesoreriaCuentasCreadas         TesoreriaCuenta[]    @relation("TesoreriaCuentaCreador")
   tesoreriaConfigCreada           TesoreriaConfig[]    @relation("TesoreriaConfigCreador")
+  estilosConfigCreada             EstilosConfig[]      @relation("EstilosConfigCreador")
+  fuentesSubidas                  FuenteSubida[]       @relation("FuenteSubidaCreador")
 
   @@map("employees")
 }
@@ -375,4 +377,30 @@ model TesoreriaConfig {
   actualizadoEn           DateTime @updatedAt @map("actualizado_en")
 
   @@map("tesoreria_config")
+}
+
+model EstilosConfig {
+  id            Int      @id @default(1)
+  datos         Json
+  creadoPorId   Int      @map("creado_por_id")
+  creadoPor     Employee @relation("EstilosConfigCreador", fields: [creadoPorId], references: [id])
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  @@map("estilos_config")
+}
+
+// Fuente subida por el admin. Archivo en public/uploads/fuentes/<archivo>.
+model FuenteSubida {
+  id            Int      @id @default(autoincrement())
+  nombre        String   @db.VarChar(80)
+  archivo       String   @unique @db.VarChar(80)
+  formato       String   @db.VarChar(10) // woff2 | woff | ttf | otf
+  bytes         Int
+  creadoPorId   Int      @map("creado_por_id")
+  creadoPor     Employee @relation("FuenteSubidaCreador", fields: [creadoPorId], references: [id])
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  @@map("fuente_subida")
 }

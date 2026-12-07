@@ -5,6 +5,7 @@ import { Modal, Button, Group, Text, Checkbox, Stack, Divider, ScrollArea } from
 import { DragDropContext, Droppable, Draggable, type DropResult } from "@hello-pangea/dnd";
 import { GripVertical, FileDown, Loader2 } from "lucide-react";
 import type { PromoVigente, DescuentoVigente } from "@/lib/configPricing";
+import css from "./GenerarPdfPromoModal.module.css";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -190,11 +191,11 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
       title="Generar PDF de promociones"
       size="xl"
     >
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, minHeight: 400 }}>
+      <div className={css.div1}>
 
         {/* ── Left: Selection ── */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <Text size="xs" fw={600} tt="uppercase" c="dimmed" style={{ letterSpacing: "0.06em" }}>
+        <div className={css.div2}>
+          <Text size="xs" fw={600} tt="uppercase" c="dimmed" className={css.text1}>
             Selección
           </Text>
 
@@ -212,8 +213,8 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
                       onChange={() => togglePromo(p.id)}
                       label={
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600 }}>{promoLabel(p)}</div>
-                          <div style={{ fontSize: 11, color: "var(--mantine-color-dimmed)" }}>{promoSub(p)}</div>
+                          <div className={css.div3}>{promoLabel(p)}</div>
+                          <div className={css.div4}>{promoSub(p)}</div>
                         </div>
                       }
                       styles={{ body: { alignItems: "flex-start" }, input: { marginTop: 2 } }}
@@ -234,8 +235,8 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
                       onChange={() => togglePromo(p.id)}
                       label={
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600 }}>{promoLabel(p)}</div>
-                          <div style={{ fontSize: 11, color: "var(--mantine-color-dimmed)" }}>{promoSub(p)}</div>
+                          <div className={css.div3}>{promoLabel(p)}</div>
+                          <div className={css.div4}>{promoSub(p)}</div>
                         </div>
                       }
                       styles={{ body: { alignItems: "flex-start" }, input: { marginTop: 2 } }}
@@ -256,8 +257,8 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
                       onChange={() => toggleProxima(p.id)}
                       label={
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600 }}>{promoLabel(p)}</div>
-                          <div style={{ fontSize: 11, color: "var(--mantine-color-dimmed)" }}>{promoSub(p)}</div>
+                          <div className={css.div3}>{promoLabel(p)}</div>
+                          <div className={css.div4}>{promoSub(p)}</div>
                         </div>
                       }
                       styles={{ body: { alignItems: "flex-start" }, input: { marginTop: 2 } }}
@@ -278,8 +279,8 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
                       onChange={() => toggleDescuento(d.id)}
                       label={
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600 }}>{descuentoLabel(d)}</div>
-                          <div style={{ fontSize: 11, color: "var(--mantine-color-dimmed)" }}>{descuentoSub(d)}</div>
+                          <div className={css.div3}>{descuentoLabel(d)}</div>
+                          <div className={css.div4}>{descuentoSub(d)}</div>
                         </div>
                       }
                       styles={{ body: { alignItems: "flex-start" }, input: { marginTop: 2 } }}
@@ -293,8 +294,8 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
         </div>
 
         {/* ── Right: Order ── */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <Text size="xs" fw={600} tt="uppercase" c="dimmed" style={{ letterSpacing: "0.06em" }}>
+        <div className={css.div2}>
+          <Text size="xs" fw={600} tt="uppercase" c="dimmed" className={css.text1}>
             Orden en el PDF ({ordered.length})
           </Text>
 
@@ -319,47 +320,33 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
                             <div
                               ref={prov.innerRef}
                               {...prov.draggableProps}
+                              className={css.itemArrastrable}
                               style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                                padding: "7px 10px",
-                                marginBottom: 4,
-                                borderRadius: 8,
-                                width: 300,
                                 background: snapshot.isDragging
                                   ? "var(--mantine-color-dark-5)"
                                   : item.kind === "descuento"
-                                  ? "color-mix(in srgb, var(--mantine-color-teal-9) 30%, var(--mantine-color-dark-6))"
+                                  ? "color-mix(in srgb, var(--mantine-color-green-9) 30%, var(--mantine-color-dark-6))"
                                   : "var(--mantine-color-dark-6)",
-                                border: `1px solid ${item.kind === "descuento" ? "var(--mantine-color-teal-8)" : "var(--mantine-color-dark-4)"}`,
-                                cursor: "grab",
+                                border: `1px solid ${item.kind === "descuento" ? "var(--mantine-color-green-8)" : "var(--mantine-color-dark-4)"}`,
                                 boxShadow: snapshot.isDragging ? "0 4px 12px rgba(0,0,0,0.3)" : "none",
                                 ...prov.draggableProps.style,
                               }}
                             >
                               <span
                                 {...prov.dragHandleProps}
-                                style={{ color: "var(--mantine-color-dimmed)", display: "flex", flexShrink: 0 }}
+                                className={css.span1}
                               >
                                 <GripVertical size={14} />
                               </span>
-                              <div style={{ minWidth: 0, flex: 1 }}>
-                                <div style={{ fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              <div className={css.div5}>
+                                <div className={css.div6}>
                                   {item.label}
                                 </div>
-                                <div style={{ fontSize: 10, color: "var(--mantine-color-dimmed)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                <div className={css.div7}>
                                   {item.sub}
                                 </div>
                               </div>
-                              <span style={{
-                                fontSize: 9,
-                                fontWeight: 700,
-                                letterSpacing: "0.05em",
-                                textTransform: "uppercase",
-                                color: item.kind === "descuento" ? "var(--mantine-color-teal-4)" : "var(--mantine-color-dimmed)",
-                                flexShrink: 0,
-                              }}>
+                              <span className={css.span2} style={{ color: item.kind === "descuento" ? "var(--mantine-color-green-4)" : "var(--mantine-color-dimmed)" }}>
                                 {item.kind === "descuento" ? "desc." : "promo"}
                               </span>
                             </div>
@@ -383,7 +370,7 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
         <Button variant="subtle" onClick={onClose} disabled={loading}>Cancelar</Button>
         <Button
           color="amber"
-          leftSection={loading ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <FileDown size={14} />}
+          leftSection={loading ? <Loader2 size={14} className={css.loader21} /> : <FileDown size={14} />}
           onClick={handleGenerar}
           loading={loading}
           disabled={!canGenerar}

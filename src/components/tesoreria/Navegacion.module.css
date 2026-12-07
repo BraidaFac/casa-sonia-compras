@@ -1,0 +1,16 @@
+.div1 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group1.group1 {
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.link1.link1 {
+  padding: 6px 12px;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  margin-bottom: -1px;
+  text-decoration: none;
+}

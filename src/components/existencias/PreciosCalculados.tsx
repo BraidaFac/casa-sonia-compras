@@ -7,6 +7,7 @@ import {
 } from "@/lib/configPricing";
 import type { DescuentoVigente, PromoVigente, CategoriaFlat } from "@/lib/configPricing";
 import { getBankIcon, BANK_ICON_VIEWBOX } from "@/lib/bankIcons";
+import css from "./PreciosCalculados.module.css";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -114,13 +115,7 @@ function ChipsContent({
 }) {
   const separator = (
     <div
-      style={{
-        flexShrink: 0,
-        width: 1,
-        height: 18,
-        background: "var(--border)",
-        margin: "0 8px",
-      }}
+      className={css.div1}
     />
   );
 
@@ -130,21 +125,12 @@ function ChipsContent({
       {todosDesc.map((d) => (
         <div
           key={`${keyPrefix}-desc-${d.medioPagoId}`}
-          style={{
-            flexShrink: 0,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 5,
-            padding: "3px 9px",
-            borderRadius: 20,
-            background: "color-mix(in srgb, var(--mantine-color-green-6) 12%, transparent)",
-            border: "1px solid color-mix(in srgb, var(--mantine-color-green-6) 35%, transparent)",
-          }}
+          className={css.div2}
         >
-          <span style={{ fontSize: 11, color: "var(--mantine-color-green-4)", fontWeight: 700 }}>
+          <span className={css.span1}>
             🏷
           </span>
-          <Text size="xs" c="var(--mantine-color-green-3)" fw={500} style={{ whiteSpace: "nowrap" }}>
+          <Text size="xs" c="var(--mantine-color-green-3)" fw={500} className={css.text1}>
             {d.label}
           </Text>
         </div>
@@ -166,16 +152,7 @@ function ChipsContent({
         return (
           <div
             key={`${keyPrefix}-promo-${promo.id}`}
-            style={{
-              flexShrink: 0,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              padding: "3px 9px",
-              borderRadius: 20,
-              background: `color-mix(in srgb, var(--mantine-color-${color}-6) 10%, transparent)`,
-              border: `1px solid color-mix(in srgb, var(--mantine-color-${color}-6) 30%, transparent)`,
-            }}
+            className={css.div3} style={{ background: `color-mix(in srgb, var(--mantine-color-${color}-6) 10%, transparent)`, border: `1px solid color-mix(in srgb, var(--mantine-color-${color}-6) 30%, transparent)` }}
           >
             {promo.bancos.filter((b) => b != null).map((b) => {
               const icon = getBankIcon(b.icono);
@@ -183,7 +160,7 @@ function ChipsContent({
               const sz = Math.round(14 * (icon.scale ?? 1));
               return icon.svgSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={b.id} src={icon.svgSrc} width={sz} height={sz} alt={icon.nombre} style={{ flexShrink: 0, objectFit: "contain" }} />
+                <img key={b.id} src={icon.svgSrc} width={sz} height={sz} alt={icon.nombre} className={css.img1} />
               ) : (
                 <svg
                   key={b.id}
@@ -191,7 +168,7 @@ function ChipsContent({
                   width={14}
                   height={14}
                   fill={`#${icon.color}`}
-                  style={{ flexShrink: 0 }}
+                  className={css.svg1}
                   aria-label={icon.nombre}
                 >
                   <path d={icon.svgPath} />
@@ -199,9 +176,9 @@ function ChipsContent({
               );
             })}
             {promo.bancos.every((b) => !b?.icono) && (
-              <span style={{ fontSize: 11 }}>💳</span>
+              <span className={css.span2}>💳</span>
             )}
-            <Text size="xs" c={`var(--mantine-color-${color}-3)`} fw={500} style={{ whiteSpace: "nowrap" }}>
+            <Text size="xs" c={`var(--mantine-color-${color}-3)`} fw={500} className={css.text1}>
               {banco} — {promo.titulo} {precioStr}
             </Text>
           </div>
@@ -231,12 +208,7 @@ export function BandaDescuentosPromos({
 
   return (
     <div
-      style={{
-        overflow: "hidden",
-        borderTop: "1px solid var(--border)",
-        background: "color-mix(in srgb, var(--bg) 80%, transparent)",
-        padding: "7px 0",
-      }}
+      className={css.div4}
     >
       <style>{`
         @keyframes banda-marquee {
@@ -245,13 +217,7 @@ export function BandaDescuentosPromos({
         }
       `}</style>
       <div
-        style={{
-          display: "inline-flex",
-          gap: 8,
-          alignItems: "center",
-          whiteSpace: "nowrap",
-          animation: `banda-marquee ${duration}s linear infinite`,
-        }}
+        className={css.div5} style={{ animation: `banda-marquee ${duration}s linear infinite` }}
       >
         <ChipsContent
           todosDesc={todosDesc}

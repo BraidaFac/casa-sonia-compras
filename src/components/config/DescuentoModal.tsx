@@ -4,6 +4,7 @@ import { Modal, Stack, TextInput, Select, NumberInput, Switch, Button, Group, Te
 import { DateInput } from "@/components/ui/DateInput";
 import type { MedioPagoRecord } from "./MedioPagoModal";
 import type { ProductCategory } from "@/app/api/categories/route";
+import css from "./DescuentoModal.module.css";
 
 export interface DescuentoRecord {
   id: number;
@@ -156,10 +157,10 @@ export function DescuentoModal({ opened, onClose, onSave, item, mediosPago, cate
           />
           <DateInput
             label={
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <span className={css.span1}>
                 Vigencia hasta
                 <Tooltip label="Vacío = sin fecha de fin" withArrow position="top">
-                  <span style={{ cursor: "help", color: "var(--mantine-color-dimmed)", fontSize: 11, lineHeight: 1 }}>ⓘ</span>
+                  <span className={css.span2}>ⓘ</span>
                 </Tooltip>
               </span>
             }

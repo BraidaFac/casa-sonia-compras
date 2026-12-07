@@ -1,40 +1,42 @@
 "use client";
-import { MantineProvider, createTheme } from "@mantine/core";
+import { useMemo } from "react";
+import { Button, MantineProvider, createTheme, type MantineColorsTuple } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
+import type { PaletasMantine } from "@/lib/estilosTema";
 
-const theme = createTheme({
-  primaryColor: "amber",
-  fontFamily: "var(--font-sans)",
-  headings: { fontFamily: "var(--font-display)" },
-  colors: {
-    dark: [
-      "#f5f0eb",
-      "#a89880",
-      "#6b5e52",
-      "#4a4845",
-      "#3a3835",
-      "#343230",
-      "#2c2a27",
-      "#242220",
-      "#1c1917",
-      "#0f0e0c",
-    ],
-    amber: [
-      "#fffbeb",
-      "#fef3c7",
-      "#fde68a",
-      "#fcd34d",
-      "#fbbf24",
-      "#f59e0b",
-      "#d97706",
-      "#b45309",
-      "#92400e",
-      "#78350f",
-    ],
-  },
-});
+// Las paletas se generan en el servidor desde el tema guardado (src/lib/estilosTema.ts → paletasMantine).
+// Tipografía, radios y tamaños apuntan a los tokens --cs-*; los overrides por componente están en src/styles/mantine.css.
+function temaMantine(paletas: PaletasMantine) {
+  return createTheme({
+    primaryColor: "amber",
+    colors: Object.fromEntries(Object.entries(paletas).map(([k, v]) => [k, v as unknown as MantineColorsTuple])),
+    fontFamily: "var(--cs-texto-fuente)",
+    fontFamilyMonospace: "var(--cs-numeros-fuente)",
+    headings: { fontFamily: "var(--cs-titulo-fuente)" },
+    radius: {
+      xs: "calc(var(--cs-radio-chico) / 2)",
+      sm: "var(--cs-radio-chico)",
+      md: "var(--cs-radio-medio)",
+      lg: "var(--cs-radio-grande)",
+      xl: "32px",
+    },
+    fontSizes: {
+      xs: "var(--cs-tam-texto-chico)",
+      sm: "var(--cs-tam-texto)",
+      md: "calc(var(--cs-tam-texto) + 2px)",
+      lg: "calc(var(--cs-tam-texto) + 4px)",
+      xl: "calc(var(--cs-tam-texto) + 6px)",
+    },
+    // Únicos breakpoints de la app: 639 / 1023 px (ver src/lib/breakpoints.ts)
+    breakpoints: { xs: "36em", sm: "40em", md: "64em", lg: "75em", xl: "88em" },
+    components: {
+      Button: Button.extend({ defaultProps: { color: "boton" } }),
+    },
+  });
+}
 
-export function AppMantineProvider({ children }: { children: React.ReactNode }) {
+export function AppMantineProvider({ children, paletas }: { children: React.ReactNode; paletas: PaletasMantine }) {
+  const theme = useMemo(() => temaMantine(paletas), [paletas]);
   return (
     <MantineProvider theme={theme} defaultColorScheme="dark">
       <Notifications position="top-right" zIndex={200} />

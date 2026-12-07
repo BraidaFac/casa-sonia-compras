@@ -10,6 +10,8 @@ import type { Fila } from "@/lib/tesoreriaVista";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { MONO, Monto } from "./comunes";
 import { ClipAdjuntos } from "./Adjuntos";
+import { MQ_MOVIL } from "@/lib/breakpoints";
+import css from "./DialogoOperacion.module.css";
 
 const fechaHora = (s: string | null) => (s ? new Date(s).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : "");
 const fechaAR = (f?: string) => (f ? f.split("-").reverse().join("/") : "");
@@ -45,21 +47,21 @@ const MODELO: Record<string, string> = {
 };
 
 const H = ({ children }: { children: React.ReactNode }) => (
-  <Text style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text2)", fontWeight: 600, margin: "18px 0 6px" }}>{children}</Text>
+  <Text className={css.text1}>{children}</Text>
 );
 
 const Dato = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
-    <Text style={{ fontSize: 11, color: "var(--text2)" }}>{label}</Text>
-    <Text size="sm" style={{ color: "var(--text)" }}>{children || "—"}</Text>
+    <Text className={css.text2}>{label}</Text>
+    <Text size="sm" className={css.text3}>{children || "—"}</Text>
   </div>
 );
 
 function IconoPaso({ estado }: { estado: PasoView["estado"] }) {
-  if (estado === "OK") return <CheckCircle2 size={15} color="var(--green)" />;
-  if (estado === "ERROR") return <XCircle size={15} color="var(--red)" />;
-  if (estado === "EN_CURSO") return <Loader2 size={15} className="spin" color="var(--accent)" />;
-  return <Circle size={15} color="var(--text3)" />;
+  if (estado === "OK") return <CheckCircle2 size={15} color="var(--cs-exito)" />;
+  if (estado === "ERROR") return <XCircle size={15} color="var(--cs-error)" />;
+  if (estado === "EN_CURSO") return <Loader2 size={15} className="spin" color="var(--cs-acento)" />;
+  return <Circle size={15} color="var(--cs-texto-atenuado)" />;
 }
 
 const ESTADO_PASO: Record<PasoView["estado"], string> = { OK: "Hecho", ERROR: "Falló", EN_CURSO: "En curso", PENDIENTE: "Pendiente" };
@@ -77,7 +79,7 @@ function TablaPasos({ pasos, titulo }: { pasos: PasoView[]; titulo: string }) {
           {pasos.map((p) => (
             <Table.Tr key={`${p.fase}-${p.orden}`}>
               <Table.Td>{p.orden + 1}</Table.Td>
-              <Table.Td>{p.descripcion}{p.error && <Text size="xs" style={{ color: "var(--red)" }}>{p.error}</Text>}</Table.Td>
+              <Table.Td>{p.descripcion}{p.error && <Text size="xs" className={css.text4}>{p.error}</Text>}</Table.Td>
               <Table.Td><Group gap={6} wrap="nowrap"><IconoPaso estado={p.estado} />{ESTADO_PASO[p.estado]}{p.intentos > 1 ? ` (${p.intentos} intentos)` : ""}</Group></Table.Td>
               <Table.Td style={MONO}>{p.referencia}</Table.Td>
               <Table.Td>{p.odooId ? `${MODELO[p.odooModelo ?? ""] ?? p.odooModelo} #${p.odooId}` : "—"}</Table.Td>
@@ -183,7 +185,7 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
   onClose: () => void;
 }) {
   const qc = useQueryClient();
-  const movil = useMediaQuery("(max-width: 640px)");
+  const movil = useMediaQuery(MQ_MOVIL);
   const [accion, setAccion] = useState<"reanudar" | "anular" | "eliminar" | "marcar-anulada" | null>(null);
   const [preguntar, setPreguntar] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -209,7 +211,7 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
 
   const titulo = op ? (
     <Group gap={10}>
-      <Text style={{ fontFamily: "var(--font-display)", fontSize: 17, fontWeight: 600 }}>{TIPO_LABEL[op.tipo]}</Text>
+      <Text className={css.text5}>{TIPO_LABEL[op.tipo]}</Text>
       <Text size="xs" c="dimmed" style={MONO}>TES-{op.id}</Text>
       <Badge variant="light" color={ESTADO_COLOR[op.estado]}>{ESTADO_LABEL[op.estado]}</Badge>
       {(op.estado === "COMPLETADA" || op.estado === "PENDIENTE_DEBITO") && !enCurso && (
@@ -225,8 +227,8 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
     </Group>
   ) : fila ? (
     <Group gap={10}>
-      <Text style={{ fontFamily: "var(--font-display)", fontSize: 17, fontWeight: 600 }}>{fila.concepto}</Text>
-      <Badge variant="light" color="violet">Cargado en Odoo</Badge>
+      <Text className={css.text5}>{fila.concepto}</Text>
+      <Badge variant="light" color="blue">Cargado en Odoo</Badge>
     </Group>
   ) : "Operación";
 
@@ -237,14 +239,14 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
       {/* Movimiento cargado directamente en Odoo */}
       {!op && fila && (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+          <div className={css.div1}>
             <Dato label="Fecha">{fechaAR(fila.fecha)}</Dato>
             <Dato label="Contacto">{fila.contacto}</Dato>
             <Dato label="Cuenta">{fila.cuenta}</Dato>
           </div>
           <H>Movimiento por diario</H>
           <MovDiarios mov={fila.mov} pend={fila.pend} nombreDiario={nombreDiario} />
-          <Alert color="violet" variant="light" mt={16} p={10}>
+          <Alert color="blue" variant="light" mt={16} p={10}>
             <Text size="sm">Se cargó directamente en Odoo: suma en los totales, pero no se anula ni se reanuda desde la app.</Text>
           </Alert>
         </>
@@ -252,7 +254,7 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
 
       {op && (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+          <div className={css.div1}>
             <Dato label="Fecha contable">{fechaAR(op.fechaContable)}</Dato>
             <Dato label="Contacto">{op.contactoNombre}</Dato>
             <Dato label="Total"><span style={MONO}>$ {fmt(op.total)}</span></Dato>
@@ -262,7 +264,7 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
           {fila?.faltaEnOdoo && (op.estado === "COMPLETADA" || op.estado === "PENDIENTE_DEBITO") && (
             <Alert color="red" mt={16} p={10}>
               <Group justify="space-between" gap={8}>
-                <Text size="sm" style={{ flex: 1 }}>Los registros de esta operación ya no están en Odoo (se borraron allá). No suma en el TOTAL.</Text>
+                <Text size="sm" className={css.text6}>Los registros de esta operación ya no están en Odoo (se borraron allá). No suma en el TOTAL.</Text>
                 <Button size="xs" color="red" variant="light" loading={accion === "marcar-anulada"} disabled={!odooDisponible || !!accion} onClick={() => correr("marcar-anulada")}>Marcar como anulada</Button>
               </Group>
             </Alert>
@@ -290,10 +292,10 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
           )}
 
           <H>Historial</H>
-          <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          <div className={css.div2}>
             {op.eventos.map((e, i) => (
-              <Text key={i} size="xs" style={{ color: "var(--text2)" }}>
-                <span style={MONO}>{fechaHora(e.creadoEn)}</span> · <b style={{ color: "var(--text)" }}>{e.empleado}</b> · {EVENTO[e.tipo] ?? e.tipo}{e.detalle ? ` — ${e.detalle}` : ""}
+              <Text key={i} size="xs" className={css.text7}>
+                <span style={MONO}>{fechaHora(e.creadoEn)}</span> · <b className={css.text3}>{e.empleado}</b> · {EVENTO[e.tipo] ?? e.tipo}{e.detalle ? ` — ${e.detalle}` : ""}
               </Text>
             ))}
           </div>
@@ -302,13 +304,13 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
           <Group justify="flex-end" mt={20} gap={8}>
             {preguntar ? (
               <>
-                <Text size="sm" style={{ flex: 1 }}>Se revierten en Odoo todos los registros de esta operación, en orden inverso. Queda en la grilla como Anulada. ¿Anular?</Text>
+                <Text size="sm" className={css.text6}>Se revierten en Odoo todos los registros de esta operación, en orden inverso. Queda en la grilla como Anulada. ¿Anular?</Text>
                 <Button variant="default" disabled={accion === "anular"} onClick={() => setPreguntar(false)}>No</Button>
                 <Button color="red" loading={accion === "anular"} onClick={() => correr("anular")}>Sí, anular</Button>
               </>
             ) : confirmar && op.estado === "BORRADOR" && !enCurso ? (
               <>
-                <Text size="sm" style={{ flex: 1 }}>Revisá la operación: al confirmar se registra en Odoo. ¿Confirmar?</Text>
+                <Text size="sm" className={css.text6}>Revisá la operación: al confirmar se registra en Odoo. ¿Confirmar?</Text>
                 <Button variant="default" disabled={confirmar.cargando} onClick={onClose}>Volver</Button>
                 <Button loading={confirmar.cargando} disabled={!odooDisponible} onClick={confirmar.onOk}>Confirmar</Button>
               </>

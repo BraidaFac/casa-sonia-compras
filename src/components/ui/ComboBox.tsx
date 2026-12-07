@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Combobox, InputBase, useCombobox } from "@mantine/core";
 import type { AttributeValue } from "@/types";
+import s from "@/components/layout/Shell.module.css";
 
 interface Props {
   value: AttributeValue | null;
@@ -69,7 +70,7 @@ export function ComboBox({ value, options, placeholder = "Buscar...", error = fa
           error={error}
           size="xs"
           tabIndex={tabIndex}
-          styles={{ input: { fontSize: 13 } }}
+          styles={{ input: { fontSize: "calc(var(--cs-tam-texto) - 1px)" } }}
           onChange={(e) => {
             setSearch(e.currentTarget.value);
             combobox.openDropdown();
@@ -86,7 +87,7 @@ export function ComboBox({ value, options, placeholder = "Buscar...", error = fa
       </Combobox.Target>
 
       <Combobox.Dropdown>
-        <Combobox.Options mah={200} style={{ overflowY: "auto", overscrollBehavior: "contain" }}>
+        <Combobox.Options mah={200} className={s.opcionesScroll}>
           {filtered.length > 0 ? (
             filtered.map((opt) => (
               <Combobox.Option key={opt.id} value={String(opt.id)}>

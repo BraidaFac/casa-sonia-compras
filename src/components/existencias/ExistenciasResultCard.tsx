@@ -1,6 +1,7 @@
 "use client";
 import { Skeleton, Text } from "@mantine/core";
 import type { ExistenciasTemplateCard } from "@/types";
+import css from "./ExistenciasResultCard.module.css";
 
 interface ExistenciasResultCardProps {
   item: ExistenciasTemplateCard;
@@ -11,44 +12,24 @@ export function ExistenciasResultCard({ item, onClick }: ExistenciasResultCardPr
   return (
     <button
       onClick={() => onClick(item)}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        width: "100%",
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: 10,
-        overflow: "hidden",
-        cursor: "pointer",
-        textAlign: "left",
-        padding: 0,
-        transition: "border-color 120ms",
-      }}
+      className={css.button1}
       onMouseEnter={(e) => {
         (e.currentTarget as HTMLButtonElement).style.borderColor =
           "var(--mantine-color-amber-6)";
       }}
       onMouseLeave={(e) => {
-        (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+        (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--cs-borde)";
       }}
     >
       {/* Thumbnail */}
       <div
-        style={{
-          width: "100%",
-          aspectRatio: "1 / 1",
-          background: "var(--bg)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          overflow: "hidden",
-        }}
+        className={css.div1}
       >
         {item.thumbUrl ? (
           <img
             src={item.thumbUrl}
             alt={item.name}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            className={css.img1}
           />
         ) : (
           <Text size="xs" c="dimmed">
@@ -58,16 +39,12 @@ export function ExistenciasResultCard({ item, onClick }: ExistenciasResultCardPr
       </div>
 
       {/* Info */}
-      <div style={{ padding: "8px 10px 10px" }}>
+      <div className={css.div2}>
         <Text
           size="xs"
           fw={600}
           lineClamp={2}
-          style={{
-            fontFamily: "var(--font-sans)",
-            lineHeight: 1.3,
-            color: "var(--text1)",
-          }}
+          className={css.text1}
         >
           {item.name}
         </Text>
@@ -75,7 +52,7 @@ export function ExistenciasResultCard({ item, onClick }: ExistenciasResultCardPr
           <Text
             size="xs"
             c="dimmed"
-            style={{ fontFamily: "var(--font-mono)", fontSize: 11, marginTop: 2 }}
+            className={css.text2}
           >
             {item.defaultCode}
           </Text>
@@ -83,13 +60,7 @@ export function ExistenciasResultCard({ item, onClick }: ExistenciasResultCardPr
         {item.brand && (
           <Text
             size="xs"
-            style={{
-              fontFamily: "var(--font-sans)",
-              fontSize: 11,
-              color: "var(--mantine-color-amber-4)",
-              marginTop: 2,
-              fontWeight: 500,
-            }}
+            className={css.text3}
           >
             {item.brand}
           </Text>
@@ -102,15 +73,10 @@ export function ExistenciasResultCard({ item, onClick }: ExistenciasResultCardPr
 export function ExistenciasResultCardSkeleton() {
   return (
     <div
-      style={{
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: 10,
-        overflow: "hidden",
-      }}
+      className={css.div3}
     >
       <Skeleton height={120} radius={0} />
-      <div style={{ padding: "8px 10px 10px" }}>
+      <div className={css.div2}>
         <Skeleton height={12} mb={4} />
         <Skeleton height={10} width="60%" />
       </div>

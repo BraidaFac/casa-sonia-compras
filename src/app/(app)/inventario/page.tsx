@@ -10,7 +10,7 @@ import {
   Modal,
   Stack,
 } from "@mantine/core";
-import { CirclePlus, Plus, Eye, CheckCheck, Trash2 } from "lucide-react";
+import { Plus, Eye, CheckCheck, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useInventories } from "@/hooks/useInventories";
 import { useInventory } from "@/hooks/useInventory";
@@ -21,6 +21,8 @@ import { ResumenModal } from "@/components/inventario/ResumenModal";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PaginationControls } from "@/components/ui/PaginationControls";
 import type { LocalInventorySummary } from "@/types";
+import { PageHeader } from "@/components/ui/Base";
+import css from "./page.module.css";
 
 const PAGE_SIZE = 30;
 
@@ -66,50 +68,21 @@ export default function InventarioPage() {
   }
 
   return (
-    <div style={{ padding: "24px 24px 80px" }}>
+    <div className={css.div1}>
       {/* Header */}
-      <Group justify="space-between" align="center" mb="xl">
-        <div>
-          <h1
-            style={{
-              margin: 0,
-              fontFamily: "var(--font-display)",
-              fontSize: 20,
-              fontWeight: 700,
-              color: "var(--text)",
-            }}
-          >
-            Inventario
-          </h1>
-          <Text size="xs" c="dimmed" mt={2}>
-            {data?.total ?? 0} inventario{(data?.total ?? 0) !== 1 ? "s" : ""} registrado{(data?.total ?? 0) !== 1 ? "s" : ""}
-          </Text>
-        </div>
-        <Tooltip label="Nuevo Inventario" withArrow position="left">
-          <ActionIcon
-            color="amber"
-            variant="filled"
-            size="lg"
-            onClick={() => setNuevoOpen(true)}
-            aria-label="Nuevo Inventario"
-          >
-            <CirclePlus size={20} />
-          </ActionIcon>
-        </Tooltip>
-      </Group>
+      <PageHeader
+        titulo="Inventario"
+        subtitulo={<>{data?.total ?? 0} inventario{(data?.total ?? 0) !== 1 ? "s" : ""} registrado{(data?.total ?? 0) !== 1 ? "s" : ""}</>}
+        acciones={
+        <Button leftSection={<Plus size={16} />} onClick={() => setNuevoOpen(true)}>Nuevo inventario</Button>
+      } />
 
       {/* Table */}
       {isLoading ? (
         <LoadingSpinner size={20} label="Cargando..." />
       ) :inventories.length === 0 ? (
         <div
-          style={{
-            textAlign: "center",
-            padding: "64px 24px",
-            color: "var(--text3)",
-            border: "1px dashed var(--border)",
-            borderRadius: 8,
-          }}
+          className={css.div2}
         >
           <Text size="sm" mb={8}>No hay inventarios registrados</Text>
           <Button
@@ -124,31 +97,17 @@ export default function InventarioPage() {
         </div>
       ) : (
         <>
-          <div style={{ overflowX: "auto" }}>
+          <div className={css.div3}>
             <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: 13,
-                fontFamily: "var(--font-sans)",
-              }}
+              className={css.table1}
             >
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                <tr className={css.tr1}>
                   {["#", "Nombre", "Depósito", "Estado", "Artículos", "Fecha Conteo", "Creado por", "Acciones"].map(
                     (h) => (
                       <th
                         key={h}
-                        style={{
-                          padding: "10px 12px",
-                          textAlign: "left",
-                          color: "var(--text3)",
-                          fontWeight: 500,
-                          fontSize: 11,
-                          letterSpacing: "0.04em",
-                          textTransform: "uppercase",
-                          whiteSpace: "nowrap",
-                        }}
+                        className={css.th1}
                       >
                         {h}
                       </th>
@@ -160,40 +119,37 @@ export default function InventarioPage() {
                 {inventories.map((inv) => (
                   <tr
                     key={inv.id}
-                    style={{
-                      borderBottom: "1px solid var(--border)",
-                      transition: "background 120ms",
-                    }}
+                    className={css.tr2}
                     onMouseEnter={(e) => {
                       (e.currentTarget as HTMLElement).style.background =
-                        "var(--surface2, rgba(255,255,255,0.03))";
+                        "var(--cs-superficie-2)";
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLElement).style.background = "transparent";
                     }}
                   >
-                    <td style={{ padding: "12px 12px", color: "var(--text3)" }}>
+                    <td className={css.td1}>
                       #{inv.id}
                     </td>
-                    <td style={{ padding: "12px 12px", color: "var(--text2)" }}>
-                      {inv.name ?? <span style={{ color: "var(--text3)", fontStyle: "italic" }}>—</span>}
+                    <td className={css.td2}>
+                      {inv.name ?? <span className={css.span1}>—</span>}
                     </td>
-                    <td style={{ padding: "12px 12px", color: "var(--text)" }}>
+                    <td className={css.td3}>
                       {inv.warehouseName}
                     </td>
-                    <td style={{ padding: "12px 12px" }}>
+                    <td className={css.td4}>
                       <InventoryStatusBadge status={inv.status} />
                     </td>
-                    <td style={{ padding: "12px 12px", color: "var(--text2)" }}>
+                    <td className={css.td2}>
                       {inv.articleCount}
                     </td>
-                    <td style={{ padding: "12px 12px", color: "var(--text3)", whiteSpace: "nowrap" }}>
+                    <td className={css.td5}>
                       {inv.countDate ? inv.countDate.split("-").reverse().join("/") : formatDate(inv.createdAt)}
                     </td>
-                    <td style={{ padding: "12px 12px", color: "var(--text3)", fontSize: 12 }}>
-                      {inv.createdByName ?? <span style={{ fontStyle: "italic" }}>—</span>}
+                    <td className={css.td6}>
+                      {inv.createdByName ?? <span className={css.span2}>—</span>}
                     </td>
-                    <td style={{ padding: "12px 12px" }}>
+                    <td className={css.td4}>
                       <Group gap={4} wrap="nowrap">
                         <Tooltip label="Ver detalle" withArrow>
                           <ActionIcon

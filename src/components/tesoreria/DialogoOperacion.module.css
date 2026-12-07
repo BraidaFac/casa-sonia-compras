@@ -1,0 +1,47 @@
+.text1.text1 {
+  font-size: var(--cs-tam-etiqueta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cs-texto-secundario);
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+
+.text2.text2 {
+  font-size: var(--cs-tam-etiqueta);
+  color: var(--cs-texto-secundario);
+}
+
+.text3.text3 {
+  color: var(--cs-texto);
+}
+
+.text4.text4 {
+  color: var(--cs-error);
+}
+
+.text5.text5 {
+  font-family: var(--cs-titulo-fuente);
+  font-size: calc(var(--cs-tam-titulo-seccion) + 2px);
+  font-weight: 600;
+}
+
+.div1 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.text6.text6 {
+  flex: 1;
+}
+
+.div2 {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.text7.text7 {
+  color: var(--cs-texto-secundario);
+}

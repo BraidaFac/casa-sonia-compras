@@ -3,6 +3,7 @@ import { Button, Group, MultiSelect, Select, TextInput } from "@mantine/core";
 import { Search, X } from "lucide-react";
 import { round2, TIPO_LABEL, TIPOS } from "@/lib/tesoreria";
 import type { Fila } from "@/lib/tesoreriaVista";
+import css from "./Filtros.module.css";
 
 export type Filtros = { texto: string; tipos: string[]; estado: string | null };
 export const SIN_FILTROS: Filtros = { texto: "", tipos: [], estado: null };
@@ -47,12 +48,12 @@ export function BarraFiltros({ value, onChange }: { value: Filtros; onChange: (f
   return (
     <Group gap={8} wrap="wrap" align="flex-end">
       <TextInput size="xs" leftSection={<Search size={13} />} placeholder="Buscar concepto, contacto, cuenta o TES-…" aria-label="Buscar"
-        value={value.texto} onChange={(e) => onChange({ ...value, texto: e.currentTarget.value })} style={{ minWidth: 260, flex: "1 1 260px", maxWidth: 380 }} />
+        value={value.texto} onChange={(e) => onChange({ ...value, texto: e.currentTarget.value })} className={css.textInput1} />
       <MultiSelect size="xs" placeholder={value.tipos.length ? undefined : "Tipo de operación"} aria-label="Tipo de operación" clearable
         data={[...TIPOS.map((t) => ({ value: t, label: TIPO_LABEL[t] })), { value: "EXTERNO", label: "Cargado en Odoo" }]}
-        value={value.tipos} onChange={(tipos) => onChange({ ...value, tipos })} style={{ minWidth: 220, maxWidth: 420 }} />
+        value={value.tipos} onChange={(tipos) => onChange({ ...value, tipos })} className={css.multiSelect1} />
       <Select size="xs" placeholder="Estado" aria-label="Estado" clearable data={ESTADOS}
-        value={value.estado} onChange={(estado) => onChange({ ...value, estado })} style={{ minWidth: 200 }} />
+        value={value.estado} onChange={(estado) => onChange({ ...value, estado })} className={css.select1} />
       {hayFiltros(value) && (
         <Button size="xs" variant="subtle" color="gray" leftSection={<X size={13} />} onClick={() => onChange(SIN_FILTROS)}>Limpiar filtros</Button>
       )}

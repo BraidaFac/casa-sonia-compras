@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "../styles/theme.css";
+@import "../styles/reset.css";
+@import "../styles/mantine.css";
 
 @keyframes pulse {
   0%, 100% { opacity: 1; }
@@ -21,9 +21,9 @@ body {
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
+  background: var(--cs-fondo);
+  color: var(--cs-texto);
+  font-family: var(--cs-texto-fuente);
 }
 
 /* Remove number input spinners */
@@ -82,12 +82,18 @@ input[type="number"] {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--surface);
+  background: var(--cs-superficie);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border2);
-  border-radius: 3px;
+  background: var(--cs-borde-2);
+  border-radius: calc(var(--cs-radio-chico) - 1px);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text3);
+  background: var(--cs-texto-atenuado);
 }
+
+/* Filas clicables de tablas (Contactos) */
+.fila-hover:hover { background: var(--cs-superficie-2); }
+.fila-hover:focus-visible { outline: 2px solid var(--cs-acento); outline-offset: -2px; }
+
+.spin { animation: spin 1s linear infinite; }

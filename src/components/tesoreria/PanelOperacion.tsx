@@ -6,9 +6,10 @@ import type { Catalogos } from "@/hooks/useTesoreria";
 import { FechaInput } from "./comunes";
 import { FilaEditor, type Borrador } from "./FilaEditor";
 import { EstiloOcultas, MenuColumnas, useOcultas } from "./anchos";
+import css from "./PanelOperacion.module.css";
 
-const TH: React.CSSProperties = { padding: "8px", fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--text2)", textAlign: "left", borderBottom: "1px solid var(--border2)", borderRight: "1px solid var(--border)", background: "var(--surface)", verticalAlign: "bottom", lineHeight: 1.3, overflowWrap: "anywhere" };
-const ETIQUETA: React.CSSProperties = { fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600 };
+const TH = css.kTh;
+const ETIQUETA = css.kEtiqueta;
 const ANCHO: Record<string, number> = { concepto: 260, contacto: 210, cuenta: 240 };
 const ANCHO_DIARIO = 140;
 
@@ -45,26 +46,26 @@ export function PanelOperacion({ edit, setEdit, cat, hoy, errorEdit, guardando, 
   const reparto = fc ? repartoFactura(fc, lineasFactura(edit.datos), edit.datos.diarios ?? []) : null;
 
   return (
-    <section aria-label="Operación en carga" style={{ border: "1px solid var(--accent2)", borderRadius: 10, background: "var(--surface2)", overflow: "hidden" }}>
+    <section aria-label="Operación en carga" className={css.section1}>
       {/* Cabecera */}
-      <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)" }}>
+      <div className={css.div1}>
         <Group justify="space-between" wrap="wrap" gap={12}>
           <Group gap={16} wrap="wrap" align="flex-end">
-            <div style={{ borderLeft: "3px solid var(--accent)", paddingLeft: 10 }}>
-              <Text style={{ ...ETIQUETA, color: "var(--accent)" }}>{edit.id ? `Borrador TES-${edit.id}` : "Nueva operación"}</Text>
-              <Text style={{ fontFamily: "var(--font-display)", fontSize: 17, fontWeight: 600, color: "var(--text)", lineHeight: 1.3 }}>{TIPO_LABEL[edit.tipo]}</Text>
+            <div className={css.div2}>
+              <Text className={[ETIQUETA, css.text1b].filter(Boolean).join(" ")} >{edit.id ? `Borrador TES-${edit.id}` : "Nueva operación"}</Text>
+              <Text className={css.text1}>{TIPO_LABEL[edit.tipo]}</Text>
             </div>
             <div>
-              <Text style={{ ...ETIQUETA, color: "var(--text2)", marginBottom: 2 }}>Fecha contable</Text>
+              <Text className={[ETIQUETA, css.text2b].filter(Boolean).join(" ")} >Fecha contable</Text>
               <FechaInput ariaLabel="Fecha contable" value={edit.fechaContable} max={hoy} w={140}
                 onChange={(v) => v && v <= hoy && setEdit({ ...edit, fechaContable: v })} />
             </div>
             {fc && reparto && (
               <div>
-                <Text style={{ ...ETIQUETA, color: "var(--text2)", marginBottom: 2 }}>Factura fiscal</Text>
-                <Text size="sm" style={{ color: "var(--text)", lineHeight: "30px" }}>
+                <Text className={[ETIQUETA, css.text2b].filter(Boolean).join(" ")} >Factura fiscal</Text>
+                <Text size="sm" className={css.text2}>
                   {fc.letra} {fc.numero || "sin número"} ·{" "}
-                  <Text span c={colorReparto(reparto)} fw={700} style={{ fontFamily: "var(--font-mono)" }}
+                  <Text span c={colorReparto(reparto)} fw={700} className={css.text3}
                     title={reparto.saldo > 0 ? `Queda con saldo $ ${fmt(reparto.saldo)}` : reparto.excedentes.length ? "El gasto supera a la factura" : "Coincide con los gastos"}>
                     $ {fmt(reparto.total)}
                   </Text>
@@ -82,18 +83,18 @@ export function PanelOperacion({ edit, setEdit, cat, hoy, errorEdit, guardando, 
       </div>
 
       {/* Fila de carga con sus columnas */}
-      <div style={{ overflowX: "auto", background: "var(--bg)" }}>
+      <div className={css.div3}>
         <EstiloOcultas grilla="carga" claves={claves} ocultas={ocultas} />
-        <table data-grilla="carga" style={{ borderCollapse: "separate", borderSpacing: 0, tableLayout: "fixed", width: "100%", minWidth: ancho }}>
+        <table data-grilla="carga" className={css.table1} style={{ minWidth: ancho }}>
           <colgroup>
             {visibles.map((k) => <col key={k} style={{ width: ANCHO[k] ?? ANCHO_DIARIO }} />)}
           </colgroup>
           <thead>
             <tr>
-              <th style={TH}>Concepto</th>
-              <th style={TH}>Contacto</th>
-              <th style={TH}>Cuenta / detalle</th>
-              {columnas.map((c) => <th key={c.odooJournalId} style={{ ...TH, textAlign: "right" }}>{c.nombre}</th>)}
+              <th className={TH}>Concepto</th>
+              <th className={TH}>Contacto</th>
+              <th className={TH}>Cuenta / detalle</th>
+              {columnas.map((c) => <th key={c.odooJournalId} className={[TH, css.th1].filter(Boolean).join(" ")} >{c.nombre}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -103,13 +104,13 @@ export function PanelOperacion({ edit, setEdit, cat, hoy, errorEdit, guardando, 
       </div>
 
       {/* Resumen y avisos */}
-      <div style={{ padding: "10px 14px", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 4 }}>
-        <Text size="sm" style={{ color: "var(--text)" }}>
+      <div className={css.div4}>
+        <Text size="sm" className={css.text4}>
           {resumen(edit.tipo, edit.datos, edit.contactoNombre, nombreDiario).map((x, i) => (
-            <span key={i} style={x.tono ? { color: x.tono === "sale" ? "var(--red)" : "var(--green)", fontWeight: 600 } : undefined}>{x.t}</span>
+            <span key={i} style={x.tono ? { color: x.tono === "sale" ? "var(--cs-error)" : "var(--cs-exito)", fontWeight: 600 } : undefined}>{x.t}</span>
           ))}
         </Text>
-        {errorEdit && !confirmando && <Text size="xs" style={{ color: "var(--red)" }}>Para confirmar: {errorEdit}</Text>}
+        {errorEdit && !confirmando && <Text size="xs" className={css.text5}>Para confirmar: {errorEdit}</Text>}
         {duplicado && (
           <Alert color="yellow" mt={4} p={8}>
             <Group gap={8} wrap="wrap">

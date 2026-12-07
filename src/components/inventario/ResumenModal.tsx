@@ -31,6 +31,7 @@ import type {
   SummaryDataResponse,
   SummaryProduct,
 } from "@/app/api/inventario/[id]/summary-data/route";
+import css from "./ResumenModal.module.css";
 
 interface ResumenModalProps {
   opened: boolean;
@@ -185,7 +186,7 @@ export function ResumenModal({
             <Text
               fw={700}
               size="md"
-              style={{ fontFamily: "var(--font-display)" }}
+              className={css.text1}
             >
               Resumen #{inventory.id}
             </Text>
@@ -212,7 +213,7 @@ export function ResumenModal({
           },
         }}
       >
-        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 16 }}>
+        <div className={css.div1}>
           <Text size="xs" c="dimmed" mb="md">
             {inventory.warehouseName}
             {inventory.countDate &&
@@ -221,14 +222,7 @@ export function ResumenModal({
 
           {summaryLoading && (
             <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 10,
-                padding: "56px 0",
-                color: "var(--text3)",
-              }}
+              className={css.div2}
             >
               <Loader size="sm" color="amber" />
               <Text size="sm" c="dimmed">
@@ -239,7 +233,7 @@ export function ResumenModal({
 
           {!summaryLoading && summaryData && (
             <div>
-              <div style={{ marginBottom: 16 }}>
+              <div className={css.bloqueLlevarACero}>
                 {isBorrador ? (
                   <LlevarACeroSwitch
                     value={zeroUncounted}
@@ -273,12 +267,7 @@ export function ResumenModal({
         <Group
           justify="flex-end"
           gap="xs"
-          style={{
-            borderTop: "1px solid var(--mantine-color-dark-5)",
-            padding: "12px 16px",
-            flexShrink: 0,
-            background: "var(--mantine-color-dark-7)",
-          }}
+          className={css.group1}
         >
           <Button
             size="sm"
@@ -330,7 +319,7 @@ export function ResumenModal({
           <Text
             fw={700}
             size="md"
-            style={{ fontFamily: "var(--font-display)" }}
+            className={css.text1}
           >
             Categorías sin confirmar
           </Text>
@@ -420,7 +409,7 @@ function AdvertenciasModal({
           <Text
             fw={700}
             size="md"
-            style={{ fontFamily: "var(--font-display)" }}
+            className={css.tituloAdvertencia}
           >
             Revisá antes de confirmar
           </Text>
@@ -452,9 +441,9 @@ function AdvertenciasModal({
             <Text size="sm" fw={600} mb={4}>
               Artículos con diferencia mayor al 10% de su stock ({vars.length})
             </Text>
-            <div style={{ maxHeight: 320, overflowY: "auto" }}>
+            <div className={css.listaVariaciones}>
               {[...porRuta.entries()].map(([ruta, items]) => (
-                <div key={ruta} style={{ marginBottom: 8 }}>
+                <div key={ruta} className={css.grupoVariaciones}>
                   <Text size="xs" fw={600} c="dimmed">
                     {ruta}
                   </Text>
@@ -560,47 +549,27 @@ function StatPill({
 }) {
   const color =
     sign === 0
-      ? "var(--text3)"
+      ? "var(--cs-texto-atenuado)"
       : sign > 0
         ? "var(--mantine-color-green-4)"
         : "var(--mantine-color-red-4)";
   const bg =
     sign === 0
-      ? "color-mix(in srgb, var(--text3) 10%, transparent)"
+      ? "color-mix(in srgb, var(--cs-texto-atenuado) 10%, transparent)"
       : sign > 0
         ? "color-mix(in srgb, var(--mantine-color-green-6) 12%, transparent)"
         : "color-mix(in srgb, var(--mantine-color-red-6) 12%, transparent)";
 
   return (
     <div
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 4,
-        background: bg,
-        borderRadius: 4,
-        padding: "2px 7px",
-      }}
+      className={css.div4} style={{ background: bg }}
     >
       <span
-        style={{
-          fontSize: 10,
-          color: "var(--text3)",
-          fontFamily: "var(--font-sans)",
-          letterSpacing: "0.03em",
-          textTransform: "uppercase",
-        }}
+        className={css.span1}
       >
         {label}
       </span>
-      <span
-        style={{
-          fontSize: 11,
-          color,
-          fontFamily: "var(--font-mono)",
-          fontWeight: 600,
-        }}
-      >
+      <span className={css.valorResumen} style={{ color }}>
         {value}
       </span>
     </div>
@@ -647,19 +616,9 @@ function LeafCategoryRow({
   ).length;
 
   return (
-    <div style={{ marginBottom: 2 }}>
+    <div className={css.div5}>
       <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          background:
-            "color-mix(in srgb, var(--mantine-color-amber-6) 5%, transparent)",
-          border:
-            "1px solid color-mix(in srgb, var(--mantine-color-amber-6) 20%, transparent)",
-          borderRadius: 6,
-          padding: "7px 10px",
-        }}
+        className={css.div6}
       >
         <Checkbox
           checked={checked}
@@ -667,48 +626,33 @@ function LeafCategoryRow({
         />
         <button
           onClick={() => setExpanded((v) => !v)}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            flex: 1,
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            padding: 0,
-            textAlign: "left",
-          }}
+          className={css.button1}
         >
           {expanded ? (
             <ChevronDown size={13} color="var(--mantine-color-amber-5)" />
           ) : (
             <ChevronRight size={13} color="var(--mantine-color-amber-5)" />
           )}
-          <Text size="sm" fw={500} c="amber.3" style={{ flex: 1 }}>
+          <Text size="sm" fw={500} c="amber.3" className={css.text2}>
             {prefijo && (
-              <span style={{ color: "var(--text3)", fontWeight: 400 }}>
+              <span className={css.span2}>
                 {prefijo} ›{" "}
               </span>
             )}
             {cat.categoryName}
           </Text>
-          <Text size="xs" c="dimmed" style={{ marginRight: 8 }}>
+          <Text size="xs" c="dimmed" className={css.text3}>
             {countedCount} de {cat.products.length} variantes
           </Text>
         </button>
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            flexShrink: 0,
-          }}
+          className={css.div7}
         >
           {hasWarning && (
             <AlertTriangle
               size={13}
               color="var(--mantine-color-orange-4)"
-              style={{ flexShrink: 0 }}
+              className={css.alertTriangle1}
             />
           )}
           <StatPill
@@ -833,16 +777,10 @@ function ProductTable({
   const uncountedGroups = groups.filter((g) => g.countedCount === 0);
 
   return (
-    <div style={{ marginLeft: 24, marginTop: 4, marginBottom: 8 }}>
+    <div className={css.div8}>
       {/* Column header */}
       <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "130px 1fr 58px 58px 52px 96px",
-          padding: "3px 8px 5px",
-          borderBottom: "1px solid var(--border)",
-          marginBottom: 4,
-        }}
+        className={css.div9}
       >
         {[
           { label: "Código", align: "left" },
@@ -854,14 +792,7 @@ function ProductTable({
         ].map(({ label, align }) => (
           <span
             key={label}
-            style={{
-              fontSize: 10,
-              fontWeight: 500,
-              color: "white",
-              textTransform: "uppercase",
-              letterSpacing: "0.05em",
-              textAlign: align as "left" | "right",
-            }}
+            className={css.span3} style={{ textAlign: align as "left" | "right" }}
           >
             {label}
           </span>
@@ -869,7 +800,7 @@ function ProductTable({
       </div>
 
       {/* Counted / partial groups */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+      <div className={css.div10}>
         {countedGroups.map((g) => (
           <ProductGroup
             key={g.productoId}
@@ -884,29 +815,17 @@ function ProductTable({
       {uncountedGroups.length > 0 && (
         <>
           <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              margin: "10px 0 6px",
-            }}
+            className={css.div11}
           >
-            <div style={{ flex: 1, height: 1, background: "var(--border)" }} />
+            <div className={css.div12} />
             <span
-              style={{
-                fontSize: 10,
-                color: "white",
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-                fontWeight: 500,
-                whiteSpace: "nowrap",
-              }}
+              className={css.span4}
             >
               Sin conteo ({uncountedGroups.length})
             </span>
-            <div style={{ flex: 1, height: 1, background: "var(--border)" }} />
+            <div className={css.div12} />
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          <div className={css.div10}>
             {uncountedGroups.map((g) => (
               <ProductGroup
                 key={g.productoId}
@@ -954,97 +873,56 @@ function ProductGroup({
     <div>
       <button
         onClick={() => setExpanded((v) => !v)}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 7,
-          width: "100%",
-          background:
+        className={css.button2} style={{ background:
             group.countedCount > 0
               ? "color-mix(in srgb, var(--mantine-color-amber-6) 7%, transparent)"
-              : "color-mix(in srgb, var(--mantine-color-dark-5) 40%, transparent)",
-          border: "1px solid",
-          borderColor:
+              : "color-mix(in srgb, var(--mantine-color-dark-5) 40%, transparent)", borderColor:
             group.countedCount > 0
               ? "color-mix(in srgb, var(--mantine-color-amber-6) 20%, transparent)"
-              : "var(--mantine-color-dark-4)",
-          borderRadius: 5,
-          padding: "5px 8px",
-          cursor: "pointer",
-          textAlign: "left",
-        }}
+              : "var(--mantine-color-dark-4)" }}
       >
         {expanded ? (
           <ChevronDown
             size={11}
             color="var(--mantine-color-amber-5)"
-            style={{ flexShrink: 0 }}
+            className={css.alertTriangle1}
           />
         ) : (
           <ChevronRight
             size={11}
             color="var(--mantine-color-amber-5)"
-            style={{ flexShrink: 0 }}
+            className={css.alertTriangle1}
           />
         )}
 
         <span
-          style={{
-            flex: 1,
-            fontSize: 12,
-            fontFamily: "var(--font-sans)",
-            fontWeight: 600,
-            color: group.countedCount > 0 ? "var(--text)" : "var(--text3)",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
+          className={css.span5} style={{ color: group.countedCount > 0 ? "var(--cs-texto)" : "var(--cs-texto-atenuado)" }}
         >
           {group.templateName}
         </span>
 
         <span
-          style={{
-            fontSize: 10,
-            color: partiallyCounted
+          className={css.span6} style={{ color: partiallyCounted
               ? "var(--mantine-color-orange-4)"
               : allCounted
                 ? "var(--mantine-color-green-5)"
-                : "var(--text3)",
-            flexShrink: 0,
-            marginRight: 6,
-            fontFamily: "var(--font-mono)",
-          }}
+                : "var(--cs-texto-atenuado)" }}
         >
           {group.countedCount}/{group.variants.length}
         </span>
 
         {group.countedCount > 0 && (
           <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              flexShrink: 0,
-            }}
+            className={css.div13}
           >
             <span
-              style={{
-                fontSize: 11,
-                fontFamily: "var(--font-mono)",
-                color: "var(--mantine-color-amber-4)",
-                fontWeight: 700,
-              }}
+              className={css.span7}
             >
               {group.aggCounted}
             </span>
-            <span style={{ fontSize: 10, color: "var(--text3)" }}>·</span>
+            <span className={css.span8}>·</span>
             <span
-              style={{
-                fontSize: 11,
-                fontFamily: "var(--font-mono)",
-                color: "var(--text3)",
-              }}
+              className={css.span9}
             >
               {group.aggOnHand}
             </span>
@@ -1059,13 +937,7 @@ function ProductGroup({
 
       {expanded && (
         <div
-          style={{
-            marginLeft: 18,
-            marginTop: 2,
-            display: "flex",
-            flexDirection: "column",
-            gap: 1,
-          }}
+          className={css.div14}
         >
           {[...group.variants]
             .sort((a, b) => {
@@ -1132,78 +1004,41 @@ function VariantRow({
       : 0;
   const diffColor =
     diff === 0
-      ? "var(--text3)"
+      ? "var(--cs-texto-atenuado)"
       : diff > 0
         ? "var(--mantine-color-green-5)"
         : "var(--mantine-color-red-5)";
 
   return (
     <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "130px 1fr 58px 58px 52px 96px",
-        alignItems: "center",
-        padding: "3px 8px",
-        borderRadius: 3,
-        opacity: isCounted ? 1 : 0.75,
-      }}
+      className={css.div15} style={{ opacity: isCounted ? 1 : 0.75 }}
     >
       <span
-        style={{
-          fontSize: 11,
-          fontFamily: "var(--font-mono)",
-          color: "var(--text3)",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-        }}
+        className={css.span10}
       >
         {variant.barcode}
       </span>
 
       <span
-        style={{
-          fontSize: 12,
-          color: "var(--text2)",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-          paddingRight: 8,
-        }}
+        className={css.span11}
       >
         {label}
       </span>
 
       <span
-        style={{
-          fontSize: 13,
-          fontFamily: "var(--font-mono)",
-          color: "var(--mantine-color-amber-4)",
-          fontWeight: 700,
-          textAlign: "right",
-        }}
+        className={css.span12}
       >
         {isCounted ? counted : "—"}
       </span>
 
       <span
-        style={{
-          fontSize: 12,
-          fontFamily: "var(--font-mono)",
-          color: "var(--text3)",
-          textAlign: "right",
-        }}
+        className={css.span13}
       >
         {variant.qtyOnHand}
       </span>
 
       <span
-        style={{
-          fontSize: 12,
-          fontFamily: "var(--font-mono)",
-          color: diffColor,
-          textAlign: "right",
-        }}
+        className={css.span14} style={{ color: diffColor }}
       >
         {diff === 0
           ? isCounted
@@ -1215,12 +1050,7 @@ function VariantRow({
       </span>
 
       <span
-        style={{
-          fontSize: 11,
-          fontFamily: "var(--font-mono)",
-          color: diffColor,
-          textAlign: "right",
-        }}
+        className={css.span15} style={{ color: diffColor }}
       >
         ${" "}
         {variant.cost.toLocaleString("es-AR", {

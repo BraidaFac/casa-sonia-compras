@@ -11,6 +11,9 @@ import {
 } from "@mantine/core";
 import { Pencil, Check } from "lucide-react";
 import type { ColorValue } from "@/types";
+import css from "./ColorProveedorCell.module.css";
+
+const HEX_POR_DEFECTO = "#ffffff"; // estilos-ok: valor inicial del selector de color (dato, no estilo)
 
 interface Props {
   value: ColorValue | null;
@@ -164,7 +167,7 @@ export function ColorProveedorCell({
       withinPortal
     >
       {/* Input row — name + circle + pencil inline */}
-      <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+      <div className={css.div1}>
         <Combobox.Target>
           <input
             type="text"
@@ -209,16 +212,7 @@ export function ColorProveedorCell({
                 setSearch(value.name);
               }
             }}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              background: "transparent",
-              border: "none",
-              borderBottom: hasError ? "1px solid var(--red)" : "none",
-              color: "var(--text)",
-              outline: "none",
-              fontSize: 13,
-            }}
+            className={css.input1} style={{ borderBottom: hasError ? "1px solid var(--cs-error)" : "none" }}
           />
         </Combobox.Target>
 
@@ -245,23 +239,15 @@ export function ColorProveedorCell({
                       combobox.closeDropdown();
                       setHexPopoverOpen(true);
                     }}
-                    style={{
-                      width: 14,
-                      height: 14,
-                      borderRadius: "50%",
-                      background: effectiveValue?.hexColor || "var(--surface3)",
-                      border: "1px solid var(--border2)",
-                      cursor: effectiveValue ? "pointer" : "default",
-                      flexShrink: 0,
-                    }}
+                    className={css.div2} style={{ background: effectiveValue?.hexColor || "var(--cs-superficie-3)", cursor: effectiveValue ? "pointer" : "default" }}
                   />
                 </Popover.Target>
                 <Popover.Dropdown>
-                  <div ref={hexDropdownRef} style={{ display: "flex", flexDirection: "column", gap: 8, padding: 4 }}>
+                  <div ref={hexDropdownRef} className={css.div3}>
                     {/* Mantine ColorPicker — fluido, sin lag del OS */}
                     <ColorPicker
                       format="hex"
-                      value={/^#[0-9a-fA-F]{6}$/.test(hexInput) ? hexInput : "#ffffff"}
+                      value={/^#[0-9a-fA-F]{6}$/.test(hexInput) ? hexInput : HEX_POR_DEFECTO}
                       onChange={(hex) => {
                         setHexInput(hex);
                         if (effectiveValue) onChange({ ...effectiveValue, hexColor: hex });
@@ -283,25 +269,14 @@ export function ColorProveedorCell({
                         }
                       }}
                       onKeyDown={(e) => e.key === "Escape" && setHexPopoverOpen(false)}
-                      style={{
-                        width: "100%",
-                        fontSize: 12,
-                        fontFamily: "monospace",
-                        border: "1px solid var(--border2)",
-                        borderRadius: 4,
-                        padding: "3px 6px",
-                        background: "var(--surface2)",
-                        color: "var(--text)",
-                        outline: "none",
-                        boxSizing: "border-box",
-                      }}
+                      className={css.input2}
                     />
 
                     {/* Sugerencias IA (si existen) */}
                     {hexSuggestions.length > 0 && (
                       <>
-                        <div style={{ fontSize: 11, color: "var(--text3)" }}>Sugerencias IA</div>
-                        <div style={{ display: "flex", gap: 6 }}>
+                        <div className={css.div4}>Sugerencias IA</div>
+                        <div className={css.div5}>
                           {hexSuggestions.map((hex) => (
                             <div
                               key={hex}
@@ -311,18 +286,10 @@ export function ColorProveedorCell({
                                 setHexPopoverOpen(false);
                               }}
                               title={hex}
-                              style={{
-                                width: 24,
-                                height: 24,
-                                borderRadius: "50%",
-                                background: hex,
-                                border:
+                              className={css.div6} style={{ background: hex, border:
                                   (value?.hexColor ?? hexInput) === hex
-                                    ? "2px solid var(--accent)"
-                                    : "1px solid rgba(255,255,255,0.2)",
-                                cursor: "pointer",
-                                transition: "transform 0.1s",
-                              }}
+                                    ? "2px solid var(--cs-acento)"
+                                    : "1px solid color-mix(in srgb, var(--cs-texto) 20%, transparent)" }}
                               onMouseEnter={(e) =>
                                 (e.currentTarget.style.transform = "scale(1.2)")
                               }
@@ -367,7 +334,7 @@ export function ColorProveedorCell({
                   disabled={!effectiveValue?.name || isSuggestingHex}
                   loading={isSuggestingHex}
                   onClick={handleSuggestHex}
-                  style={{ opacity: effectiveValue?.name ? 1 : 0.3, flexShrink: 0 }}
+                  className={css.actionIcon1} style={{ opacity: effectiveValue?.name ? 1 : 0.3 }}
                 >
                   <Pencil size={10} />
                 </ActionIcon>
@@ -377,27 +344,20 @@ export function ColorProveedorCell({
         )}
       </div>
 
-      <Combobox.Dropdown style={{ minWidth: 220 }}>
-        <Combobox.Options mah={200} style={{ overflowY: "auto" }}>
+      <Combobox.Dropdown className={css.dropdown1}>
+        <Combobox.Options mah={200} className={css.options1}>
           {filteredColors.map((c) => (
             <Combobox.Option key={c.id} value={String(c.id)}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className={css.div7}>
                 {c.hexColor && (
                   <div
-                    style={{
-                      width: 12,
-                      height: 12,
-                      borderRadius: "50%",
-                      background: c.hexColor,
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      flexShrink: 0,
-                    }}
+                    className={css.div8} style={{ background: c.hexColor }}
                   />
                 )}
                 <div>
-                  <div style={{ fontSize: 13 }}>{c.name}</div>
+                  <div className={css.div9}>{c.name}</div>
                   {c.colorBase && (
-                    <div style={{ fontSize: 11, color: "var(--text3)" }}>
+                    <div className={css.div4}>
                       {c.colorBase}
                     </div>
                   )}
@@ -409,10 +369,10 @@ export function ColorProveedorCell({
           {showCreateOption && (
             <>
               {filteredColors.length > 0 && (
-                <div style={{ borderTop: "1px solid var(--border)", margin: "2px 0" }} />
+                <div className={css.div10} />
               )}
               <Combobox.Option value="__create__">
-                <div style={{ color: "#22c55e", fontSize: 13, fontWeight: 600 }}>
+                <div className={css.div11}>
                   + Agregar &ldquo;{search.trim()}&rdquo; como nuevo color
                 </div>
               </Combobox.Option>

@@ -1,0 +1,106 @@
+/* Layout de la app autenticada, skeletons de carga y spinner global. */
+
+.app {
+  min-height: 100dvh;
+  background: var(--cs-fondo);
+}
+
+.main {
+  margin-left: var(--sidebar-width, 220px);
+  transition: margin-left 200ms ease;
+  min-width: 0;
+}
+
+/* ── Skeleton del menú lateral ─────────────────── */
+.sidebarEsqueleto {
+  width: 220px;
+  height: 100dvh;
+  background: var(--cs-sidebar-fondo);
+  border-right: 1px solid var(--cs-borde);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: 0 8px;
+}
+
+.sidebarEsqueletoLogo {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--cs-borde);
+  flex-shrink: 0;
+}
+
+.sidebarEsqueletoItems {
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── Carga de ruta (loading.tsx) ───────────────── */
+.carga {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cs-fondo);
+}
+
+.cargaBloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid color-mix(in srgb, var(--cs-acento) 25%, transparent);
+  border-top-color: var(--cs-acento);
+  border-radius: 50%;
+  animation: giro 0.7s linear infinite;
+}
+
+.cargaTexto {
+  font-family: var(--cs-texto-fuente);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  color: var(--cs-texto-atenuado);
+}
+
+/* ── LoadingSpinner con texto ──────────────────── */
+.spinnerConTexto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px;
+  color: var(--cs-texto-secundario);
+  font-family: var(--cs-texto-fuente);
+}
+
+/* ── Opciones de búsqueda de artículos ─────────── */
+.opcionNombre {
+  font-weight: 500;
+}
+
+.opcionCodigo {
+  font-size: var(--cs-tam-texto-chico);
+  color: var(--cs-texto-atenuado);
+}
+
+.opcionesScroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -8,6 +8,8 @@ import { PaginationControls } from "@/components/ui/PaginationControls";
 import { useOdooOrders } from "@/hooks/useOdooOrders";
 import { usePagination } from "@/hooks/usePagination";
 import type { Supplier } from "@/types";
+import { PageHeader } from "@/components/ui/Base";
+import css from "./page.module.css";
 
 const PAGE_SIZE = 30;
 
@@ -41,18 +43,9 @@ export default function OdooOrdersPage() {
   const orders = data?.orders ?? [];
 
   return (
-    <div style={{ padding: "24px 24px 80px" }}>
+    <div className={css.div1}>
       {/* Header */}
-      <Group justify="space-between" align="center" mb="xl">
-        <div>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700, color: "var(--text)" }}>
-            Historial Odoo
-          </h1>
-          <Text size="xs" c="dimmed" mt={2}>
-            Vista de solo lectura de órdenes en Odoo.
-          </Text>
-        </div>
-      </Group>
+      <PageHeader titulo="Historial Odoo" subtitulo="Vista de solo lectura de órdenes en Odoo." />
 
       {/* Filters */}
       <Group mb="lg" gap="md" align="flex-end" wrap="wrap">
@@ -99,35 +92,20 @@ export default function OdooOrdersPage() {
         <LoadingSpinner size={20} label="Cargando desde Odoo..." />
       ) :orders.length === 0 ? (
         <div
-          style={{
-            textAlign: "center",
-            padding: "64px 24px",
-            color: "var(--text3)",
-            border: "1px dashed var(--border)",
-            borderRadius: 8,
-          }}
+          className={css.div2}
         >
           <Text size="sm">No hay órdenes</Text>
         </div>
       ) : (
         <>
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, fontFamily: "var(--font-sans)" }}>
+          <div className={css.div3}>
+            <table className={css.table1}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                <tr className={css.tr1}>
                   {["N° Orden", "Proveedor", "Estado", "Fecha", "Total"].map((h) => (
                     <th
                       key={h}
-                      style={{
-                        padding: "10px 12px",
-                        textAlign: "left",
-                        color: "var(--text3)",
-                        fontWeight: 500,
-                        fontSize: 11,
-                        letterSpacing: "0.04em",
-                        textTransform: "uppercase",
-                        whiteSpace: "nowrap",
-                      }}
+                      className={css.th1}
                     >
                       {h}
                     </th>
@@ -141,23 +119,23 @@ export default function OdooOrdersPage() {
                   return (
                     <tr
                       key={row.id}
-                      style={{ borderBottom: "1px solid var(--border)", transition: "background 120ms" }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "var(--surface2, rgba(255,255,255,0.03))"; }}
+                      className={css.tr2}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "var(--cs-superficie-2)"; }}
                       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
                     >
-                      <td style={{ padding: "12px 12px", color: "var(--text3)", fontFamily: "var(--font-mono)", fontSize: 12 }}>
+                      <td className={css.td1}>
                         {row.name}
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text)" }}>
+                      <td className={css.td2}>
                         {proveedorName}
                       </td>
-                      <td style={{ padding: "12px 12px" }}>
+                      <td className={css.td3}>
                         <Badge color={cfg.color} variant="light" size="sm">{cfg.label}</Badge>
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text3)", whiteSpace: "nowrap" }}>
+                      <td className={css.td4}>
                         {formatDate(row.date_order)}
                       </td>
-                      <td style={{ padding: "12px 12px", color: "var(--text2)", fontFamily: "var(--font-mono)", textAlign: "right" }}>
+                      <td className={css.td5}>
                         ${row.amount_total.toLocaleString("es-AR", { minimumFractionDigits: 2 })}
                       </td>
                     </tr>

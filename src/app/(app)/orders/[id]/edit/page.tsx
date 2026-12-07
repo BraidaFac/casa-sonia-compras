@@ -26,6 +26,7 @@ import type {
   PrintValues,
   Warehouse,
 } from "@/types";
+import css from "./page.module.css";
 
 export default function EditOrderPage({
   params,
@@ -277,14 +278,14 @@ export default function EditOrderPage({
 
   if (loadError) {
     return (
-      <div style={{ padding: 48, textAlign: "center" }}>
+      <div className={css.div1}>
         <Text c="red" size="sm" mb="md">
           {loadError}
         </Text>
         <Text
           size="sm"
           c="dimmed"
-          style={{ cursor: "pointer" }}
+          className={css.text1}
           onClick={() => router.push("/orders")}
         >
           ← Volver a órdenes
@@ -297,11 +298,7 @@ export default function EditOrderPage({
 
   return (
     <div
-      style={{
-        minHeight: "100dvh",
-        background: "var(--bg)",
-        paddingBottom: 80,
-      }}
+      className={css.div2}
     >
       <OrderStickyBar
         title={
@@ -322,8 +319,8 @@ export default function EditOrderPage({
         articles={articles}
       />
       <div
-        style={{ maxWidth: 1200, margin: "0 auto" }}
-        className="page-inner-pad"
+        
+        className={`page-inner-pad ${css.div3}`}
       >
         {order.status === "ERROR" && (
           <Alert
@@ -336,7 +333,7 @@ export default function EditOrderPage({
             <Text size="sm">
               Revisá el error antes de reintentar.{" "}
               <span
-                style={{ cursor: "pointer", textDecoration: "underline" }}
+                className={css.span1}
                 onClick={() => setErrorModal(true)}
               >
                 Ver detalle
@@ -367,7 +364,7 @@ export default function EditOrderPage({
                 color="amber"
                 variant="light"
                 size="md"
-                style={{ marginLeft: "auto" }}
+                className={css.badge1}
               >
                 {totals.units} u.
               </Badge>
@@ -407,22 +404,13 @@ export default function EditOrderPage({
 
       {isConfirmed && (
         <div
-          className="footer-bar-pad"
-          style={{
-            position: "fixed",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            background: "var(--surface)",
-            borderTop: "1px solid var(--border)",
-            display: "flex",
-            justifyContent: "flex-start",
-          }}
+          className={`footer-bar-pad ${css.div4}`}
+          
         >
           <Text
             size="sm"
             c="dimmed"
-            style={{ cursor: "pointer" }}
+            className={css.text1}
             onClick={() => router.push("/orders")}
           >
             ← Volver a órdenes

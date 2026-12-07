@@ -2,6 +2,8 @@
 import { Button, Group } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { Save, Send } from "lucide-react";
+import { MQ_MOVIL } from "@/lib/breakpoints";
+import css from "./OrderFormFooter.module.css";
 
 interface OrderFormFooterProps {
   onBack: () => void;
@@ -22,23 +24,12 @@ export function OrderFormFooter({
   showConfirm = false,
   isNewOrder,
 }: OrderFormFooterProps) {
-  const isMobile = useMediaQuery("(max-width: 639px)");
+  const isMobile = useMediaQuery(MQ_MOVIL);
 
   return (
     <div
-      className="footer-bar-pad"
-      style={{
-        position: "fixed",
-        bottom: 0,
-        left: "var(--sidebar-width, 0px)",
-        right: 0,
-        background: "var(--mantine-color-dark-8)",
-        borderTop: "1px solid var(--mantine-color-dark-5)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        zIndex: 30,
-      }}
+      className={`footer-bar-pad ${css.div1}`}
+      
     >
       {!isNewOrder ? (
         <Button

@@ -1,0 +1,103 @@
+.div1 {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--cs-texto-atenuado);
+  border: 1px dashed var(--cs-borde);
+  border-radius: var(--cs-radio-medio);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}
+
+.div2 {
+  margin-bottom: 16px;
+}
+
+.button1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: var(--cs-superficie);
+  border: 1px solid var(--cs-borde);
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--cs-texto);
+  font-family: var(--cs-texto-fuente);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.span1 {
+  flex: 1;
+  text-align: left;
+}
+
+.span2 {
+  color: var(--cs-texto-atenuado);
+  font-weight: 400;
+  font-size: var(--cs-tam-texto-chico);
+}
+
+.div3 {
+  margin-bottom: 8px;
+}
+
+.button2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: color-mix(in srgb, var(--mantine-color-amber-6) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mantine-color-amber-6) 25%, transparent);
+  border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--mantine-color-amber-3);
+  font-family: var(--cs-texto-fuente);
+  font-size: var(--cs-tam-texto-chico);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.span3 {
+  color: var(--mantine-color-amber-5);
+  font-weight: 400;
+}
+
+.table1 {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cs-tam-texto-chico);
+  font-family: var(--cs-texto-fuente);
+}
+
+.tr1 {
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.td1 {
+  padding: 6px 12px;
+  color: var(--cs-texto-atenuado);
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-etiqueta);
+}
+
+.td2 {
+  padding: 6px 12px;
+  color: var(--cs-texto);
+}
+
+.td3 {
+  padding: 6px 12px;
+  color: var(--cs-texto-secundario);
+  font-size: var(--cs-tam-etiqueta);
+}
+
+.td4 {
+  padding: 6px 12px;
+  text-align: right;
+  color: var(--mantine-color-amber-4);
+  font-weight: 700;
+  font-family: var(--cs-numeros-fuente);
+}

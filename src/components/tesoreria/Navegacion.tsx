@@ -7,6 +7,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { hoyAR, sumarDias } from "@/lib/tesoreria";
 import type { Periodo } from "@/lib/tesoreriaVista";
 import { FechaInput } from "@/components/tesoreria/comunes";
+import { PageTitle } from "@/components/ui/Base";
+import css from "./Navegacion.module.css";
 
 export type ParamsTesoreria = { periodo?: string; fecha?: string; diario?: string; desde?: string; hasta?: string };
 
@@ -69,13 +71,13 @@ export function PestanasTesoreria({ periodo, fecha }: { periodo: Periodo; fecha:
   const q = `?periodo=${periodo}&fecha=${fecha}`;
   const tabs = [{ href: "/tesoreria", label: "Vista General" }, { href: "/tesoreria/extracto", label: "Extracto" }, { href: "/tesoreria/resumen", label: "Resumen PN" }];
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-    <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "var(--text)" }}>Tesorería</h1>
-    <Group gap={4} style={{ borderBottom: "1px solid var(--border)" }}>
+    <div className={css.div1}>
+    <PageTitle>Tesorería</PageTitle>
+    <Group gap={4} className={css.group1}>
       {tabs.map((t) => {
         const activa = pathname === t.href;
         return (
-          <Link key={t.href} href={`${t.href}${q}`} style={{ padding: "6px 12px", fontSize: 13, fontWeight: activa ? 600 : 400, color: activa ? "var(--text)" : "var(--text2)", borderBottom: `2px solid ${activa ? "var(--accent)" : "transparent"}`, marginBottom: -1, textDecoration: "none" }}>
+          <Link key={t.href} href={`${t.href}${q}`} className={css.link1} style={{ fontWeight: activa ? 600 : 400, color: activa ? "var(--cs-texto)" : "var(--cs-texto-secundario)", borderBottom: `2px solid ${activa ? "var(--cs-acento)" : "transparent"}` }}>
             {t.label}
           </Link>
         );

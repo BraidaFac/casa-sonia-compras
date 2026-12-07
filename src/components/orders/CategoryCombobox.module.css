@@ -1,0 +1,17 @@
+.dropdown1.dropdown1 {
+  min-width: 320px;
+}
+
+.options1.options1 {
+  overflow-y: auto;
+}
+
+.span1 {
+  font-weight: 600;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+}
+
+.div1 {
+  color: var(--cs-texto-atenuado);
+  font-size: var(--cs-tam-etiqueta);
+}

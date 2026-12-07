@@ -1,14 +1,17 @@
 import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/auth";
 import { SidebarClient } from "@/components/layout/SidebarClient";
-import { WarmupTierA } from "@/components/layout/WarmupTierA";
 import { AppInitGate } from "@/components/layout/AppInitGate";
+import { COOKIE_BIENVENIDA } from "@/lib/arranque";
+import s from "@/components/layout/Shell.module.css";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   let initialRole: string | undefined;
   let initialName: string | undefined;
+  let bienvenida = false;
   try {
     const cookieStore = await cookies();
+    bienvenida = cookieStore.has(COOKIE_BIENVENIDA);
     const token = cookieStore.get("auth_token")?.value;
     if (token) {
       const payload = await verifyToken(token);
@@ -20,17 +23,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div style={{ minHeight: "100dvh", background: "var(--bg)" }}>
-      <WarmupTierA />
+    <div className={s.app}>
       <SidebarClient initialRole={initialRole} initialName={initialName} />
-      <main
-        style={{
-          marginLeft: "var(--sidebar-width, 220px)",
-          transition: "margin-left 200ms ease",
-          minWidth: 0,
-        }}
-      >
-        <AppInitGate>{children}</AppInitGate>
+      <main className={s.main}>
+        <AppInitGate rol={initialRole} bienvenida={bienvenida}>{children}</AppInitGate>
       </main>
     </div>
   );

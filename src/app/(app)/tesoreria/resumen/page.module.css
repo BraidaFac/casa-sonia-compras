@@ -1,0 +1,78 @@
+/* Constantes de estilo compartidas */
+.kTh {
+  padding: 8px;
+  font-size: var(--cs-tam-etiqueta);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cs-texto-atenuado);
+  text-align: right;
+  border-bottom: 1px solid var(--cs-borde-2);
+  white-space: nowrap;
+  background: var(--cs-superficie);
+}
+
+.kTd {
+  padding: 6px 8px;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  border-bottom: 1px solid var(--cs-borde);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kNombre {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--cs-fondo);
+}
+
+.div1 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.h21 {
+  margin: 0;
+  font-family: var(--cs-titulo-fuente);
+  font-size: calc(var(--cs-tam-titulo-seccion) + 1px);
+  font-weight: 600;
+  color: var(--cs-texto);
+}
+
+.div2 {
+  overflow-x: auto;
+  border: 1px solid var(--cs-borde);
+  border-radius: var(--cs-radio-medio);
+  background: var(--cs-fondo);
+}
+
+.table1 {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 520px;
+}
+
+.th1.th1 {
+  z-index: 2;
+  background: var(--cs-superficie);
+}
+
+.td1.td1 {
+  text-align: center;
+  color: var(--cs-texto-atenuado);
+  padding: 32px;
+}
+
+.td2.td2 {
+  color: var(--cs-texto-secundario);
+}
+
+.link1.link1 {
+  color: var(--cs-texto);
+  text-decoration: none;
+}

@@ -5,7 +5,7 @@ Foto de cómo está construida la app hoy. El comportamiento funcional de cada m
 ## Stack
 
 - Next.js 16 (App Router) + React 19, TypeScript.
-- Mantine 9 (tema oscuro, primario ámbar) + Tailwind CSS 4. Design system en [`diseno.md`](diseno.md).
+- Mantine 9 (tema oscuro, primario ámbar) + CSS Modules. Tema configurable por el admin (tokens `--cs-*`). Design system en [`diseno.md`](diseno.md). Sin Tailwind.
 - TanStack React Query 5 para estado de servidor.
 - Prisma 7 + MariaDB (`@prisma/adapter-mariadb`). Cliente generado en `prisma/generated/client` (importar desde ahí, no desde `@prisma/client`).
 - Odoo 19 vía API JSON-2.
@@ -58,6 +58,7 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /tesoreria/extracto | ✓ | — | — | — | ✓ |
 | /tesoreria/resumen | ✓ | — | — | — | ✓ |
 | /configuracion → pestaña Tesorería | ✓ | — | — | — | — |
+| /configuracion → pestaña Estilos | ✓ | — | — | — | — |
 
 **API**
 
@@ -82,6 +83,14 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /api/cache/clear | POST | A |
 | /api/tesoreria/** | todos | A, T |
 | /api/tesoreria/config | PUT | A |
+| /api/config/estilos | GET, PUT, DELETE | A |
+| /api/config/estilos/fuentes, /api/config/estilos/fuentes/[id] | GET, POST / DELETE | A |
+| /uploads/fuentes/* (archivos de fuentes subidas) | GET | Público (los usa `/login`) |
+
+## Arranque de la app
+
+Al montar el layout autenticado, `AppInitGate` usa `useArranque` (`src/hooks/useArranque.ts`) para precargar los datos de referencia de Odoo (Tier A, `staleTime: Infinity`) agrupados en 6 etapas (`src/lib/arranque.ts`). Mientras tanto muestra la pantalla de carga (`src/components/arranque/`): una etapa se ve completa solo cuando sus queries resolvieron, con un tiempo mínimo por etapa. Con el caché caliente no se muestra. La sección pedida se monta al cierre. Comportamiento: `openspec/specs/arranque`.
+
 
 ## Integración con Odoo
 
@@ -104,6 +113,8 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | `Inventory` | conteos (BORRADOR/CONFIRMADO), artículos en JSON |
 | `SearchHistory` | últimos 20 productos consultados por empleado |
 | `MedioPago`, `Banco`, `DescuentoEspecial`, `PromocionBancaria` | configuración comercial |
+| `EstilosConfig` | tema global (fila única, solo los tokens que difieren del default) |
+| `FuenteSubida` | fuentes subidas por el admin; archivo en `public/uploads/fuentes/` |
 
 Convención para modelos nuevos: nombres en español, `creadoPorId` / `creadoEn` / `actualizadoEn`, `@@map` a snake_case.
 
@@ -144,3 +155,7 @@ Hallazgos del relevamiento del 2026-10-26. No son comportamiento deseado; están
 - Sin validación de rango de `valor` en descuentos; el PATCH no valida categoría al pasar a alcance por categoría.
 - La UI no tiene etiqueta para `cuotas_con_descuento` ni `cuotas_con_reintegro`.
 - Fechas de vigencia comparadas en UTC con "hoy" de Buenos Aires: posible desfase de un día.
+
+**Estilos** (etapa 1 del sistema de estilos, 2026-11-12)
+- Quedan ~160 `style={{}}` inline con valores de runtime (estado o datos), todos con tokens. Las clases generadas por el codemod de la etapa 2 se llaman por tag y número (`div3`, `text2`): renombrarlas a algo descriptivo al tocar cada componente.
+- La vista previa de la pestaña Estilos no recalcula las variantes "light" de Mantine (fondos traslúcidos de `variant="light"`): se ven recién al guardar.

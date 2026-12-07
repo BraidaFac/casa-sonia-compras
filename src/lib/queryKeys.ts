@@ -54,6 +54,10 @@ export const queryKeys = {
   stock: (templateId: number) => ["stock", templateId] as const,
 
   // ─── Tesorería ───────────────────────────────────────────────────────────
+  estilos: {
+    config: () => ["estilos", "config"] as const,
+  },
+
   tesoreria: {
     config: (conOdoo: boolean) => ["tesoreria", "config", conOdoo] as const,
     catalogos: () => ["tesoreria", "catalogos"] as const,

@@ -1,14 +1,18 @@
 import type { MetadataRoute } from "next";
+import { temaParaRender } from "@/lib/estilosDb";
+import { temaEfectivo } from "@/lib/estilosTema";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  // Color de la barra/splash de la PWA = fondo del tema
+  const fondo = String(temaEfectivo((await temaParaRender()).overrides).fondo);
   return {
     name: "Casa Sonia — Compras",
     short_name: "CS Compras",
     description: "Sistema de órdenes de compra Casa Sonia",
     start_url: "/",
     display: "standalone",
-    background_color: "#1a1b1e",
-    theme_color: "#1a1b1e",
+    background_color: fondo,
+    theme_color: fondo,
     orientation: "portrait",
     screenshots: [
       {

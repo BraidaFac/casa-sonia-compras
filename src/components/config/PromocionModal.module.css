@@ -1,0 +1,16 @@
+.span1 {
+  color: var(--mantine-color-red-6);
+}
+
+.span2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.span3 {
+  cursor: help;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--cs-tam-etiqueta);
+  line-height: 1;
+}

@@ -1,99 +1,66 @@
-# Casa Sonia Compras — Design System
+# Casa Sonia Compras — Design system
 
-## Theme
+Todo el aspecto visual sale de **tokens** centralizados que el admin puede editar en **Configuración → Estilos**. El tema es global: uno solo para todos los usuarios y para `/login`.
 
-App-wide **dark theme**. Mantine configured with `defaultColorScheme="dark"`, `primaryColor: "amber"`.
+## Cómo funciona
 
----
-
-## CSS Variables (`src/styles/theme.css`)
-
-### Backgrounds
-| Var | Value | Use |
-|-----|-------|-----|
-| `--bg` | `#1c1917` | Page background |
-| `--surface` | `#242220` | Card / panel background |
-| `--surface2` | `#2c2a27` | Elevated surface (modals, headers) |
-| `--surface3` | `#343230` | Highest elevation |
-
-### Borders
-| Var | Value |
-|-----|-------|
-| `--border` | `#3a3835` |
-| `--border2` | `#4a4845` |
-
-### Text
-| Var | Value | Use |
-|-----|-------|-----|
-| `--text` | `#f5f0eb` | Primary text |
-| `--text2` | `#a89880` | Secondary / label text |
-| `--text3` | `#6b5e52` | Muted / placeholder text |
-
-### Accent (amber)
-| Var | Value | Use |
-|-----|-------|-----|
-| `--accent` | `#d97706` | Primary action, highlights |
-| `--accent2` | `#b45309` | Hover / pressed state |
-| `--accent-bg` | `rgba(217,119,6,0.1)` | Tinted badge/pill background |
-
-### Semantic
-| Var | Value |
-|-----|-------|
-| `--red` | `#ef4444` |
-| `--green` | `#22c55e` |
-
----
-
-## Mantine Color Aliases
-
-Mantine maps its `dark` palette to the app's stone scale:
-
-| Index | Value |
-|-------|-------|
-| `dark[0]` | `#f5f0eb` |
-| `dark[1]` | `#a89880` |
-| `dark[2]` | `#6b5e52` |
-| `dark[3]` | `#4a4845` |
-| `dark[4]` | `#3a3835` |
-| `dark[5]` | `#343230` |
-| `dark[6]` | `#2c2a27` |
-| `dark[7]` | `#242220` |
-| `dark[8]` | `#1c1917` |
-| `dark[9]` | `#0f0e0c` |
-
-Mantine Amber palette follows Tailwind amber scale (`amber[5]` = `#f59e0b`, `amber[6]` = `#d97706`).
-
----
-
-## Typography
-
-| Role | Font | CSS Var |
-|------|------|---------|
-| Display / headings | Syne | `var(--font-display)` |
-| Body / UI | DM Sans | `var(--font-sans)` |
-| Code / mono | DM Mono | `var(--font-mono)` |
-
----
-
-## Promotion Tokens (`src/lib/promoTokens.ts`)
-
-Two separate sets — **never mix them**:
-
-### `PROMO_TOKENS_PAGE` — UI (dark, CSS vars)
-Use in React components. Resolves at runtime via CSS vars.
-```ts
-accent:       "var(--accent)"      // amber
-accentBg:     "var(--accent-bg)"
-cardBg:       "var(--surface)"
-cardBorder:   "var(--border)"
-text1:        "var(--text)"
-text2:        "var(--text2)"
-text3:        "var(--text3)"
-pageBg:       "var(--bg)"
-headerBg:     "var(--surface2)"
-sectionLine:  "var(--border)"
+```
+src/lib/estilosTema.ts      registro de tokens (fuente única de verdad): defaults, herencia, validación, CSS, paletas
+        │
+        ├─ DB (EstilosConfig) guarda solo los tokens que difieren del default
+        │
+src/app/layout.tsx          inyecta <style id="cs-tema">:root{--cs-…}</style> + @font-face de fuentes subidas
+src/providers/AppMantineProvider.tsx   paletas de Mantine generadas del tema; radios, tamaños y fuentes → var(--cs-…)
+src/styles/mantine.css      tokens de componente aplicados a Mantine (botones, campos, tablas, badges, cards)
 ```
 
-### `PROMO_TOKENS_PDF` — PDF generation (light, hardcoded hex)
-Use only in `pdfPromociones.ts`. pdf-lib cannot resolve CSS vars.
-Light scheme (white paper): accent `#B5563C` terracotta, `#FFFFFF` card background.
+- **Agregar un token**: una entrada en `TOKENS` (`src/lib/estilosTema.ts`). El formulario de la pestaña, la validación y el CSS lo toman solos. Variable CSS: `--cs-` + clave en kebab-case (`tablaEncabezadoFondo` → `--cs-tabla-encabezado-fondo`).
+- **Herencia**: un token con `heredaDe` y sin valor propio se emite como `var(--cs-padre)`. Ejemplo: el fondo de cards sigue a la superficie hasta que el admin le da un valor propio.
+- **Derivados no editables**: `--cs-acento-hover`, `--cs-acento-fondo`, `--cs-sidebar-activo-texto`.
+- **Paletas de estado de Mantine**: `red` ← error, `green` ← éxito, `yellow`/`orange` ← advertencia, `blue` ← info, `gray` ← texto secundario, `amber` ← acento, `boton` ← color de botón, `dark` ← fondos, bordes y textos. Mientras el token no cambie, se usa la paleta original de Mantine (aspecto idéntico). Paletas permitidas por nombre: `amber`, `red`, `green`, `yellow`, `orange`, `blue`, `gray`, `dark` (y `c="dimmed"`).
+
+## Tokens
+
+| Grupo | Tokens (variable `--cs-…`) |
+|---|---|
+| Colores | `fondo`, `superficie`, `superficie-2`, `superficie-3`, `borde`, `borde-2`, `texto`, `texto-secundario`, `texto-atenuado`, `acento`, `exito`, `error`, `advertencia`, `info` |
+| Tipografía | `titulo-fuente`, `titulo-color`, `subtitulo-fuente`, `subtitulo-color`, `texto-fuente`, `numeros-fuente` |
+| Tamaños y radios | `tam-titulo-pagina`, `tam-titulo-seccion`, `tam-subtitulo`, `tam-texto` (= Mantine `sm`), `tam-texto-chico` (= `xs`), `tam-etiqueta`, `radio-chico` (= Mantine `sm`), `radio-medio` (= Mantine `md`, radio por defecto de Mantine 9: botones y campos heredan de este), `radio-grande` |
+| Componentes | `boton-color`, `boton-radio`, `boton-peso`, `card-fondo`, `card-borde`, `card-radio`, `card-sombra`, `tabla-encabezado-fondo`, `tabla-encabezado-color`, `tabla-borde`, `tabla-fila-hover`, `input-fondo`, `input-borde`, `input-radio`, `sidebar-fondo`, `sidebar-activo`, `badge-radio`, `arranque-carton`, `arranque-tinta`, `arranque-sello`, `arranque-fuente-editorial` (pantalla de carga) |
+
+Los valores por defecto reproducen el tema original: oscuro, acento ámbar `#d97706`, Syne (títulos) / DM Sans (texto) / DM Mono (números).
+
+## Fuentes
+
+- **Catálogo precargado** (`src/lib/estilosFuentes.ts`, auto-hospedado con `next/font`; el navegador solo descarga las que el tema usa): Syne, DM Sans, DM Mono, Inter, Roboto, Montserrat, Poppins, Lato, Source Sans 3, Playfair Display, JetBrains Mono, Instrument Serif. Al agregar una, sumarla también a `FUENTES_PRECARGADAS` en `estilosTema.ts`.
+- **Fuentes subidas**: woff2/woff/ttf/otf hasta 2 MB, validadas por contenido. Se guardan en `public/uploads/fuentes/<uuid>.<ext>` y se declaran como `cs-subida-<id>`.
+
+## Componentes base (`src/components/ui/Base.tsx`)
+
+| Componente | Uso |
+|---|---|
+| `PageHeader` | Encabezado de página: `titulo`, `subtitulo`, `junto` (al lado del título), `acciones`, `children` (debajo). `compacto` quita el margen inferior. |
+| `PageTitle` | Solo el `<h1>` de página, para encabezados con estructura propia. |
+| `SectionTitle` | Título de sección (`h2` por defecto). |
+| `Subtitle` | Texto secundario bajo un título. |
+| `Card` | Superficie con fondo, borde, radio y sombra de card. |
+
+Todo título de página usa `PageHeader` o `PageTitle`: así un cambio de color, fuente o tamaño de título llega a todas las pantallas.
+
+## Reglas
+
+1. **Ningún valor visual literal en `style={{}}`**: colores, fuentes, tamaños de fuente, radios, sombras y bordes salen de `var(--cs-…)` (también dentro de `calc()` o `color-mix()`) o de una clase de CSS Module. ESLint lo marca como **error** (`no-restricted-syntax`).
+2. **Estilos nuevos en CSS Modules** (`Componente.module.css`) leyendo tokens. Estados con `data-*` y `:hover` en CSS, no `onMouseEnter`.
+   - **Inline permitido solo para valores de runtime**: los que dependen del estado o de datos (`activo ? var(--cs-acento) : var(--cs-borde)`, anchos calculados, el color de un artículo). Todo lo estático va a la clase.
+   - **Tamaños y radios relativos a tokens** (así el admin escala todo): 11 → `var(--cs-tam-etiqueta)`, 12 → `var(--cs-tam-texto-chico)`, 13 → `calc(var(--cs-tam-texto) - 1px)`, 14 → `var(--cs-tam-texto)`, 15 → `var(--cs-tam-titulo-seccion)`; radios 4 → `var(--cs-radio-chico)`, 8 → `var(--cs-radio-medio)`, 16 → `var(--cs-radio-grande)` (intermedios con `calc`). Formas (`50%`, píldoras) literales.
+   - Para ganarle a los estilos de un componente de Mantine o a otra clase, usar selector doble (`.x.x`).
+3. **Colores traslúcidos**: `color-mix(in srgb, var(--cs-…) N%, transparent)`. El negro traslúcido de sombras y velos (`rgba(0,0,0,a)`) se considera neutro.
+4. **Colores que son datos** (hex de un artículo, fondo blanco detrás de logos de bancos) llevan el comentario `estilos-ok` en la línea.
+5. **Breakpoints**: solo dos. Móvil hasta 639 px (`MQ_MOVIL`) y tablet hasta 1023 px (`MQ_TABLET`), en `src/lib/breakpoints.ts`. En CSS se escriben los literales `639px` / `1023px`. Mantine: `sm` = 40em, `md` = 64em.
+6. `pnpm estilos:check` falla si aparece un color, fuente, paleta o breakpoint literal, o un `style` inline en el Shell; también lista los `style` inline pendientes por módulo.
+7. **Feedback al usuario**: el resultado de una acción (guardar, ejecutar, marcar en lote, borrar) se informa **siempre** con `notifications.show` de `@mantine/notifications` (ya montado en `AppMantineProvider`): `color: "green"` en éxito, `"red"` en error, `title` opcional y `message` corto. No usar `Alert` ni estados `aviso`/`res` para eso.
+   - `Alert` en la página solo para estados que reemplazan contenido (no se pudo cargar una grilla o una vista previa), advertencias permanentes del contexto y errores de validación dentro de un modal o formulario abierto.
+
+## Impresión (fuera del tema)
+
+Los HTML/PDF para papel tienen paleta clara propia y no siguen el tema: `htmlPromociones.ts`, `htmlChequesPropios.ts`, `htmlResumenCuenta.ts` y `PROMO_TOKENS_PDF` en `src/lib/promoTokens.ts`. `PROMO_TOKENS_PAGE` (la vista de promociones en pantalla) sí usa tokens.

@@ -1,0 +1,16 @@
+.div1 {
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.button1 {
+  padding: 4px 14px;
+  border-radius: calc(var(--cs-radio-grande) + 4px);
+  cursor: pointer;
+  font-family: var(--cs-texto-fuente);
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  transition: all 100ms;
+}
