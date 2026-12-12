@@ -11,6 +11,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "afip:check": "node scripts/afip-check.mts && node scripts/facturador-check.mts",
     "estilos:check": "node scripts/estilos-cobertura.mts && node scripts/verificar-estilos.mts"
   },
   "dependencies": {
@@ -32,11 +33,13 @@
     "axios": "^1.16.0",
     "bcryptjs": "^3.0.3",
     "dayjs": "^1.11.20",
+    "fast-xml-parser": "^5.12.1",
     "framer-motion": "^13.1.1",
     "jose": "^6.2.3",
     "lucide-react": "^1.14.0",
     "mariadb": "^3.5.3",
     "next": "16.2.6",
+    "node-forge": "^1.4.4",
     "pdf-lib": "^1.17.1",
     "prisma": "^7.8.0",
     "react": "19.2.4",
@@ -53,6 +56,7 @@
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
     "@types/node": "^20",
+    "@types/node-forge": "^1.3.14",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^17.4.2",

@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Tooltip } from "@mantine/core";
-import { ClipboardList, Store, Package, Search, ChevronLeft, ChevronRight, Users, LogOut, Settings, Tag, Landmark } from "lucide-react";
+import { ClipboardList, Store, Package, Search, ChevronLeft, ChevronRight, Users, LogOut, Settings, Tag, Landmark, ReceiptText } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/auth";
 import { MQ_TABLET } from "@/lib/breakpoints";
 import s from "./Sidebar.module.css";
@@ -13,6 +13,7 @@ const NAV_ITEMS_TOP = [
   { href: "/orders", label: "Órdenes", icon: ClipboardList },
   { href: "/inventario", label: "Inventario", icon: Package },
   { href: "/tesoreria", label: "Tesorería", icon: Landmark },
+  { href: "/facturador", label: "Facturador", icon: ReceiptText },
 ] as const;
 
 const NAV_ITEMS_BOTTOM = [
@@ -126,6 +127,7 @@ export function Sidebar({ initialRole, initialName }: { initialRole?: string; in
           }
           if (role === "TESORERO") return it.href === "/tesoreria";
           if (it.href === "/tesoreria") return role === "ADMIN";
+          if (it.href === "/facturador") return role === "ADMIN";
           return true;
         }).map(({ href, label, icon }) => item(href, label, icon))}
 

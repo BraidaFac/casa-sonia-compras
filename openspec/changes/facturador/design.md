@@ -1,0 +1,107 @@
+# Design
+
+## Context
+
+- Los cobros viven en Odoo (`pos.payment`). En noviembre de 2026 hubo unos 390 pagos de métodos de monotributistas en 5 semanas, y solo 2 superaban 500.000. Los métodos están repetidos por caja ("Ruta436 - MP Vale - Ruta / Centro / Quiver / Estribo") y apuntan al mismo diario.
+- `pos.payment.payment_date` está en UTC. `pos.order.internal_note` es de tipo `text`. Los campos `is_invoiced` y `refunded_order_id` de `pos.order` no están almacenados, así que no se pueden filtrar en Odoo.
+- No hay ningún proceso periódico en el proyecto. La app corre en **un solo contenedor** en el VPS (`docker-compose.vps.yml`).
+- Referencia de ARCA: `OpticaCriado/optica_criado_gestion_be/src/comprobante` (NestJS). Sirve la firma CMS con `node-forge`, el sobre SOAP y la normalización de `Errors`/`Observaciones` (a veces objeto, a veces lista). No sirven el diseño acoplado al framework, `CAEFechaVencimiento = new Date()`, la numeración sin bloqueo, el token en una fila fija con id 1 ni el entorno decidido por `NODE_ENV`.
+- Requisitos en `specs/facturador-*`. Motivo y alcance en `proposal.md`.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Que el núcleo de ARCA (`src/lib/afip/`) se pueda copiar a otro proyecto sin tocarlo: recibe credenciales y un almacén de tokens; no importa Prisma, Next ni Odoo.
+- Que la pantalla filtre, agrupe y totalice sin consultar a Odoo en cada cambio de filtro.
+- Que sea imposible emitir dos comprobantes para el mismo pago.
+
+**Non-Goals:**
+- Operar con varias instancias de la app en paralelo (ver Riesgos).
+- Otros web services de ARCA (padrón, wsmtxca) o comprobantes que no sean C.
+
+## Decisions
+
+### 1. Copia local de los pagos facturables
+Una tabla local `FacturadorPago` guarda una fila por pago facturable de Odoo, con datos copiados (fecha, monto, método, caja, orden, cliente) y el estado de facturación. La fila incluye los datos del comprobante (relación 1:1, así no hace falta una tabla aparte).
+
+- **Sincronización:** busca en Odoo los ids de `pos.payment` con `payment_method_id` en los métodos asociados, `amount > 0`, `is_change = false` y `payment_date >= fecha de inicio`. Compara con los ids locales y lee solo los nuevos. Corre al principio de cada corrida automática y con el botón "Actualizar" de la pantalla (también al abrirla).
+- **Alternativa descartada:** consultar Odoo en cada carga y cruzar con los comprobantes locales. Filtrar por estado y totalizar obliga a traer todo de Odoo cada vez.
+- **Alternativa descartada:** cursor por id máximo. Al asociar un método nuevo, sus pagos viejos quedarían afuera.
+
+### 2. Estado derivado vs. guardado
+Se guardan `PENDIENTE | EN_PROCESO | EMITIDA | ERROR`. "Supera el tope" **se calcula** (`monto > tope`) al consultar y al procesar. Así, cambiar el tope se refleja al instante sin reescribir filas. Del mismo modo, los pagos de un método que deja de estar asociado no se borran: simplemente no se listan ni se facturan (salvo los emitidos, que se listan siempre). El emisor de una factura se resuelve desde la asociación vigente al emitir y queda guardado en la fila.
+
+### 3. Exclusión: reclamo atómico + un candado por emisor
+- **Reclamo del pago:** `updateMany({ where: { id, estado: { in: [PENDIENTE, ERROR] } }, data: { estado: EN_PROCESO } })`. Si actualiza 0 filas, otro proceso ya lo tomó y se devuelve "ya está en proceso o emitido". Junto con el `@unique` sobre `odooPagoId`, esto garantiza un comprobante por pago.
+- **Numeración:** un mutex en memoria por emisor (una cadena de promesas en un `Map`) serializa la secuencia "último autorizado → solicitar CAE" de un mismo CUIT entre el botón manual y el cron.
+- **Alternativa descartada:** `GET_LOCK` de MariaDB. Está atado a la conexión y el pool de Prisma no garantiza que el lock y su liberación usen la misma.
+
+### 4. Recuperación con `FECompConsultar`
+Antes de llamar a `FECAESolicitar`, la fila guarda `emisorId`, `ptoVta` y `cbteNroIntento` en estado `EN_PROCESO`. Si algo falla después de ese punto (o al encontrar filas `EN_PROCESO` de más de 10 minutos), el siguiente intento consulta `FECompConsultar(tipo, ptoVta, cbteNroIntento)`:
+- Existe, con el mismo importe y documento 99 → se registra como `EMITIDA` con el CAE consultado.
+- No existe → se libera a `ERROR` (manual) o `PENDIENTE` (para la corrida automática) y se vuelve a numerar.
+
+El mutex del emisor impide que otro pago use ese número mientras tanto.
+
+### 5. Núcleo `src/lib/afip/`
+```
+afip/
+  tipos.ts      Entorno, credenciales del emisor, códigos (CbteTipo, DocTipo, CondicionIVA)
+  soap.ts       arma el sobre, POST, parsea con fast-xml-parser, normaliza Errors/Obs/Events a listas
+  wsaa.ts       loginTicketRequest + firma CMS (node-forge, SHA-256) + LoginCms; usa AlmacenTokens
+  wsfe.ts       ultimoAutorizado, solicitarCae, consultarComprobante; facturaC(...) arma FeCAEReq
+  errores.ts    AfipError { tipo: AUTH | RED | RECHAZO | XML, codigos[] } — sin HTTP
+  index.ts      crearClienteAfip({ cuit, certPem, keyPem, entorno, almacenTokens })
+```
+- **Hora del pedido de login:** `generationTime = ahora − 10 min` y `expirationTime = ahora + 10 min`, con la hora del servidor. Así se evita depender de NTP (`ntp-time-sync`) como en OpticaCriado. ARCA tolera ese desfase y el ticket que devuelve dura 12 horas.
+- **Almacén de tokens:** `AlmacenTokens { leer(cuit, servicio, entorno); guardar(...) }`, inyectado. La implementación Prisma vive afuera, en `src/lib/facturadorTokens.ts`. Si ARCA responde "ya posee un TA válido" (`coe.alreadyAuthenticated`) porque se perdió el token local, el error se informa claramente: no hay forma de recuperar ese ticket, así que se espera a que venza.
+- **Entorno por emisor:** URLs de homologación y producción elegidas por `credenciales.entorno`, nunca por `NODE_ENV`.
+- **Factura C:** `Concepto 1`, `DocTipo 99`, `DocNro 0`, `CondicionIVAReceptorId 5`, `ImpTotal = ImpNeto = monto` (redondeado a 2 decimales), `ImpIVA = ImpTrib = ImpOpEx = ImpTotConc = 0`, sin bloque `Iva`, `MonId PES`, `MonCotiz 1`, `CbteFch` = fecha de hoy en Argentina.
+
+### 6. Dominio en `src/lib/facturador*.ts`
+- `facturadorSync.ts`: sincronización desde Odoo (decisión 1). La lectura va en `src/lib/odooFacturador.ts`, por la regla de pasar por `src/lib/odoo*.ts`.
+- `facturadorEmitir.ts`: `emitirPago(pagoId, { empleadoId | null })` → reclamo, mutex, ARCA, guardado, nota en Odoo.
+- `facturadorProceso.ts`: corrida automática: sincronizar → reparar `EN_PROCESO` viejos → reintentar notas de Odoo pendientes → si está activo, emitir los `PENDIENTE` vencidos y bajo el tope, **de a uno**, con un límite de 50 por corrida.
+- `facturadorCifrado.ts`: AES-256-GCM con `node:crypto` y la clave `FACTURADOR_CLAVE_CIFRADO` (32 bytes en base64). Guarda `iv:tag:cifrado`.
+
+### 7. Constancia en Odoo
+Se lee `internal_note` de la orden, se agrega una línea y se escribe con `write`. Si falla, la fila queda con `notaOdooPendiente = true` y la corrida siguiente lo reintenta. Varias facturas de una misma orden (pago combinado con dos métodos facturables) se agregan en líneas distintas.
+
+### 8. Proceso automático: endpoint + cron del VPS
+`POST /api/facturador/procesar` con `Authorization: Bearer <FACTURADOR_CRON_TOKEN>`, comparado en tiempo constante. `src/proxy.ts` lo exceptúa del control de sesión (igual que `/api/auth/`), y la ruta valida el token por su cuenta. En el host, un `crontab` corre `curl` cada 5 minutos.
+- **Alternativa descartada:** `setInterval` en `instrumentation.ts`. Se duplica con el hot reload en desarrollo, no se ve desde afuera y no se puede pausar ni disparar a mano.
+
+### 9. Listado, agrupación y totales en la base
+Filtros, totales y agrupación mes/año se resuelven con consultas Prisma (`groupBy`, `aggregate`) o `$queryRaw` con `DATE_FORMAT(CONVERT_TZ(fechaPago, '+00:00', '-03:00'))` sobre `FacturadorPago`. La vista por día está paginada; la de mes y año, no.
+
+### 10. Modelo de datos (Prisma)
+- `FacturadorEmisor`: cuit @unique, razonSocial, puntoVenta, entorno (`HOMOLOGACION | PRODUCCION`), certPem, claveCifrada, certVence, activo, más los campos de auditoría.
+- `FacturadorMetodo`: odooMetodoId @unique, nombre, cajaNombre, emisorId. Solo existen filas para los métodos asociados; desasociar borra la fila.
+- `FacturadorConfig` (id = 1): activo, horasEspera, tope (Decimal), fechaInicio, más los campos de auditoría.
+- `FacturadorPago`: odooPagoId @unique, odooOrdenId, ordenNombre, odooMetodoId, metodoNombre, cajaNombre, cliente, monto (Decimal), fechaPago, estado, errorMensaje, emisorId?, ptoVta?, cbteNroIntento?, cbteNro?, cae?, caeVence?, fechaCbte?, emitidoPorId? (null = automático), emitidoEn?, notaOdooPendiente. Índices por (estado, fechaPago) y por odooMetodoId.
+- `AfipToken`: (cuit, servicio, entorno) @unique, token, sign, vence.
+
+Se siguen las convenciones: nombres en español, `@@map` en snake_case y `creadoPorId`/`creadoEn`/`actualizadoEn` donde aplica.
+
+## Risks / Trade-offs
+
+- [El mutex en memoria solo sirve con una instancia] → Hoy hay un solo contenedor. Va marcado con `ponytail:` en el código. Si se escala, se reemplaza por un lock en la base por emisor.
+- [Odoo puede no aceptar `write` sobre `internal_note` de una orden cerrada] → Verificarlo en la tarea 1.3, contra una orden de prueba y con autorización. Si no se puede, la constancia queda solo en la app hasta definir otro campo.
+- [Se pierde el token local con el ticket todavía vigente] → ARCA rechaza el login hasta que vence (como máximo 12 horas). El token se guarda en la base antes de usarlo y el error se muestra con un mensaje claro.
+- [Factura C a consumidor final sin identificar tiene un monto máximo según la normativa de ARCA] → El tope del negocio (500.000) está muy por debajo. Igual, el `ADMIN` puede subir el tope, así que el rechazo de ARCA se muestra como Error.
+- [Alguien modifica o borra un pago en Odoo después de sincronizado] → Los pagos de sesiones cerradas no se editan. Un pago sincronizado y no emitido que desaparece de Odoo queda en la tabla. Se acepta por ahora; si pasa, se marca como "anulado en Odoo".
+- [Se cargan certificados de producción en un emisor marcado como homologación, o al revés] → ARCA rechaza la autenticación y el error lo explica. El entorno se muestra en la lista de emisores.
+
+## Migration Plan
+
+1. Migración Prisma con los modelos nuevos (sin cambios en los existentes, salvo las relaciones inversas en `Employee`).
+2. Variables nuevas `FACTURADOR_CLAVE_CIFRADO` y `FACTURADOR_CRON_TOKEN` en `.env`, `.env.example` y `docker-compose.vps.yml`.
+3. Deploy con la facturación automática **pausada** (es el valor por defecto).
+4. Cargar un emisor en homologación, asociar un método, facturar un pago a mano y comprobar el CAE.
+5. Pasar el emisor a producción con su certificado, fijar la fecha de inicio y activar.
+6. Agregar el `crontab` del host.
+7. **Rollback:** pausar en Configuración o quitar el cron. Las facturas emitidas son válidas ante ARCA y no se revierten.
+
+## Open Questions
+
+- Texto exacto de la línea en la nota interna de Odoo: lo puede ajustar el usuario sin que cambie el diseño.
