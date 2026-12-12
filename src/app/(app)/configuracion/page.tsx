@@ -21,6 +21,7 @@ import type { PromocionRecord, PromocionSaveData } from "@/components/config/Pro
 import type { ProductCategory } from "@/app/api/categories/route";
 import { PageHeader } from "@/components/ui/Base";
 import { ConfigEstilos } from "@/components/config/estilos/ConfigEstilos";
+import { ConfigFacturacion } from "@/components/facturador/ConfigFacturacion";
 import css from "./page.module.css";
 
 // ─── fetch helpers ──────────────────────────────────────────────────────────
@@ -99,7 +100,7 @@ function EmptyRow({ cols, msg }: { cols: number; msg: string }) {
 
 export default function ConfiguracionPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = use(searchParams);
-  const tabInicial = tab === "tesoreria" || tab === "contactos" || tab === "estilos" ? tab : "medios";
+  const tabInicial = tab === "tesoreria" || tab === "contactos" || tab === "estilos" || tab === "facturacion" ? tab : "medios";
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: me, isLoading: loadingMe } = useCurrentEmployee();
@@ -287,6 +288,7 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
           {me?.role === "ADMIN" && <Tabs.Tab value="tesoreria">Tesorería</Tabs.Tab>}
           {me?.role === "ADMIN" && <Tabs.Tab value="contactos">Contactos</Tabs.Tab>}
           {me?.role === "ADMIN" && <Tabs.Tab value="estilos">Estilos</Tabs.Tab>}
+          {me?.role === "ADMIN" && <Tabs.Tab value="facturacion">Facturación</Tabs.Tab>}
         </Tabs.List>
 
         {/* ── MEDIOS DE PAGO ─────────────────────────────────────────────── */}
@@ -529,6 +531,12 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
         {me?.role === "ADMIN" && (
           <Tabs.Panel value="estilos" keepMounted={false}>
             <ConfigEstilos />
+          </Tabs.Panel>
+        )}
+
+        {me?.role === "ADMIN" && (
+          <Tabs.Panel value="facturacion" keepMounted={false}>
+            <ConfigFacturacion />
           </Tabs.Panel>
         )}
       </Tabs>

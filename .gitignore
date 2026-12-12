@@ -46,3 +46,6 @@ prisma/generated/
 # claude-mem genera un CLAUDE.md por carpeta; solo versionamos el de la raíz
 **/CLAUDE.md
 !/CLAUDE.md
+
+# ticket WSAA de scripts/afip-homo.mts
+.afip-homo-ticket.json

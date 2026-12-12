@@ -38,7 +38,7 @@ docs/                      esta documentación
 ## Autenticación y permisos
 
 - Login contra `employees` (bcrypt) → JWT HS256 de 365 días en cookie httpOnly `auth_token` con `employeeId`, `username`, `name`, `role`.
-- `src/proxy.ts`: redirige a `/contactos` a quien no sea `ADMIN`/`MANAGER` en `/contactos/intereses`, `/contactos/creditos` y `/contactos/recategorizacion`; exige token en todo salvo `/login`, `/api/auth/*` y estáticos; aplica bloqueos por prefijo para `EMPLEADO_BASICO` y `TESORERO` (allowlist; ambos incluyen Contactos), `MANAGER` (bloquea Tesorería) y `EMPLEADO` (bloquea `/empleados` y Tesorería).
+- `src/proxy.ts`: redirige a `/contactos` a quien no sea `ADMIN`/`MANAGER` en `/contactos/intereses`, `/contactos/creditos` y `/contactos/recategorizacion`; exige token en todo salvo `/login`, `/api/auth/*` y estáticos; aplica bloqueos por prefijo para `EMPLEADO_BASICO` y `TESORERO` (allowlist; ambos incluyen Contactos), `MANAGER` (bloquea Tesorería) y `EMPLEADO` (bloquea `/empleados` y Tesorería); `/facturador`, `/api/facturador/**` y `/api/config/facturacion/**` solo para `ADMIN`, salvo `POST /api/facturador/procesar`, que no usa sesión y valida su propio token.
 - API: `withAuth(handler, { roles })` (`src/lib/withAuth.ts`) → 401 sin sesión, 403 si el rol no está. `requireRole` en `lib/auth.ts` existe pero no se usa.
 - Menú: filtros en `src/components/layout/Sidebar.tsx`.
 - **Agregar una sección nueva implica tocar las tres capas**: proxy (si algún rol no debe entrar), `withAuth` en cada ruta y el Sidebar.
@@ -64,6 +64,8 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /contactos/recategorizacion (etiquetas en lote y automática por inactividad) | ✓ | ✓ | — | — | — |
 | /configuracion → pestaña Contactos | ✓ | — | — | — | — |
 | /configuracion → pestaña Estilos | ✓ | — | — | — | — |
+| /facturador | ✓ | — | — | — | — |
+| /configuracion → pestaña Facturación | ✓ | — | — | — | — |
 
 **API**
 
@@ -100,6 +102,9 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /api/contactos/creditos/** (previa, ejecutar, ejecuciones) | GET, POST | A, M |
 | /api/config/estilos | GET, PUT, DELETE | A |
 | /api/config/estilos/fuentes, /api/config/estilos/fuentes/[id] | GET, POST / DELETE | A |
+| /api/config/facturacion/** | GET, POST, PUT | A |
+| /api/facturador/pagos, /api/facturador/sincronizar, /api/facturador/pagos/[id]/facturar | GET, POST | A |
+| /api/facturador/procesar | POST | Token `FACTURADOR_CRON_TOKEN` (sin sesión) |
 | /uploads/fuentes/* (archivos de fuentes subidas) | GET | Público (los usa `/login`) |
 
 ## Arranque de la app
@@ -146,7 +151,19 @@ Convención para modelos nuevos: nombres en español, `creadoPorId` / `creadoEn`
 
 ## Servicios externos (variables de entorno)
 
-Ver `.env.example`. `DATABASE_URL`, `JWT_SECRET`, `ODOO_URL`/`ODOO_DB`/`ODOO_API_KEY`, `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` (descripciones y HEX con IA), `DEFAULT_PRICE_COEFICIENTE` y `NEXT_PUBLIC_DEFAULT_PRICE_COEFICIENTE` (coeficiente costo→venta, 2.2), `CONTACTOS_ODOO_ESCRITURA` (escrituras de Contactos en Odoo), `CONTACTOS_INTERESES_CRON` / `CONTACTOS_INTERESES_CRON_EXPR` (reversión automática de intereses), `CONTACTOS_CREDITOS_CRON` / `CONTACTOS_CREDITOS_CRON_EXPR` (aplicación automática de créditos), `CONTACTOS_RECATEGORIZACION_CRON` / `CONTACTOS_RECATEGORIZACION_CRON_EXPR` (recategorización automática). Las variables `GOOGLE_*` están declaradas pero **la sincronización con Google Drive no está implementada** (`api/drive-image` y `api/upload-image` son carpetas vacías).
+Ver `.env.example`. `DATABASE_URL`, `JWT_SECRET`, `ODOO_URL`/`ODOO_DB`/`ODOO_API_KEY`, `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` (descripciones y HEX con IA), `DEFAULT_PRICE_COEFICIENTE` y `NEXT_PUBLIC_DEFAULT_PRICE_COEFICIENTE` (coeficiente costo→venta, 2.2), `CONTACTOS_ODOO_ESCRITURA` (escrituras de Contactos en Odoo), `CONTACTOS_INTERESES_CRON` / `CONTACTOS_INTERESES_CRON_EXPR` (reversión automática de intereses), `CONTACTOS_CREDITOS_CRON` / `CONTACTOS_CREDITOS_CRON_EXPR` (aplicación automática de créditos), `CONTACTOS_RECATEGORIZACION_CRON` / `CONTACTOS_RECATEGORIZACION_CRON_EXPR` (recategorización automática). Las variables `GOOGLE_*` están declaradas pero **la sincronización con Google Drive no está implementada** (`api/drive-image` y `api/upload-image` son carpetas vacías). Facturador (ARCA): `FACTURADOR_CLAVE_CIFRADO`, `FACTURADOR_CRON_TOKEN` y `FACTURADOR_ODOO_ESCRITURA` (ver su sección).
+
+## Facturador (ARCA)
+
+- **Núcleo reutilizable** `src/lib/afip/`: `crearClienteAfip({ cuit, certPem, keyPem, entorno, almacenTokens })` devuelve `ultimoAutorizado`, `solicitarCae` y `consultarComprobante`. No importa Prisma, Next ni Odoo: para reusarlo en otro proyecto se copia la carpeta y se implementa `AlmacenTokens` (`leer`/`guardar` del ticket de WSAA por CUIT, servicio y entorno). El entorno (homologación o producción) es por emisor, nunca por `NODE_ENV`. Verificación: `pnpm afip:check`; prueba real: `scripts/afip-homo.mts`.
+- **Dominio** `src/lib/facturador*.ts`: los pagos facturables se copian de Odoo a `facturador_pagos`. Un pago se factura una sola vez: reclamo atómico de la fila, un mutex en memoria por emisor para la numeración (una sola instancia de la app) y `FECompConsultar` para recuperar emisiones interrumpidas.
+- **Proceso automático**: `POST /api/facturador/procesar` con `Authorization: Bearer $FACTURADOR_CRON_TOKEN`. Sincroniza, repara emisiones colgadas, reintenta notas en Odoo y, si está activo, factura hasta 50 pagos pendientes vencidos. En el VPS, `crontab -e` del host:
+
+      */5 * * * * curl -fsS -m 300 -X POST -H "Authorization: Bearer <token>" https://<dominio>/api/facturador/procesar > /dev/null
+
+- **Variables**: `FACTURADOR_CLAVE_CIFRADO` (32 bytes base64; cifra las claves privadas de los emisores; cambiarla obliga a recargarlas), `FACTURADOR_CRON_TOKEN`, `FACTURADOR_ODOO_ESCRITURA` (`1` habilita escribir la constancia en `pos.order.internal_note`).
+- **Respuesta incierta de ARCA**: si ARCA no responde durante la emisión (timeout o respuesta inválida), el pago queda "En proceso" con el número intentado y no se vuelve a numerar en esa corrida. La corrida siguiente, al reparar los "En proceso" de más de 10 minutos, consulta ARCA (`FECompConsultar`) y registra el comprobante existente o libera el pago. Ese "se verifica solo en unos minutos" depende de que el cron esté configurado.
+- **Homologación**: no escribe notas en Odoo. Antes de pasar un emisor a PRODUCCION hay que borrar sus filas de homologación de `facturador_pagos` (si no, parecerían ya facturadas); la próxima sincronización las vuelve a crear como pendientes. No se puede cambiar CUIT, punto de venta o entorno de un emisor con pagos "En proceso".
 
 ## Deuda conocida
 

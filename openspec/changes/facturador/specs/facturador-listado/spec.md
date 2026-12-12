@@ -1,0 +1,79 @@
+# Spec Delta
+
+## Purpose
+
+Pantalla del Facturador: muestra los cobros facturables del POS con su estado ante ARCA, permite filtrarlos, agruparlos por período, facturarlos uno por uno y ver los totales de lo filtrado.
+
+## ADDED Requirements
+
+### Requirement: Listado de pagos facturables
+La sección Facturador SHALL listar los pagos facturables con: fecha del pago, método de pago, caja del POS, número de orden de Odoo, cliente, monto del pago, estado ARCA y acción Facturar. Las filas SHALL ordenarse de la más reciente a la más antigua.
+
+#### Scenario: Abrir el Facturador
+- **WHEN** un `ADMIN` abre el Facturador
+- **THEN** ve los pagos facturables del período por defecto (mes actual) con sus columnas
+
+#### Scenario: Pago combinado en el listado
+- **WHEN** una orden de $100.000 tiene un pago de $60.000 con un método facturable
+- **THEN** la fila muestra $60.000 como monto, no el total de la orden
+
+### Requirement: Filtros
+El Facturador SHALL permitir filtrar por método de pago (uno o varios), caja del POS (una o varias), rango de fechas desde y hasta, y estado. Los filtros SHALL aplicarse juntos.
+
+#### Scenario: Filtrar por caja y estado
+- **WHEN** el `ADMIN` elige caja "Casa Sonia Ruta" y estado "Pendiente"
+- **THEN** la tabla muestra solo los pagos pendientes de esa caja
+
+### Requirement: Agrupación por período
+El Facturador SHALL permitir ver la tabla por día (una fila por pago), por mes o por año (una fila por período con la cantidad de pagos y el monto sumado por estado).
+
+#### Scenario: Ver por mes
+- **WHEN** el `ADMIN` elige la vista por mes
+- **THEN** cada fila es un mes con cantidad de pagos, monto emitido y monto no emitido
+
+### Requirement: Indicador de estado
+Cada pago SHALL mostrar su estado ARCA en verde cuando está Emitida (con número y CAE a la vista) y en rojo en cualquier otro estado. Los pagos en "Supera el tope" SHALL destacarse en rojo en toda la fila. Los pagos en Error SHALL mostrar el mensaje de ARCA.
+
+#### Scenario: Pago emitido
+- **WHEN** un pago está Emitida
+- **THEN** el indicador es verde y muestra el número de factura y el CAE
+
+#### Scenario: Pago sobre el tope
+- **WHEN** un pago supera el tope
+- **THEN** la fila se ve en rojo con la leyenda "Supera el tope"
+
+### Requirement: Botón Facturar
+Cada fila SHALL tener un botón "Facturar" habilitado solo cuando el pago está Pendiente o en Error y su emisor está activo. SHALL estar deshabilitado cuando está Emitida, En proceso, Supera el tope o su emisor está inactivo, con un texto que explique el motivo.
+
+#### Scenario: Botón en pago emitido
+- **WHEN** el pago está Emitida
+- **THEN** el botón está deshabilitado
+
+#### Scenario: Botón en pago sobre el tope
+- **WHEN** el pago supera el tope
+- **THEN** el botón está deshabilitado con el motivo "Supera el tope"
+
+#### Scenario: Facturar desde la fila
+- **WHEN** el `ADMIN` pulsa Facturar en un pago Pendiente
+- **THEN** el botón muestra que está procesando, y al terminar la fila pasa a Emitida o a Error con la notificación correspondiente
+
+### Requirement: Totales de lo filtrado
+Debajo de la tabla el Facturador SHALL mostrar, para el conjunto filtrado completo, la cantidad de pagos y el monto total, desglosados en emitido, pendiente (incluye Error) y supera el tope.
+
+#### Scenario: Totales con filtro
+- **WHEN** el `ADMIN` filtra por el método "MP Maxi - Centro" en noviembre
+- **THEN** los totales suman solo los pagos de ese método en ese mes
+
+### Requirement: Estado de la facturación automática visible
+El Facturador SHALL mostrar si la facturación automática está activa o pausada y con cuántas horas de espera.
+
+#### Scenario: Automático pausado
+- **WHEN** la facturación automática está pausada
+- **THEN** el Facturador lo indica con un aviso visible
+
+### Requirement: Odoo no disponible
+Si Odoo no responde al cargar el Facturador, la pantalla SHALL mostrar un error de carga en lugar de la tabla, sin perder los filtros elegidos.
+
+#### Scenario: Falla de Odoo
+- **WHEN** la consulta de pagos a Odoo falla
+- **THEN** se muestra el aviso de error de carga con opción de reintentar

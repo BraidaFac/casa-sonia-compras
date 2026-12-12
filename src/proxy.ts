@@ -5,6 +5,9 @@ const PUBLIC_PATHS = ["/login"];
 
 const SKIP_PATHS = ["/_next/", "/uploads/", "/favicon.", "/CS.png", "/manifest.webmanifest", "/icons/", "/screenshots/", "/sw.js"];
 
+/** Solo ADMIN. Excepción a "MANAGER ve todo". */
+const SOLO_ADMIN = ["/facturador", "/api/facturador", "/api/config/facturacion"];
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -15,6 +18,11 @@ export async function proxy(request: NextRequest) {
 
   // Skip public auth endpoints
   if (pathname.startsWith("/api/auth/")) {
+    return NextResponse.next();
+  }
+
+  // Proceso automático del Facturador: se autentica con su propio token (lo valida la ruta), sin sesión
+  if (pathname === "/api/facturador/procesar") {
     return NextResponse.next();
   }
 
@@ -31,6 +39,14 @@ export async function proxy(request: NextRequest) {
       // Intereses, Créditos y Recategorización de Contactos: solo Admin y Manager (las APIs las cubre withAuth)
       if (["/contactos/intereses", "/contactos/creditos", "/contactos/recategorizacion"].some((p) => pathname.startsWith(p)) && payload.role !== "ADMIN" && payload.role !== "MANAGER") {
         return NextResponse.redirect(new URL("/contactos", request.url));
+      }
+
+      if (payload.role !== "ADMIN" && SOLO_ADMIN.some((p) => pathname.startsWith(p))) {
+        if (pathname.startsWith("/api/")) {
+          return NextResponse.json({ error: "Sin permisos" }, { status: 403 });
+        }
+        const inicio = payload.role === "TESORERO" ? "/tesoreria" : payload.role === "EMPLEADO" ? "/orders/new" : "/existencias";
+        return NextResponse.redirect(new URL(inicio, request.url));
       }
       // Guard para rol Empleado Básico (Existencias, Promociones y Contactos)
       if (payload.role === "EMPLEADO_BASICO") {
