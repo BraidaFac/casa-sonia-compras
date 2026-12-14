@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { cifrar, descifrar } from "../src/lib/facturadorCifrado.ts";
 import {
-  agrupar, conMutex, diaAR, estadoVisible, inicioDiaAR, lineaNota, motivoNoFacturable, numeroCompleto, tokenIgual, totales,
+  agrupar, conMutex, diaAR, estadoVisible, inicioDiaAR, lineaNota, motivoNoFacturable, numeroCompleto, totales,
 } from "../src/lib/facturadorReglas.ts";
 
 // ── cifrado ───────────────────────────────────────────────────────────────────
@@ -72,11 +72,5 @@ assert.ok(orden.indexOf("a2-in") > orden.indexOf("a1-out"), "a2 espera a a1");
 assert.ok(orden.indexOf("b-in") < orden.indexOf("a1-out"), "b no espera a a");
 await assert.rejects(conMutex("c", async () => { throw new Error("x"); }));
 assert.equal(await conMutex("c", async () => 1), 1, "un error no traba la cola");
-
-// ── token del cron ───────────────────────────────────────────────────────────
-assert.equal(tokenIgual("abc", "abc"), true);
-assert.equal(tokenIgual("abd", "abc"), false);
-assert.equal(tokenIgual("", "abc"), false);
-assert.equal(tokenIgual("abc", ""), false, "sin token configurado nunca autoriza");
 
 console.log("facturador-check OK");

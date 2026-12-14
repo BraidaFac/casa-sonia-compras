@@ -35,14 +35,14 @@ assert.throws(() => cuerpoRespuesta("no es xml <<"), (e: unknown) => e instanceo
 
 // ── wsaa: pedido de login con ±10 min de la hora del servidor ────────────────
 // Par de prueba autofirmado (1024 bits alcanza para el test).
-function parDePrueba(diasValidez = 365) {
+function parDePrueba(diasValidez = 365, cuit = "20123456786") {
   const keys = forge.pki.rsa.generateKeyPair(1024);
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
   cert.serialNumber = "01";
   cert.validity.notBefore = new Date(Date.now() - 86_400_000);
   cert.validity.notAfter = new Date(Date.now() + diasValidez * 86_400_000);
-  const attrs = [{ name: "commonName", value: "prueba" }];
+  const attrs = [{ name: "commonName", value: "prueba" }, { type: "2.5.4.5", value: `CUIT ${cuit}` }];
   cert.setSubject(attrs);
   cert.setIssuer(attrs);
   cert.sign(keys.privateKey, forge.md.sha256.create());
@@ -131,11 +131,12 @@ assert.equal(cuitValido("33693450238"), false, "dígito verificador");
 assert.equal(cuitValido("2012345678"), false, "10 dígitos");
 
 // ── validar: certificado y clave ─────────────────────────────────────────────
-const info = validarCertificado(par.certPem, par.keyPem);
+const info = validarCertificado(par.certPem, par.keyPem, "20123456786");
 assert.ok(info.vence.getTime() > Date.now());
 const otro = parDePrueba();
-assert.throws(() => validarCertificado(par.certPem, otro.keyPem), /no corresponde/);
-assert.throws(() => validarCertificado("basura", par.keyPem), /certificado/i);
-assert.throws(() => validarCertificado(par.certPem, "basura"), /clave/i);
+assert.throws(() => validarCertificado(par.certPem, otro.keyPem, "20123456786"), /no corresponde/);
+assert.throws(() => validarCertificado("basura", par.keyPem, "20123456786"), /certificado/i);
+assert.throws(() => validarCertificado(par.certPem, "basura", "20123456786"), /clave/i);
+assert.throws(() => validarCertificado(par.certPem, par.keyPem, "27111111116"), /es del CUIT 20123456786, no del 27111111116/, "certificado de otra persona");
 
 console.log("afip-check OK");

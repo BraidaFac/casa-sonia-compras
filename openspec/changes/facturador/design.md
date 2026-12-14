@@ -7,6 +7,8 @@
 - No hay ningún proceso periódico en el proyecto. La app corre en **un solo contenedor** en el VPS (`docker-compose.vps.yml`).
 - Referencia de ARCA: `OpticaCriado/optica_criado_gestion_be/src/comprobante` (NestJS). Sirve la firma CMS con `node-forge`, el sobre SOAP y la normalización de `Errors`/`Observaciones` (a veces objeto, a veces lista). No sirven el diseño acoplado al framework, `CAEFechaVencimiento = new Date()`, la numeración sin bloqueo, el token en una fila fija con id 1 ni el entorno decidido por `NODE_ENV`.
 - Requisitos en `specs/facturador-*`. Motivo y alcance en `proposal.md`.
+- **Un certificado por monotributista** (decisión del 2026-12-14). Cada emisor tiene su propio certificado, a su nombre, y su propio punto de venta Web Services. No se usa delegación de `wsfe` a un certificado compartido: el ticket de WSAA es por certificado y `AfipToken` lo guarda por CUIT del emisor, así que dos emisores con el mismo certificado se bloquearían entre sí hasta 12 h (`coe.alreadyAuthenticated`).
+- Verificado en homologación (2026-12-14): WSAA, `FECAESolicitar` y `FECompConsultar` funcionan con el certificado `casasoniahomo`. Homologación acepta cualquier punto de venta sin darlo de alta (se probaron 1, 57 y 9999). En producción, cada emisor necesita un punto de venta "Factura Electrónica – Monotributo – Web Services" creado en ARCA (Administración de puntos de venta y domicilios).
 
 ## Goals / Non-Goals
 
@@ -67,8 +69,10 @@ afip/
 ### 7. Constancia en Odoo
 Se lee `internal_note` de la orden, se agrega una línea y se escribe con `write`. Si falla, la fila queda con `notaOdooPendiente = true` y la corrida siguiente lo reintenta. Varias facturas de una misma orden (pago combinado con dos métodos facturables) se agregan en líneas distintas.
 
-### 8. Proceso automático: endpoint + cron del VPS
-`POST /api/facturador/procesar` con `Authorization: Bearer <FACTURADOR_CRON_TOKEN>`, comparado en tiempo constante. `src/proxy.ts` lo exceptúa del control de sesión (igual que `/api/auth/`), y la ruta valida el token por su cuenta. En el host, un `crontab` corre `curl` cada 5 minutos.
+### 8. Proceso automático: tarea programada en la app
+Una tarea de `croner` en `src/instrumentation.ts`, igual que Intereses, Créditos y Recategorización de Contactos: se habilita con `FACTURADOR_CRON=1` y corre según `FACTURADOR_CRON_EXPR` (hora argentina, por defecto `0 */12 * * *`). La guardia en `globalThis` evita el doble registro por hot reload y `protect: true` (más la guardia propia de `correrProceso`) evita corridas solapadas. No hay endpoint ni token, así que no hay excepción en `src/proxy.ts`. Pausar es el interruptor "automático activo" de Configuración; el disparo manual es el botón Facturar o Actualizar de la pantalla.
+- **Antes (descartado el 2026-12-14):** endpoint `POST /api/facturador/procesar` con `FACTURADOR_CRON_TOKEN` y un `crontab` del host cada 5 minutos. Agregaba una ruta sin sesión, un secreto y configuración fuera de la app, sin ventaja sobre el mecanismo que ya usaba Contactos.
+- **Intervalo:** 12 horas por defecto. Con 50 emisiones por corrida son hasta 100 por día (hoy hay unos 11 pagos facturables por día). Las emisiones colgadas y las notas pendientes se reintentan en la corrida siguiente.
 - **Alternativa descartada:** `setInterval` en `instrumentation.ts`. Se duplica con el hot reload en desarrollo, no se ve desde afuera y no se puede pausar ni disparar a mano.
 
 ### 9. Listado, agrupación y totales en la base
@@ -95,12 +99,11 @@ Se siguen las convenciones: nombres en español, `@@map` en snake_case y `creado
 ## Migration Plan
 
 1. Migración Prisma con los modelos nuevos (sin cambios en los existentes, salvo las relaciones inversas en `Employee`).
-2. Variables nuevas `FACTURADOR_CLAVE_CIFRADO` y `FACTURADOR_CRON_TOKEN` en `.env`, `.env.example` y `docker-compose.vps.yml`.
+2. Variables nuevas `FACTURADOR_CLAVE_CIFRADO`, `FACTURADOR_CRON` (y opcional `FACTURADOR_CRON_EXPR`) en `.env`, `.env.example` y `docker-compose.vps.yml`.
 3. Deploy con la facturación automática **pausada** (es el valor por defecto).
 4. Cargar un emisor en homologación, asociar un método, facturar un pago a mano y comprobar el CAE.
 5. Pasar el emisor a producción con su certificado, fijar la fecha de inicio y activar.
-6. Agregar el `crontab` del host.
-7. **Rollback:** pausar en Configuración o quitar el cron. Las facturas emitidas son válidas ante ARCA y no se revierten.
+6. **Rollback:** pausar en Configuración o poner `FACTURADOR_CRON=0`. Las facturas emitidas son válidas ante ARCA y no se revierten.
 
 ## Open Questions
 

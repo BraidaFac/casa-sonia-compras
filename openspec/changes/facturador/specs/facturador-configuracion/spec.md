@@ -32,6 +32,10 @@ Un `ADMIN` SHALL poder dar de alta y editar emisores con CUIT (11 dígitos con d
 - **WHEN** la clave privada no corresponde al certificado, o alguno de los dos no es un PEM válido
 - **THEN** el sistema rechaza el guardado con un mensaje que lo explica
 
+#### Scenario: Certificado de otro CUIT
+- **WHEN** el CUIT del titular que figura en el certificado (`serialNumber`) no coincide con el CUIT del emisor, o el certificado no indica titular
+- **THEN** el sistema rechaza el guardado con un mensaje que nombra el CUIT del certificado
+
 ### Requirement: Protección de la clave privada
 La clave privada de un emisor SHALL guardarse cifrada y nunca SHALL devolverse por la API ni mostrarse en la UI después de guardada. Al editar un emisor, dejar la clave vacía SHALL conservar la existente.
 

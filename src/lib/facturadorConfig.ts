@@ -65,7 +65,7 @@ export function datosEmisor(b: EmisorBody, existente?: FacturadorEmisor):
   if (!certPem || !keyPem) return { error: "Faltan el certificado o la clave privada" };
   let vence: Date;
   try {
-    vence = validarCertificado(certPem, keyPem).vence;
+    vence = validarCertificado(certPem, keyPem, cuit).vence;
   } catch (e) {
     return { error: (e as Error).message };
   }

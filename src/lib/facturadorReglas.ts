@@ -1,5 +1,4 @@
 // Lógica pura del Facturador (sin Prisma ni Odoo): la verifica scripts/facturador-check.mts.
-import crypto from "node:crypto";
 
 export type EstadoGuardado = "PENDIENTE" | "EN_PROCESO" | "EMITIDA" | "ERROR";
 export type EstadoVisible = EstadoGuardado | "SUPERA_TOPE";
@@ -82,11 +81,4 @@ export function conMutex<T>(clave: string, fn: () => Promise<T>): Promise<T> {
     () => colas.get(clave) === actual && colas.delete(clave),
   );
   return actual;
-}
-
-/** Comparación en tiempo constante. Sin token esperado, nunca autoriza. */
-export function tokenIgual(dado: string, esperado: string): boolean {
-  if (!esperado || !dado) return false;
-  const h = (s: string) => crypto.createHash("sha256").update(s).digest();
-  return crypto.timingSafeEqual(h(dado), h(esperado));
 }
