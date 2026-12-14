@@ -233,6 +233,7 @@ enum TesoreriaPasoEstado {
   EN_CURSO
   OK
   ERROR
+  MANUAL // resuelto a mano por el usuario (la app no escribió en Odoo)
 }
 
 enum TesoreriaDiarioTipo {

@@ -154,7 +154,7 @@ async function correr(opId: number, fase: Fase, empleado: { id: number; nombre: 
   };
 
   for (const paso of pasos) {
-    if (paso.estado === "OK") continue;
+    if (paso.estado === "OK" || paso.estado === "MANUAL") continue;
     await prisma.tesoreriaPaso.update({ where: { id: paso.id }, data: { estado: "EN_CURSO", intentos: { increment: 1 }, iniciadoEn: new Date(), error: null, errorTecnico: null } });
     await prisma.tesoreriaOperacion.update({ where: { id: opId }, data: { actualizadoEn: new Date() } });
     const ctx: CtxPaso = { ...ctxBase, ref: paso.referencia };
@@ -187,10 +187,32 @@ async function correr(opId: number, fase: Fase, empleado: { id: number; nombre: 
     await prisma.tesoreriaOperacion.update({ where: { id: opId }, data: { estado: "ANULADA", anuladoPorId: empleado.id, anuladoEn: new Date() } });
     await evento(opId, empleado.id, "anulada");
   } else {
-    const conPropio = ejec.some((p) => (p.payload as unknown as PasoDef).tipo === "pago" && (p.payload as { metodo?: string }).metodo === "own_checks");
-    await prisma.tesoreriaOperacion.update({ where: { id: opId }, data: { estado: conPropio ? "PENDIENTE_DEBITO" : "COMPLETADA" } });
+    await prisma.tesoreriaOperacion.update({ where: { id: opId }, data: { estado: estadoFinal(ejec) } });
     await evento(opId, empleado.id, "completada");
   }
+  return { ok: true };
+}
+
+/** Con cheques propios la operación queda esperando el débito; si no, completada. */
+const estadoFinal = (ejec: { payload: unknown }[]) =>
+  ejec.some((p) => (p.payload as PasoDef).tipo === "pago" && (p.payload as { metodo?: string }).metodo === "own_checks") ? "PENDIENTE_DEBITO" : "COMPLETADA";
+
+// ─── Resolver a mano ────────────────────────────────────────────────────────
+
+/** El usuario resolvió en Odoo lo que faltaba: los pasos no hechos quedan MANUAL y la operación se cierra. No escribe en Odoo. */
+export async function resolverAMano(opId: number, empleado: { id: number; nombre: string }, motivo: string): Promise<ResultadoMotor> {
+  const m = motivo.trim();
+  if (!m) return { ok: false, status: 400, error: "Indicá el motivo." };
+  const op = await prisma.tesoreriaOperacion.findUnique({ where: { id: opId }, include: { pasos: true } });
+  if (!op) return { ok: false, status: 404, error: "No encontrada" };
+  if (op.estado !== "REQUIERE_ATENCION") return { ok: false, status: 409, error: "La operación no requiere atención." };
+  if (op.pasos.some((p) => p.fase === "ANULACION")) return { ok: false, status: 409, error: "Una anulación no se resuelve a mano: reanudala." };
+
+  const ejec = op.pasos.filter((p) => p.fase === "EJECUCION");
+  const tomada = await prisma.tesoreriaOperacion.updateMany({ where: { id: opId, estado: "REQUIERE_ATENCION" }, data: { estado: estadoFinal(ejec), error: null } });
+  if (!tomada.count) return { ok: false, status: 409, error: "La operación cambió mientras tanto." };
+  await prisma.tesoreriaPaso.updateMany({ where: { operacionId: opId, fase: "EJECUCION", estado: { not: "OK" } }, data: { estado: "MANUAL", error: null, errorTecnico: null, finalizadoEn: new Date() } });
+  await evento(opId, empleado.id, "resuelta_a_mano", m);
   return { ok: true };
 }
 

@@ -56,7 +56,7 @@ export type PasoView = {
   fase: "EJECUCION" | "ANULACION";
   orden: number;
   descripcion: string;
-  estado: "PENDIENTE" | "EN_CURSO" | "OK" | "ERROR";
+  estado: "PENDIENTE" | "EN_CURSO" | "OK" | "ERROR" | "MANUAL";
   referencia: string;
   odooModelo: string | null;
   odooId: number | null;

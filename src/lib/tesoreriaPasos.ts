@@ -244,9 +244,11 @@ export async function revalidar(op: OpEjec, cfg: ConfigTesoreria): Promise<strin
   const metodos = await metodosPago([...diariosUsados]);
   for (const p of pasos) {
     if (p.tipo !== "pago") continue;
-    if (!metodos.some((m) => m.diarioId === p.diarioId && m.code === p.metodo && m.tipo === p.paymentType)) {
-      return `El diario ${cfg.diarios.find((x) => x.odooJournalId === p.diarioId)?.nombre} no tiene en Odoo el método de pago necesario.`;
-    }
+    const m = metodos.find((m) => m.diarioId === p.diarioId && m.code === p.metodo && m.tipo === p.paymentType);
+    const nombre = cfg.diarios.find((x) => x.odooJournalId === p.diarioId)?.nombre;
+    if (!m) return `El diario ${nombre} no tiene en Odoo el método de pago necesario.`;
+    // Sin cuenta pendiente el pago se confirma igual pero su línea de extracto no se puede conciliar
+    if (!m.cuentaId) return `El diario ${nombre} no tiene cuentas pendientes en su método de pago: configuralas en Odoo.`;
   }
 
   // Cheques
@@ -332,7 +334,12 @@ async function buscarPorRef(model: string, campo: string, ref: string): Promise<
 
 async function crearLinea(ctx: CtxPaso, v: { diarioId: number; importe: number; etiqueta: string; partnerId: number | null; cuentaId: number }) {
   const existente = await buscarPorRef("account.bank.statement.line", "move_id.ref", ctx.ref);
-  if (existente) return existente;
+  if (existente) {
+    const [l] = await sr<{ is_reconciled: boolean }>("account.bank.statement.line", [["id", "=", existente]], ["is_reconciled"]);
+    if (l?.is_reconciled) return existente;
+    // Quedó sin conciliar en un intento anterior (p. ej. diario mal configurado): se rehace con la configuración actual
+    await ot("account.bank.statement.line", "unlink", { ids: [existente] });
+  }
   const res = await ot<number[] | number>("account.bank.statement.line", "create", {
     vals_list: [{
       journal_id: v.diarioId,
@@ -388,9 +395,15 @@ async function lineasContacto(moveIds: number[]) {
   );
 }
 
-const moveDePago = async (paymentId: number) => {
+/** orden: paso de la operación que creó el pago, para avisar cuál falta si se borró en Odoo. */
+const moveDePago = async (paymentId: number, orden?: number) => {
   const [p] = await sr<{ move_id: M2O; state: string; outstanding_account_id: M2O }>("account.payment", [["id", "=", paymentId]], ["move_id", "state", "outstanding_account_id"]);
-  if (!p) throw new OdooTesoreriaError("El pago no existe en Odoo.", false, `payment ${paymentId}`);
+  if (!p) {
+    const msg = orden === undefined
+      ? "El pago no existe en Odoo."
+      : `El pago del paso ${orden + 1} ya no está en Odoo. Si lo borraste a propósito, usá "Resolver a mano" o "Marcar como anulada".`;
+    throw new OdooTesoreriaError(msg, false, `payment ${paymentId}`);
+  }
   return { moveId: id(p.move_id), state: p.state, outstandingId: id(p.outstanding_account_id) };
 };
 
@@ -456,7 +469,8 @@ export async function ejecutarPaso(p: PasoDef, ctx: CtxPaso): Promise<ResultadoP
         return { odooModelo: "account.bank.statement.line", odooId: stmt };
       }
       const pid = resultado(ctx, p.pasoPago!);
-      const pago = await moveDePago(pid);
+      const pago = await moveDePago(pid, p.pasoPago);
+      if (!pago.outstandingId) throw new OdooTesoreriaError("El pago no tiene cuenta pendiente: configurá las cuentas pendientes del diario en Odoo.", false, `payment ${pid} sin outstanding_account_id`);
       const stmt = await crearLinea(ctx, { diarioId: p.diarioId, importe: p.importe, etiqueta: p.etiqueta, partnerId: p.partnerId, cuentaId: pago.outstandingId });
       const stmtMove = await moveDeLinea(stmt);
       const ls = await sr<{ id: number; reconciled: boolean; move_id: M2O }>(
@@ -533,7 +547,7 @@ export async function ejecutarPaso(p: PasoDef, ctx: CtxPaso): Promise<ResultadoP
         ...(p.pasoFactura !== undefined ? [resultado(ctx, p.pasoFactura)] : p.facturas ?? []),
         ...(p.asientos ?? []).map((o) => resultado(ctx, o)),
       ];
-      const pagos = await Promise.all(p.pasosPago.map((o) => moveDePago(resultado(ctx, o))));
+      const pagos = await Promise.all(p.pasosPago.map((o) => moveDePago(resultado(ctx, o), o)));
       // Odoo concilia por vencimiento: la factura más vieja se cancela primero; el sobrante queda a cuenta
       const ls = (await lineasContacto([...facturas, ...pagos.map((x) => x.moveId)])).filter((l) => !l.reconciled);
       await reconciliar(ls.map((l) => l.id));
@@ -541,7 +555,7 @@ export async function ejecutarPaso(p: PasoDef, ctx: CtxPaso): Promise<ResultadoP
     }
 
     case "ajuste": {
-      const pagos = await Promise.all(p.pasosPago.map((o) => moveDePago(resultado(ctx, o))));
+      const pagos = await Promise.all(p.pasosPago.map((o) => moveDePago(resultado(ctx, o), o)));
       let mid = await buscarPorRef("account.move", "ref", ctx.ref);
       const ls = await lineasContacto([...pagos.map((x) => x.moveId), ...(mid ? [mid] : [])]);
       if (!mid) {

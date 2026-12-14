@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { ActionIcon, Alert, Badge, Button, Group, Menu, Modal, Table, Text } from "@mantine/core";
+import { ActionIcon, Alert, Badge, Button, Group, Menu, Modal, Table, Text, Textarea } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { Ban, CheckCircle2, Circle, EllipsisVertical, Loader2, XCircle } from "lucide-react";
+import { Ban, CheckCircle2, Circle, EllipsisVertical, Hand, Loader2, XCircle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { efecto, ESTADO_LABEL, fmt, formatCuit, lineasFactura, TIPO_LABEL, totalFactura, type Datos, type DiarioCfg } from "@/lib/tesoreria";
 import { useTesoreriaOperacion, type OperacionView, type PasoView } from "@/hooks/useTesoreria";
@@ -38,6 +38,7 @@ const EVENTO: Record<string, string> = {
   anulada_en_odoo: "La marcó como anulada (sus registros se borraron en Odoo)",
   anulacion_iniciada: "Inició la anulación",
   anulada: "Anuló",
+  resuelta_a_mano: "La resolvió a mano",
 };
 
 const MODELO: Record<string, string> = {
@@ -60,11 +61,14 @@ const Dato = ({ label, children }: { label: string; children: React.ReactNode })
 function IconoPaso({ estado }: { estado: PasoView["estado"] }) {
   if (estado === "OK") return <CheckCircle2 size={15} color="var(--cs-exito)" />;
   if (estado === "ERROR") return <XCircle size={15} color="var(--cs-error)" />;
+  if (estado === "MANUAL") return <Hand size={15} color="var(--cs-acento)" />;
   if (estado === "EN_CURSO") return <Loader2 size={15} className="spin" color="var(--cs-acento)" />;
   return <Circle size={15} color="var(--cs-texto-atenuado)" />;
 }
 
-const ESTADO_PASO: Record<PasoView["estado"], string> = { OK: "Hecho", ERROR: "Falló", EN_CURSO: "En curso", PENDIENTE: "Pendiente" };
+type Accion = "reanudar" | "anular" | "eliminar" | "marcar-anulada" | "resolver-a-mano";
+
+const ESTADO_PASO: Record<PasoView["estado"], string> = { OK: "Hecho", ERROR: "Falló", EN_CURSO: "En curso", PENDIENTE: "Pendiente", MANUAL: "Resuelto a mano" };
 
 function TablaPasos({ pasos, titulo }: { pasos: PasoView[]; titulo: string }) {
   if (!pasos.length) return null;
@@ -186,8 +190,11 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
 }) {
   const qc = useQueryClient();
   const movil = useMediaQuery(MQ_MOVIL);
-  const [accion, setAccion] = useState<"reanudar" | "anular" | "eliminar" | "marcar-anulada" | null>(null);
+  const [accion, setAccion] = useState<Accion | null>(null);
   const [preguntar, setPreguntar] = useState(false);
+  const [resolviendo, setResolviendo] = useState(false); // pidiendo el motivo de "Resolver a mano"
+  const [motivo, setMotivo] = useState("");
+  const [marcando, setMarcando] = useState(false); // confirmando "Marcar como anulada"
   const [error, setError] = useState<string | null>(null);
   const corriendo = accion === "reanudar" || accion === "anular";
   const { data: op } = useTesoreriaOperacion(operacionId, siguiendo || corriendo);
@@ -197,13 +204,18 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
   const adjunto = (diarioId: number | null, titulo: string) =>
     op ? <ClipAdjuntos opId={op.id} diarioId={diarioId} titulo={titulo} directo soloLectura={(op.estado !== "COMPLETADA" && op.estado !== "PENDIENTE_DEBITO") || !odooDisponible} /> : null;
 
-  async function correr(a: "reanudar" | "anular" | "eliminar" | "marcar-anulada") {
+  async function correr(a: Accion) {
     setAccion(a);
     setError(null);
-    const r = await fetch(`/api/tesoreria/operaciones/${operacionId}${a === "eliminar" ? "" : `/${a}`}`, { method: a === "eliminar" ? "DELETE" : "POST" });
+    const r = await fetch(`/api/tesoreria/operaciones/${operacionId}${a === "eliminar" ? "" : `/${a}`}`, {
+      method: a === "eliminar" ? "DELETE" : "POST",
+      ...(a === "resolver-a-mano" ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ motivo }) } : {}),
+    });
     const b = await r.json().catch(() => ({}));
     setAccion(null);
     setPreguntar(false);
+    setMarcando(false);
+    if (r.ok) setResolviendo(false);
     qc.invalidateQueries({ queryKey: ["tesoreria"] });
     if (!r.ok) return setError(b.error ?? "No se pudo completar la acción");
     if (a === "eliminar") onClose();
@@ -304,9 +316,24 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
           <Group justify="flex-end" mt={20} gap={8}>
             {preguntar ? (
               <>
-                <Text size="sm" className={css.text6}>Se revierten en Odoo todos los registros de esta operación, en orden inverso. Queda en la grilla como Anulada. ¿Anular?</Text>
+                <Text size="sm" className={css.text6}>
+                  Se revierten en Odoo todos los registros de esta operación, en orden inverso. Queda en la grilla como Anulada.
+                  {op.pasos.some((p) => p.estado === "MANUAL") && " Lo resuelto a mano no se revierte: deshacelo en Odoo."} ¿Anular?
+                </Text>
                 <Button variant="default" disabled={accion === "anular"} onClick={() => setPreguntar(false)}>No</Button>
                 <Button color="red" loading={accion === "anular"} onClick={() => correr("anular")}>Sí, anular</Button>
+              </>
+            ) : marcando ? (
+              <>
+                <Text size="sm" className={css.text6}>Queda Anulada sin tocar Odoo: usalo solo si ya borraste allá sus registros. ¿Marcar como anulada?</Text>
+                <Button variant="default" disabled={accion === "marcar-anulada"} onClick={() => setMarcando(false)}>No</Button>
+                <Button color="red" loading={accion === "marcar-anulada"} onClick={() => correr("marcar-anulada")}>Sí, marcar</Button>
+              </>
+            ) : resolviendo ? (
+              <>
+                <Textarea flex={1} autosize minRows={1} placeholder="Motivo (p. ej. cargué en Odoo la línea que faltaba)" value={motivo} onChange={(e) => setMotivo(e.currentTarget.value)} />
+                <Button variant="default" disabled={accion === "resolver-a-mano"} onClick={() => setResolviendo(false)}>No</Button>
+                <Button loading={accion === "resolver-a-mano"} disabled={!motivo.trim()} onClick={() => correr("resolver-a-mano")}>Resolver a mano</Button>
               </>
             ) : confirmar && op.estado === "BORRADOR" && !enCurso ? (
               <>
@@ -323,7 +350,13 @@ export function DialogoOperacion({ operacionId, fila, diarios, siguiendo, odooDi
                   </>
                 )}
                 {op.estado === "REQUIERE_ATENCION" && (
-                  <Button color="red" loading={accion === "reanudar"} disabled={!odooDisponible} onClick={() => correr("reanudar")}>Reanudar</Button>
+                  <>
+                    <Button variant="subtle" color="red" disabled={!odooDisponible || !!accion} onClick={() => setMarcando(true)}>Marcar como anulada</Button>
+                    {!op.pasos.some((p) => p.fase === "ANULACION") && (
+                      <Button variant="default" disabled={!!accion} onClick={() => setResolviendo(true)}>Resolver a mano</Button>
+                    )}
+                    <Button color="red" loading={accion === "reanudar"} disabled={!odooDisponible || !!accion} onClick={() => correr("reanudar")}>Reanudar</Button>
+                  </>
                 )}
                 <Button variant="default" disabled={enCurso} onClick={onClose}>Cerrar</Button>
               </>
