@@ -15,6 +15,7 @@
     "estilos:check": "node scripts/estilos-cobertura.mts && node scripts/verificar-estilos.mts"
   },
   "dependencies": {
+    "croner": "11.0.0",
     "@fontsource/caprasimo": "^5.3.0",
     "@fontsource/figtree": "^5.3.0",
     "@fontsource/noto-sans": "^5.2.10",

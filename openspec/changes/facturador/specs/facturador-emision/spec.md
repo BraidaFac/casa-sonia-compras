@@ -104,7 +104,7 @@ Un `ADMIN` SHALL poder facturar un pago individual desde el Facturador, sin espe
 - **THEN** se muestra la notificación roja con el mensaje de ARCA y el pago queda en Error
 
 ### Requirement: Facturación automática
-Con la facturación automática activa, un proceso periódico SHALL facturar los pagos Pendientes cuya fecha de pago tenga más de las horas de espera configuradas. Los pagos en Error no SHALL reintentarse automáticamente. El proceso SHALL ejecutarse solo con una credencial propia, no con sesión de usuario.
+Con la facturación automática activa, un proceso periódico SHALL facturar los pagos Pendientes cuya fecha de pago tenga más de las horas de espera configuradas. Los pagos en Error no SHALL reintentarse automáticamente. El proceso SHALL correr dentro de la app, sin exponer un endpoint, con una frecuencia configurable que por defecto SHALL ser cada 12 horas.
 
 #### Scenario: Pago cumple el plazo
 - **GIVEN** la facturación automática está activa con 72 horas
@@ -115,9 +115,9 @@ Con la facturación automática activa, un proceso periódico SHALL facturar los
 - **WHEN** corre el proceso y el pago se cobró hace 70 horas
 - **THEN** no se factura en esa corrida
 
-#### Scenario: Llamada sin credencial
-- **WHEN** se llama al endpoint del proceso automático sin la credencial correcta
-- **THEN** responde 401 y no factura nada
+#### Scenario: Frecuencia por defecto
+- **WHEN** la tarea programada está habilitada y no se configuró otra frecuencia
+- **THEN** el proceso corre a las 0:00 y a las 12:00, hora argentina
 
 ### Requirement: Autenticación con ARCA por emisor
 Cada emisor SHALL autenticarse ante ARCA con su propio certificado y en el entorno configurado. El ticket de acceso SHALL reutilizarse mientras esté vigente.

@@ -56,5 +56,5 @@ Los cobros del POS que entran a cuentas de monotributistas (por ejemplo "Ruta436
 - **Código nuevo**: `src/lib/afip/` (núcleo reutilizable), `src/lib/facturador*.ts`, `src/lib/odooFacturador.ts`, `src/app/(app)/facturador/`, `src/app/api/facturador/`, `src/app/api/config/facturacion/`, `src/components/facturador/`, pestaña en `src/app/(app)/configuracion/page.tsx`, hook `useFacturador`.
 - **Dependencias**: `node-forge` (firma CMS) y `fast-xml-parser` (respuestas SOAP).
 - **Variables de entorno**: clave para cifrar las claves privadas de los emisores y token del endpoint del proceso automático.
-- **Infraestructura**: un cron del VPS que llama al endpoint del proceso automático cada pocos minutos.
+- **Infraestructura**: una tarea programada dentro de la app (`src/instrumentation.ts`), configurable y por defecto cada 12 horas.
 - **ARCA**: cada emisor necesita certificado para el servicio `wsfe` y un punto de venta "Web Services" dado de alta. Para desarrollar hace falta al menos un certificado de homologación.

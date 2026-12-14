@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Acceso al Facturador
-El Facturador (`/facturador/**` y `/api/facturador/**`) y su configuración (pestaña Facturación de Configuración y `/api/config/facturacion/**`) SHALL ser exclusivos de `ADMIN`. Es una excepción a que `MANAGER` acceda a todas las secciones. El endpoint del proceso automático SHALL autenticarse con su propia credencial, sin sesión.
+El Facturador (`/facturador/**` y `/api/facturador/**`) y su configuración (pestaña Facturación de Configuración y `/api/config/facturacion/**`) SHALL ser exclusivos de `ADMIN`. Es una excepción a que `MANAGER` acceda a todas las secciones. Ninguna ruta del Facturador SHALL quedar accesible sin sesión.
 
 #### Scenario: Admin abre la app
 - **WHEN** un `ADMIN` abre la app

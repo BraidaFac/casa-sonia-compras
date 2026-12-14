@@ -21,11 +21,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Proceso automático del Facturador: se autentica con su propio token (lo valida la ruta), sin sesión
-  if (pathname === "/api/facturador/procesar") {
-    return NextResponse.next();
-  }
-
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
     return NextResponse.next();
   }
