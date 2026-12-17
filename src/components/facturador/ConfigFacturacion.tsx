@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Alert, Badge, Button, Group, NumberInput, Select, Switch, Table, Text, TextInput } from "@mantine/core";
+import { Alert, Badge, Button, Group, NumberInput, SegmentedControl, Select, Stack, Switch, Table, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Pencil, Plus } from "lucide-react";
+import { DateInput } from "@/components/ui/DateInput";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useAsociarMetodo, useFacturacionConfig, useGuardarConfigFacturador, useGuardarEmisor, type FacturacionConfig } from "@/hooks/useFacturacionConfig";
 import type { ConfigFacturador, EmisorDto } from "@/lib/facturadorConfig";
@@ -118,8 +119,17 @@ function Metodos({ data }: { data: FacturacionConfig }) {
   );
 }
 
+type ModoPatron = "todas" | "alterna" | "personalizado";
+const modoDe = (f: number, o: number): ModoPatron => (o === 0 ? "todas" : f === 1 && o === 1 ? "alterna" : "personalizado");
+
 function Automatico({ inicial }: { inicial: ConfigFacturador }) {
   const [c, setC] = useState(inicial);
+  const [modo, setModo] = useState<ModoPatron>(modoDe(inicial.patronFacturar, inicial.patronOmitir));
+  const elegirModo = (m: ModoPatron) => {
+    setModo(m);
+    if (m === "todas") setC({ ...c, patronFacturar: 1, patronOmitir: 0 });
+    if (m === "alterna") setC({ ...c, patronFacturar: 1, patronOmitir: 1 });
+  };
   const guardar = useGuardarConfigFacturador();
   const sinFecha = c.activo && !c.fechaInicio;
   const enviar = () =>
@@ -130,19 +140,79 @@ function Automatico({ inicial }: { inicial: ConfigFacturador }) {
   return (
     <section className={css.seccion}>
       <h2 className={css.titulo}>Facturación automática</h2>
-      <Switch label={c.activo ? "Activa" : "Pausada"} checked={c.activo} onChange={(e) => setC({ ...c, activo: e.currentTarget.checked })} />
+      <Text size="sm" c="dimmed">
+        La app revisa periódicamente los pagos de los métodos asociados a un emisor y factura sola los que están pendientes. Pausada, no factura nada sola; desde el Facturador se puede seguir facturando a mano.
+      </Text>
+      <Switch
+        label={c.activo ? "Activa: factura sola" : "Pausada: solo se factura a mano"}
+        checked={c.activo}
+        onChange={(e) => setC({ ...c, activo: e.currentTarget.checked })}
+      />
       <Group grow align="flex-start">
-        <NumberInput label="Horas de espera desde el pago" min={0} max={720} allowDecimal={false} value={c.horasEspera} onChange={(v) => setC({ ...c, horasEspera: Number(v) })} />
-        <NumberInput label="Tope por pago ($)" description="Los pagos mayores no se facturan" min={1} thousandSeparator="." decimalSeparator="," value={c.tope} onChange={(v) => setC({ ...c, tope: Number(v) })} />
-        <TextInput
-          type="date"
+        <NumberInput
+          label="Horas de espera desde el pago"
+          description="Un pago se factura recién cuando pasaron estas horas desde que se cobró. Con 0, en la próxima revisión"
+          min={0}
+          max={720}
+          allowDecimal={false}
+          value={c.horasEspera}
+          onChange={(v) => setC({ ...c, horasEspera: Number(v) })}
+        />
+        <DateInput
           label="Fecha de inicio"
-          description="Los pagos anteriores no se facturan"
-          value={c.fechaInicio ?? ""}
-          onChange={(e) => setC({ ...c, fechaInicio: e.currentTarget.value || null })}
+          description="Los pagos cobrados antes de esta fecha no se facturan. Evita facturar el historial del POS"
+          value={c.fechaInicio}
+          // "YYYY-MM-DD" se interpreta como medianoche UTC: se vuelve a texto en UTC para no correr el día.
+          onChange={(d) => setC({ ...c, fechaInicio: d ? d.toISOString().slice(0, 10) : null })}
           error={sinFecha ? "Fijá la fecha de inicio para activar" : undefined}
         />
       </Group>
+      <Group grow align="flex-start">
+        <Stack gap={6}>
+          <Switch
+            label={c.baseActiva ? "Monto base: factura solo desde este monto" : "Sin monto base: factura cualquier monto"}
+            checked={c.baseActiva}
+            onChange={(e) => setC({ ...c, baseActiva: e.currentTarget.checked })}
+          />
+          <NumberInput
+            aria-label="Monto base ($)"
+            description="Los pagos de menos de este monto no se facturan solos y quedan como Debajo de la base; se pueden facturar a mano"
+            min={1} thousandSeparator="." decimalSeparator="," disabled={!c.baseActiva}
+            value={c.base} onChange={(v) => setC({ ...c, base: Number(v) })}
+          />
+        </Stack>
+        <Stack gap={6}>
+          <Switch
+            label={c.topeActivo ? "Tope: no factura pagos de más de este monto" : "Sin tope: no hay monto máximo"}
+            checked={c.topeActivo}
+            onChange={(e) => setC({ ...c, topeActivo: e.currentTarget.checked })}
+          />
+          <NumberInput
+            aria-label="Tope por pago ($)"
+            description="Los pagos de más de este monto no se facturan (ni solos ni a mano) y quedan como Supera el tope"
+            min={1} thousandSeparator="." decimalSeparator="," disabled={!c.topeActivo}
+            value={c.tope} onChange={(v) => setC({ ...c, tope: Number(v) })}
+          />
+        </Stack>
+      </Group>
+      <Stack gap={6}>
+        <Text size="sm" fw={500}>Patrón</Text>
+        <Text size="xs" c="dimmed">
+          Cuántos pagos factura sola y cuántos omite, en ciclo y del más viejo al más nuevo. Los omitidos quedan como Facturación omitida: no se vuelven a tomar solos y se pueden facturar a mano desde el Facturador. Cambiar el patrón reinicia el ciclo.
+        </Text>
+        <SegmentedControl
+          w="fit-content"
+          value={modo}
+          onChange={(v) => elegirModo(v as ModoPatron)}
+          data={[{ value: "todas", label: "Todas" }, { value: "alterna", label: "Una sí, una no" }, { value: "personalizado", label: "Personalizado" }]}
+        />
+        {modo === "personalizado" && (
+          <Group align="flex-start">
+            <NumberInput label="Facturar" description="Pagos seguidos que factura" min={1} max={99} allowDecimal={false} w={180} value={c.patronFacturar} onChange={(v) => setC({ ...c, patronFacturar: Number(v) })} />
+            <NumberInput label="Omitir" description="Pagos seguidos que omite" min={0} max={99} allowDecimal={false} w={180} value={c.patronOmitir} onChange={(v) => setC({ ...c, patronOmitir: Number(v) })} />
+          </Group>
+        )}
+      </Stack>
       <Group justify="flex-end"><Button onClick={enviar} loading={guardar.isPending} disabled={sinFecha}>Guardar</Button></Group>
     </section>
   );

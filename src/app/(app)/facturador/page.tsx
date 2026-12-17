@@ -1,26 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Group, MultiSelect, Pagination, SegmentedControl, Select, Table, Text, TextInput, Tooltip } from "@mantine/core";
+import { Alert, Badge, Button, Group, MultiSelect, Pagination, SegmentedControl, Select, Stack, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { RefreshCw } from "lucide-react";
-import { PageHeader } from "@/components/ui/Base";
+import { Card, PageHeader } from "@/components/ui/Base";
+import { DateRangeInput } from "@/components/ui/DateRangeInput";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { useFacturadorPagos, useFacturarPago, useSincronizarFacturador } from "@/hooks/useFacturador";
 import type { FiltrosFacturador, PagoFila } from "@/lib/facturadorListado";
-import type { EstadoVisible, Totales } from "@/lib/facturadorReglas";
+import type { EstadoVisible, OrdenPago, Periodo, Totales } from "@/lib/facturadorReglas";
 import css from "./page.module.css";
 
 const ETIQUETA: Record<EstadoVisible, string> = {
-  PENDIENTE: "Pendiente", SUPERA_TOPE: "Supera el tope", EN_PROCESO: "En proceso", EMITIDA: "Emitida", ERROR: "Error",
+  PENDIENTE: "Pendiente", OMITIDA: "Facturación omitida", DEBAJO_BASE: "Debajo de la base", SUPERA_TOPE: "Supera el tope", EN_PROCESO: "En proceso", EMITIDA: "Emitida", ERROR: "Error",
 };
 const pesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
 const fechaHora = (iso: string) => new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", dateStyle: "short", timeStyle: "short" });
-const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+const etiqueta = (t: string) => <Text size="xs" c="dimmed" fw={500}>{t}</Text>;
 
 function filtrosIniciales(): FiltrosFacturador {
   // en-CA formatea como YYYY-MM-DD; en la zona de Argentina da el día argentino.
   const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
-  return { metodos: [], cajas: [], desde: `${hoy.slice(0, 7)}-01`, hasta: hoy, estado: "", vista: "dia", pagina: 1 };
+  return { emisores: [], metodos: [], cajas: [], desde: `${hoy.slice(0, 7)}-01`, hasta: hoy, estado: "", vista: "dia", pagina: 1, porPagina: 25, orden: "fecha", dir: "desc" };
 }
 
 export default function FacturadorPage() {
@@ -39,15 +41,15 @@ export default function FacturadorPage() {
     });
 
   return (
-    <>
+    <div className={css.pagina}>
       <PageHeader
         titulo="Facturador"
         subtitulo="Factura C a consumidor final de los cobros con métodos de monotributistas"
-        acciones={<Button leftSection={<RefreshCw size={16} />} onClick={actualizar} loading={sync.isPending}>Actualizar</Button>}
+        acciones={<Button variant="default" leftSection={<RefreshCw size={14} />} onClick={actualizar} loading={sync.isPending}>Actualizar</Button>}
       />
 
       {data && (
-        <Alert color={data.automatico.activo ? "green" : "yellow"} className={css.aviso}>
+        <Alert variant="light" color={data.automatico.activo ? "green" : "yellow"} mb="lg">
           {data.automatico.activo
             ? `Facturación automática activa: factura los pagos pendientes pasadas ${data.automatico.horasEspera} horas.`
             : "La facturación automática está pausada. Se puede facturar a mano desde cada fila."}
@@ -55,18 +57,25 @@ export default function FacturadorPage() {
         </Alert>
       )}
 
-      <div className={css.filtros}>
-        <MultiSelect label="Método de pago" placeholder="Todos" data={(data?.opciones.metodos ?? []).map((m) => ({ value: String(m.id), label: m.nombre }))}
-          value={f.metodos.map(String)} onChange={(v) => cambiar({ metodos: v.map(Number) })} clearable />
-        <MultiSelect label="Caja" placeholder="Todas" data={data?.opciones.cajas ?? []} value={f.cajas} onChange={(v) => cambiar({ cajas: v })} clearable />
-        <TextInput type="date" label="Desde" value={f.desde} onChange={(e) => e.currentTarget.value && cambiar({ desde: e.currentTarget.value })} />
-        <TextInput type="date" label="Hasta" value={f.hasta} onChange={(e) => e.currentTarget.value && cambiar({ hasta: e.currentTarget.value })} />
-        <Select label="Estado" placeholder="Todos" clearable value={f.estado || null}
+      <Group mb="lg" gap="md" align="flex-end" wrap="wrap">
+        <MultiSelect label={etiqueta("Monotributista")} placeholder="Todos" w={260} clearable
+          data={(data?.opciones.emisores ?? []).map((e) => ({ value: String(e.id), label: e.nombre }))}
+          value={f.emisores.map(String)} onChange={(v) => cambiar({ emisores: v.map(Number) })} />
+        <MultiSelect label={etiqueta("Método de pago")} placeholder="Todos" w={260} clearable
+          data={(data?.opciones.metodos ?? []).map((m) => ({ value: String(m.id), label: m.nombre }))}
+          value={f.metodos.map(String)} onChange={(v) => cambiar({ metodos: v.map(Number) })} />
+        <MultiSelect label={etiqueta("Caja")} placeholder="Todas" w={200} clearable
+          data={data?.opciones.cajas ?? []} value={f.cajas} onChange={(v) => cambiar({ cajas: v })} />
+        <DateRangeInput label={etiqueta("Fechas")} w={220} value={[f.desde, f.hasta]} onChange={(desde, hasta) => cambiar({ desde, hasta })} />
+        <Select label={etiqueta("Estado")} placeholder="Todos" w={170} clearable value={f.estado || null}
           data={(Object.keys(ETIQUETA) as EstadoVisible[]).map((e) => ({ value: e, label: ETIQUETA[e] }))}
           onChange={(v) => cambiar({ estado: (v ?? "") as EstadoVisible | "" })} />
-        <SegmentedControl value={f.vista} onChange={(v) => cambiar({ vista: v as FiltrosFacturador["vista"] })}
-          data={[{ value: "dia", label: "Por día" }, { value: "mes", label: "Por mes" }, { value: "anio", label: "Por año" }]} />
-      </div>
+        <Stack gap={4}>
+          {etiqueta("Vista")}
+          <SegmentedControl value={f.vista} onChange={(v) => cambiar({ vista: v as FiltrosFacturador["vista"] })}
+            data={[{ value: "dia", label: "Por día" }, { value: "mes", label: "Por mes" }, { value: "anio", label: "Por año" }]} />
+        </Stack>
+      </Group>
 
       {sync.isError ? (
         <Alert color="red" title="No se pudo cargar desde Odoo">
@@ -79,14 +88,31 @@ export default function FacturadorPage() {
         <LoadingSpinner size={20} label="Cargando pagos…" />
       ) : (
         <>
-          {f.vista === "dia" ? <TablaPagos filas={data.filas} /> : <TablaPeriodos periodos={data.periodos} />}
-          {f.vista === "dia" && data.paginas > 1 && (
-            <Group justify="center" mt="md"><Pagination total={data.paginas} value={f.pagina} onChange={(p) => setF((x) => ({ ...x, pagina: p }))} /></Group>
+          {f.vista === "dia" ? (
+            <TablaDatos
+              filas={data.filas}
+              columnas={COLUMNAS_PAGOS}
+              claveFila={(p) => p.id}
+              vacio="No hay pagos para estos filtros"
+              orden={{ id: f.orden, dir: f.dir }}
+              onOrden={(o) => cambiar({ orden: o.id as OrdenPago, dir: o.dir })}
+              atributosFila={(p) => ({ "data-rojo": p.estado === "SUPERA_TOPE" || p.estado === "DEBAJO_BASE" || undefined })}
+              anchoMinimo={960}
+              className={css.tabla}
+            />
+          ) : (
+            <TablaDatos key={f.vista} filas={data.periodos} columnas={COLUMNAS_PERIODOS} claveFila={(p) => p.periodo} vacio="No hay pagos para estos filtros" ordenInicial={{ id: "periodo", dir: "asc" }} anchoMinimo={600} />
+          )}
+          {f.vista === "dia" && (
+            <Group justify="flex-end" mt="md" gap="md">
+              <Select aria-label="Pagos por página" data={["25", "50", "100"]} value={String(f.porPagina)} onChange={(v) => cambiar({ porPagina: Number(v) || 25 })} allowDeselect={false} w={80} size="xs" />
+              <Pagination size="sm" total={data.paginas} value={f.pagina} onChange={(p) => setF((x) => ({ ...x, pagina: p }))} />
+            </Group>
           )}
           <PieTotales t={data.totales} />
         </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -95,7 +121,7 @@ function EstadoArca({ p }: { p: PagoFila }) {
     return (
       <div className={css.estado}>
         <Badge color="green">Emitida</Badge>
-        <Text size="xs">C {p.numero} · CAE {p.cae}{p.caeVence ? ` (vence ${fecha(p.caeVence)})` : ""}</Text>
+        <Text size="xs">C {p.numero} · CAE {p.cae}</Text>
       </div>
     );
   }
@@ -121,67 +147,35 @@ function BotonFacturar({ p }: { p: PagoFila }) {
   return p.motivo ? <Tooltip label={p.motivo}><span>{boton}</span></Tooltip> : boton;
 }
 
-function TablaPagos({ filas }: { filas: PagoFila[] }) {
-  if (!filas.length) return <Text c="dimmed">No hay pagos para estos filtros.</Text>;
-  return (
-    <Table.ScrollContainer minWidth={960}>
-      <Table className={css.tabla}>
-        <Table.Thead>
-          <Table.Tr><Table.Th>Fecha</Table.Th><Table.Th>Método</Table.Th><Table.Th>Caja</Table.Th><Table.Th>Orden</Table.Th><Table.Th>Cliente</Table.Th><Table.Th className={css.num}>Monto</Table.Th><Table.Th>Estado ARCA</Table.Th><Table.Th /></Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {filas.map((p) => (
-            <Table.Tr key={p.id} data-rojo={p.estado === "SUPERA_TOPE" || undefined}>
-              <Table.Td>{fechaHora(p.fechaPago)}</Table.Td>
-              <Table.Td>{p.metodoNombre}</Table.Td>
-              <Table.Td>{p.cajaNombre}</Table.Td>
-              <Table.Td>{p.ordenNombre}</Table.Td>
-              <Table.Td>{p.cliente || "—"}</Table.Td>
-              <Table.Td className={css.num}>{pesos.format(p.monto)}</Table.Td>
-              <Table.Td><EstadoArca p={p} /></Table.Td>
-              <Table.Td><BotonFacturar p={p} /></Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
-    </Table.ScrollContainer>
-  );
-}
+const COLUMNAS_PAGOS: Columna<PagoFila>[] = [
+  { id: "fecha", titulo: "Fecha", valor: (p) => p.fechaPago, primerDir: "desc", render: (p) => fechaHora(p.fechaPago), className: css.atenuado },
+  { id: "metodo", titulo: "Método", valor: (p) => p.metodoNombre, render: (p) => p.metodoNombre },
+  { id: "caja", titulo: "Caja", valor: (p) => p.cajaNombre, render: (p) => p.cajaNombre, className: css.atenuado },
+  { id: "orden", titulo: "Orden", valor: (p) => p.ordenNombre, render: (p) => p.ordenNombre, className: css.mono },
+  { id: "cliente", titulo: "Cliente", valor: (p) => p.cliente, render: (p) => p.cliente || "—" },
+  { id: "monto", titulo: "Monto", valor: (p) => p.monto, numero: true, render: (p) => pesos.format(p.monto) },
+  { id: "estado", titulo: "Estado ARCA", valor: (p) => p.estado, primerDir: "asc", render: (p) => <EstadoArca p={p} /> },
+  { id: "accion", titulo: "", render: (p) => <BotonFacturar p={p} /> },
+];
 
-function TablaPeriodos({ periodos }: { periodos: { periodo: string; cantidad: number; emitido: number; noEmitido: number; superaTope: number }[] }) {
-  if (!periodos.length) return <Text c="dimmed">No hay pagos para estos filtros.</Text>;
-  return (
-    <Table.ScrollContainer minWidth={600}>
-      <Table className={css.tabla}>
-        <Table.Thead>
-          <Table.Tr><Table.Th>Período</Table.Th><Table.Th className={css.num}>Pagos</Table.Th><Table.Th className={css.num}>Emitido</Table.Th><Table.Th className={css.num}>No emitido</Table.Th><Table.Th className={css.num}>Supera el tope</Table.Th></Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {periodos.map((p) => (
-            <Table.Tr key={p.periodo}>
-              <Table.Td>{p.periodo}</Table.Td>
-              <Table.Td className={css.num}>{p.cantidad}</Table.Td>
-              <Table.Td className={css.num}>{pesos.format(p.emitido)}</Table.Td>
-              <Table.Td className={css.num}>{pesos.format(p.noEmitido)}</Table.Td>
-              <Table.Td className={css.num}>{pesos.format(p.superaTope)}</Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
-    </Table.ScrollContainer>
-  );
-}
+const COLUMNAS_PERIODOS: Columna<Periodo>[] = [
+  { id: "periodo", titulo: "Período", valor: (p) => p.periodo, render: (p) => p.periodo },
+  { id: "cantidad", titulo: "Pagos", valor: (p) => p.cantidad, numero: true, render: (p) => p.cantidad },
+  { id: "emitido", titulo: "Emitido", valor: (p) => p.emitido, numero: true, render: (p) => pesos.format(p.emitido) },
+  { id: "noEmitido", titulo: "No emitido", valor: (p) => p.noEmitido, numero: true, render: (p) => pesos.format(p.noEmitido) },
+  { id: "superaTope", titulo: "Supera el tope", valor: (p) => p.superaTope, numero: true, render: (p) => pesos.format(p.superaTope) },
+];
 
 function PieTotales({ t }: { t: Totales }) {
   const item = (etiqueta: string, s: { cantidad: number; monto: number }) => (
     <div className={css.total}><span className={css.totalEtiqueta}>{etiqueta}</span><strong>{pesos.format(s.monto)}</strong><span>{s.cantidad} pagos</span></div>
   );
   return (
-    <div className={css.totales}>
+    <Card className={css.totales}>
       {item("Total filtrado", t)}
       {item("Emitido", t.emitido)}
-      {item("Pendiente (incluye Error)", t.pendiente)}
+      {item("No emitido (pendiente, error, omitido o debajo de la base)", t.pendiente)}
       {item("Supera el tope", t.superaTope)}
-    </div>
+    </Card>
   );
 }

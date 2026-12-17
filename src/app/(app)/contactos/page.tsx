@@ -7,20 +7,23 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { Plus, RefreshCw, Search } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { api, listadoQuery, useContactosListado, type ListadoParams } from "@/hooks/useContactos";
-import { EstadoBadge, NUM, pesosCortos, TD, ThOrden } from "@/components/contactos/comunes";
+import { EstadoBadge, pesosCortos } from "@/components/contactos/comunes";
+import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
+import type { FilaGrilla } from "@/app/api/contactos/route";
 import { PageHeader } from "@/components/ui/Base";
 import { PestanasContactos } from "@/components/contactos/PestanasContactos";
 import css from "./page.module.css";
 
-const COLS: { col: string; label: string; num?: boolean }[] = [
-  { col: "nombre", label: "Nombre" },
-  { col: "vat", label: "CUIT/DNI" },
-  { col: "telefono", label: "Teléfono" },
-  { col: "estado", label: "Cuenta" },
-  { col: "score", label: "Score", num: true },
-  { col: "limite", label: "Límite", num: true },
-  { col: "deuda", label: "Deuda", num: true },
-  { col: "vencido", label: "Vencido", num: true },
+// Orden en el servidor (GET /api/contactos): la tabla va en modo controlado.
+const COLUMNAS: Columna<FilaGrilla>[] = [
+  { id: "nombre", titulo: "Nombre", valor: (c) => c.nombre, render: (c) => c.nombre, className: css.nombre },
+  { id: "vat", titulo: "CUIT/DNI", valor: (c) => c.vat, render: (c) => c.vat || "—", className: css.mono },
+  { id: "telefono", titulo: "Teléfono", valor: (c) => c.telefono, render: (c) => c.telefono || "—", className: css.mono },
+  { id: "estado", titulo: "Cuenta", valor: (c) => c.estado, render: (c) => <EstadoBadge estado={c.estado} /> },
+  { id: "score", titulo: "Score", valor: (c) => c.score, numero: true, render: (c) => c.score ?? "—" },
+  { id: "limite", titulo: "Límite", valor: (c) => c.limite, numero: true, render: (c) => (c.limite > 1 ? pesosCortos(c.limite) : "—") },
+  { id: "deuda", titulo: "Deuda", valor: (c) => c.deuda, numero: true, render: (c) => (c.deuda ? pesosCortos(c.deuda) : "—") },
+  { id: "vencido", titulo: "Vencido", valor: (c) => c.vencido, numero: true, render: (c) => (c.vencido ? <span className={c.vencido > 0 ? css.vencido : undefined}>{pesosCortos(c.vencido)}</span> : "—") },
 ];
 
 export default function ContactosPage() {
@@ -36,7 +39,6 @@ export default function ContactosPage() {
   const [actualizando, setActualizando] = useState(false);
 
   const set = (cambio: Partial<typeof f>) => setF((x) => ({ ...x, pagina: 1, ...cambio }));
-  const onOrden = (col: string) => setF((x) => ({ ...x, orden: col, dir: x.orden === col && x.dir === "asc" ? "desc" : "asc" }));
 
   async function actualizar() {
     setActualizando(true);
@@ -110,37 +112,15 @@ export default function ContactosPage() {
       ) : (
         <>
           <div className={css.div2} style={{ opacity: isFetching ? 0.6 : 1 }}>
-            <table className={css.table1}>
-              <thead>
-                <tr className={css.tr1}>
-                  {COLS.map((c) => <ThOrden key={c.col} {...c} orden={f.orden} dir={f.dir} onOrden={onOrden} />)}
-                </tr>
-              </thead>
-              <tbody>
-                {data.filas.length === 0 && (
-                  <tr><td colSpan={COLS.length} className={[TD, css.td1].filter(Boolean).join(" ")} >No hay contactos con esos filtros</td></tr>
-                )}
-                {data.filas.map((c) => (
-                  <tr
-                    key={c.id}
-                    tabIndex={0}
-                    onClick={() => router.push(`/contactos/${c.id}`)}
-                    onKeyDown={(e) => { if (e.key === "Enter") router.push(`/contactos/${c.id}`); }}
-                    
-                    className={`fila-hover ${css.tr2}`}
-                  >
-                    <td className={[TD, css.td2].filter(Boolean).join(" ")} >{c.nombre}</td>
-                    <td className={[TD, css.td3].filter(Boolean).join(" ")} >{c.vat || "—"}</td>
-                    <td className={[TD, css.td3].filter(Boolean).join(" ")} >{c.telefono || "—"}</td>
-                    <td className={TD}><EstadoBadge estado={c.estado} /></td>
-                    <td className={NUM}>{c.score ?? "—"}</td>
-                    <td className={NUM}>{c.limite > 1 ? pesosCortos(c.limite) : "—"}</td>
-                    <td className={NUM}>{c.deuda ? pesosCortos(c.deuda) : "—"}</td>
-                    <td className={NUM} style={{ color: c.vencido > 0 ? "var(--mantine-color-red-5)" : undefined }}>{c.vencido ? pesosCortos(c.vencido) : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <TablaDatos
+              filas={data.filas}
+              columnas={COLUMNAS}
+              claveFila={(c) => c.id}
+              vacio="No hay contactos con esos filtros"
+              orden={{ id: f.orden, dir: f.dir }}
+              onOrden={(o) => set({ orden: o.id, dir: o.dir })}
+              onFilaClick={(c) => router.push(`/contactos/${c.id}`)}
+            />
           </div>
           <Group justify="flex-end" mt="md" gap="md">
             <Select

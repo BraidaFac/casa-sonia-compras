@@ -9,12 +9,16 @@ Los cobros del POS que entran a cuentas de monotributistas (por ejemplo "Ruta436
 - **Sección nueva "Facturador"** (`/facturador`, solo `ADMIN`): una fila por pago del POS de Odoo hecho con un método asociado a un emisor. Filtros por método de pago, caja del POS, rango de fechas y estado; agrupación por día, mes o año; columnas fecha, método, caja, número de orden de Odoo, cliente, monto del pago (no el total de la orden: en un pago combinado cada método se factura por su parte), estado ARCA (verde emitida / rojo no emitida) y botón **Facturar**; totales de lo filtrado al pie.
 - **Emisión de Factura C** (tipo 11, consumidor final, sin IVA discriminado) contra el web service WSFE de ARCA, con el CUIT y punto de venta del emisor asociado al método de pago. Un pago se factura **una sola vez** (idempotencia por id de `pos.payment`).
 - **Facturación automática**: un proceso periódico factura los pagos pendientes cuya fecha de pago tenga más de N horas (por defecto 72). Se puede **pausar** sin perder la configuración.
-- **Tope por monto**: los pagos de importe mayor al tope (por defecto 500.000) no se facturan ni automática ni manualmente; se muestran en rojo como "Supera el tope" con el botón deshabilitado.
+- **Patrón de facturación automática**: el automático factura N pagos y omite M, en ciclo y por orden de fecha de pago ("Todas" = 1/0, por defecto; "Una sí, una no" = 1/1; o cualquier N/M). El negocio factura algunos cobros a mano y decide la proporción. Los omitidos quedan en el estado **"Facturación omitida"**: el automático no los vuelve a tomar y el `ADMIN` puede facturarlos después con el botón.
+- **Rango de montos** (base y tope, cada uno con su switch):
+  - **Base**: con la base activa, el automático solo factura pagos de monto igual o mayor a la base. Los menores se muestran en rojo como "Debajo de la base" y se pueden facturar a mano. Por defecto activa en 500.000.
+  - **Tope**: con el tope activo, los pagos de monto mayor al tope no se facturan ni automática ni manualmente; se muestran en rojo como "Supera el tope" con el botón deshabilitado. Por defecto inactivo (sin techo).
+  - Un switch apagado conserva el monto guardado.
 - **Escritura en Odoo**: al emitir se agrega una línea con tipo, número y CAE en la nota interna (`internal_note`) de la orden del POS.
 - **Pestaña "Facturación" en Configuración** (solo `ADMIN`):
   - **Emisores**: alta, edición y baja de monotributistas (CUIT, razón social, punto de venta de ARCA, entorno homologación/producción, certificado y clave privada). La clave se guarda cifrada y no se vuelve a mostrar.
   - **Métodos de pago**: lista de métodos del POS de Odoo, cada uno asociado a un emisor o a ninguno. El vínculo es **por método** (no por diario) para poder facturar, por ejemplo, "MP Vale - Ruta" y no "MP Vale - Estribo".
-  - **Automático**: activado/pausado, horas de espera y tope.
+  - **Automático**: activado/pausado, horas de espera, base y tope (con sus switches) y patrón (facturar N, omitir M).
 - **Núcleo de ARCA reutilizable** (`src/lib/afip/`): autenticación WSAA y cliente WSFE, sin dependencias de Next, Prisma ni Odoo. Toma como referencia la implementación de OpticaCriado (firma CMS, sobre SOAP, normalización de errores) corrigiendo sus defectos conocidos. El QR fiscal queda para cuando exista el PDF.
 
 ### Roles
@@ -34,7 +38,6 @@ Los cobros del POS que entran a cuentas de monotributistas (por ejemplo "Ruta436
 - Notas de crédito y débito, y por lo tanto la facturación de devoluciones: los pagos negativos y los de cambio (`is_change`) no son facturables.
 - PDF de la factura, impresión y envío al cliente.
 - Facturas A/B, IVA discriminado, receptor identificado (DNI/CUIT): toda factura es C a consumidor final.
-- Modo "facturar una sí y una no": no se implementa (dejaría cobros sin comprobante).
 - Facturación de los pagos que superan el tope desde la app.
 - Campos propios en Odoo (`x_cae`, etc.) para la escritura de vuelta: por ahora solo nota interna.
 - Vincular emisores por diario de Odoo.
@@ -42,7 +45,7 @@ Los cobros del POS que entran a cuentas de monotributistas (por ejemplo "Ruta436
 ## Capabilities
 
 ### New Capabilities
-- `facturador-configuracion`: emisores (CUIT, certificado, clave, punto de venta, entorno), asociación método de pago → emisor y parámetros de la facturación automática (activo, horas, tope).
+- `facturador-configuracion`: emisores (CUIT, certificado, clave, punto de venta, entorno), asociación método de pago → emisor y parámetros de la facturación automática (activo, horas, base, tope, patrón).
 - `facturador-emision`: qué pagos son facturables, estados, emisión de Factura C contra ARCA (manual y automática), idempotencia, recuperación ante fallas y escritura del resultado en Odoo.
 - `facturador-listado`: pantalla del Facturador: filtros, agrupación por período, columnas, indicador de estado, botón Facturar y totales.
 

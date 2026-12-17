@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/withAuth";
+import { ordenarPor } from "@/lib/ordenTabla";
 import { cargarReglas } from "@/lib/contactosConfig";
 import { listado } from "@/lib/contactosDb";
 import { etiquetasOdoo, OdooContactosError } from "@/lib/odooContactos";
@@ -20,7 +21,7 @@ export const GET = withAuth(async (req: NextRequest) => {
     const exento = p.get("exento");
     const saldo = p.get("saldo");
 
-    const filas: FilaSeleccion[] = todos
+    let filas: FilaSeleccion[] = todos
       .filter((c) => !c.etiquetas.some((t) => proveedores.has(t)))
       .filter((c) => !q || norm(c.nombre).includes(q))
       .filter((c) => !conEtiquetas.length || c.etiquetas.some((t) => conEtiquetas.includes(t)))
@@ -39,13 +40,8 @@ export const GET = withAuth(async (req: NextRequest) => {
       ultimaFactura: (f) => f.ultimaFactura ?? "",
     };
     const k = clave[p.get("orden") ?? ""] ?? clave.nombre;
-    const s = p.get("dir") === "desc" ? -1 : 1;
-    filas.sort((a, b) => {
-      const x = k(a), y = k(b);
-      if (typeof x === "number" && typeof y === "number") return (x - y) * s || a.nombre.localeCompare(b.nombre, "es");
-      if (!x || !y) return x ? -1 : y ? 1 : 0;
-      return String(x).localeCompare(String(y), "es", { numeric: true }) * s || a.nombre.localeCompare(b.nombre, "es");
-    });
+    // Comparador común (openspec tabla-estandar). Primero por nombre: como el orden es estable, los empates quedan por nombre.
+    filas = ordenarPor(ordenarPor(filas, (f) => f.nombre, "asc"), k, p.get("dir") === "desc" ? "desc" : "asc");
 
     if (p.get("todos") === "1") return NextResponse.json({ seleccion: filas.map((f) => [f.id, f.exento]) });
 

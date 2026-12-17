@@ -6,7 +6,9 @@ import { useDebouncedValue, useSessionStorage } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { Eye, ListChecks, Search, X } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { colorEtiqueta, fecha, NUM, pesos, TD, TH, ThOrden } from "@/components/contactos/comunes";
+import { colorEtiqueta, fecha, pesos } from "@/components/contactos/comunes";
+import { TablaDatos, type Columna, type Orden } from "@/components/ui/TablaDatos";
+import type { FilaSeleccion } from "@/app/api/contactos/seleccion/route";
 import { seleccionarTodos, useSeleccionContactos, type SeleccionParams } from "@/hooks/useContactos";
 import css from "./SeleccionContactos.module.css";
 
@@ -55,7 +57,7 @@ export function SeleccionContactos({ storageKey, filtros = [], columnas = [], ac
   const algunoPagina = idsPagina.some((id) => sel.has(id));
 
   // Ordenar no cambia el conjunto filtrado: conserva la selección y vuelve a la página 1.
-  const onOrden = (col: string) => setF((x) => ({ ...x, pagina: 1, orden: col as SeleccionParams["orden"], dir: x.orden === col && x.dir === "asc" ? "desc" : "asc" }));
+  const onOrden = (o: Orden) => setF((x) => ({ ...x, pagina: 1, orden: o.id as SeleccionParams["orden"], dir: o.dir }));
   const toggle = (id: number, exento: boolean) => setSel((s) => { const n = new Map(s); if (n.has(id)) n.delete(id); else n.set(id, exento); return n; });
   const togglePagina = () => setSel((s) => { const n = new Map(s); for (const c of filasPagina) if (todosPagina) n.delete(c.id); else n.set(c.id, c.exento); return n; });
   const [cargandoTodos, setCargandoTodos] = useState(false);
@@ -73,7 +75,45 @@ export function SeleccionContactos({ storageKey, filtros = [], columnas = [], ac
     }
   }
 
-  const nCols = 5 + columnas.length;
+  const cols: Columna<FilaSeleccion>[] = [
+    {
+      id: "check",
+      titulo: <Checkbox aria-label="Seleccionar la página" checked={todosPagina} indeterminate={!todosPagina && algunoPagina} onChange={togglePagina} />,
+      render: (c) => <Checkbox aria-label={`Seleccionar ${c.nombre}`} checked={sel.has(c.id)} onChange={() => toggle(c.id, c.exento)} onClick={(e) => e.stopPropagation()} />,
+      className: css.check,
+    },
+    { id: "nombre", titulo: "Nombre", valor: (c) => c.nombre, render: (c) => c.nombre, className: css.nombre },
+    { id: "vat", titulo: "Documento", valor: (c) => c.vat, render: (c) => c.vat || "—", className: css.doc },
+    {
+      id: "etiquetas",
+      titulo: "Etiquetas",
+      valor: (c) => c.etiquetas.map((e) => nombreEtiqueta.get(e) ?? "").sort().join(", "),
+      render: (c) => (
+        <Group gap={4}>
+          {c.etiquetas.map((e) => <Badge key={e} variant="light" color={colorEtiqueta(e)} size="xs">{nombreEtiqueta.get(e) ?? `#${e}`}</Badge>)}
+        </Group>
+      ),
+    },
+    ...columnas.map((col): Columna<FilaSeleccion> =>
+      col === "exento"
+        ? { id: col, titulo: COLUMNAS[col].label, valor: (c) => c.exento, render: (c) => (c.exento ? <Badge color="green" variant="light" size="sm">Exento</Badge> : <Text size="xs" c="dimmed">Paga</Text>) }
+        : col === "deuda"
+          ? { id: col, titulo: COLUMNAS[col].label, valor: (c) => c.deuda, numero: true, render: (c) => (c.deuda > 0.005 ? pesos(c.deuda) : "—") }
+          : { id: col, titulo: COLUMNAS[col].label, valor: (c) => c.ultimaFactura, primerDir: "desc", render: (c) => fecha(c.ultimaFactura) },
+    ),
+    {
+      id: "acciones",
+      titulo: "",
+      render: (c) => (
+        <Tooltip label="Ver contacto" withArrow>
+          <ActionIcon component={Link} href={`/contactos/${c.id}`} size="sm" variant="subtle" color="gray" aria-label={`Ver ${c.nombre}`} onClick={(e) => e.stopPropagation()}>
+            <Eye size={14} />
+          </ActionIcon>
+        </Tooltip>
+      ),
+      className: css.check,
+    },
+  ];
   return (
     <>
       <Group mb="lg" gap="md" align="flex-end" wrap="wrap">
@@ -138,57 +178,15 @@ export function SeleccionContactos({ storageKey, filtros = [], columnas = [], ac
       ) : (
         <>
           <div className={css.tabla} data-cargando={isFetching || undefined}>
-            <table className={css.table}>
-              <thead>
-                <tr className={css.fila}>
-                  <th className={[TH, css.check].join(" ")}>
-                    <Checkbox aria-label="Seleccionar la página" checked={todosPagina} indeterminate={!todosPagina && algunoPagina} onChange={togglePagina} />
-                  </th>
-                  {([["nombre", "Nombre"], ["vat", "Documento"], ["etiquetas", "Etiquetas"]] as const).map(([col, label]) => (
-                    <ThOrden key={col} col={col} label={label} orden={f.orden} dir={f.dir} onOrden={onOrden} />
-                  ))}
-                  {columnas.map((col) => (
-                    <ThOrden key={col} col={col} label={COLUMNAS[col].label} num={COLUMNAS[col].num} orden={f.orden} dir={f.dir} onOrden={onOrden} />
-                  ))}
-                  <th className={TH} aria-label="Acciones" />
-                </tr>
-              </thead>
-              <tbody>
-                {data.filas.length === 0 && (
-                  <tr><td colSpan={nCols} className={[TD, css.vacio].join(" ")}>No hay contactos con esos filtros</td></tr>
-                )}
-                {data.filas.map((c) => (
-                  <tr key={c.id} className={`fila-hover ${css.fila} ${css.seleccionable}`} onClick={() => toggle(c.id, c.exento)}>
-                    <td className={[TD, css.check].join(" ")}>
-                      <Checkbox aria-label={`Seleccionar ${c.nombre}`} checked={sel.has(c.id)} onChange={() => toggle(c.id, c.exento)} onClick={(e) => e.stopPropagation()} />
-                    </td>
-                    <td className={[TD, css.nombre].join(" ")}>{c.nombre}</td>
-                    <td className={[TD, css.doc].join(" ")}>{c.vat || "—"}</td>
-                    <td className={TD}>
-                      <Group gap={4}>
-                        {c.etiquetas.map((e) => <Badge key={e} variant="light" color={colorEtiqueta(e)} size="xs">{nombreEtiqueta.get(e) ?? `#${e}`}</Badge>)}
-                      </Group>
-                    </td>
-                    {columnas.map((col) =>
-                      col === "exento" ? (
-                        <td key={col} className={TD}>{c.exento ? <Badge color="green" variant="light" size="sm">Exento</Badge> : <Text size="xs" c="dimmed">Paga</Text>}</td>
-                      ) : col === "deuda" ? (
-                        <td key={col} className={NUM}>{c.deuda > 0.005 ? pesos(c.deuda) : "—"}</td>
-                      ) : (
-                        <td key={col} className={TD}>{fecha(c.ultimaFactura)}</td>
-                      ),
-                    )}
-                    <td className={[TD, css.check].join(" ")}>
-                      <Tooltip label="Ver contacto" withArrow>
-                        <ActionIcon component={Link} href={`/contactos/${c.id}`} size="sm" variant="subtle" color="gray" aria-label={`Ver ${c.nombre}`} onClick={(e) => e.stopPropagation()}>
-                          <Eye size={14} />
-                        </ActionIcon>
-                      </Tooltip>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <TablaDatos
+              filas={data.filas}
+              columnas={cols}
+              claveFila={(c) => c.id}
+              vacio="No hay contactos con esos filtros"
+              orden={{ id: f.orden, dir: f.dir }}
+              onOrden={onOrden}
+              onFilaClick={(c) => toggle(c.id, c.exento)}
+            />
           </div>
           <Group justify="space-between" mt="md" gap="md">
             <Text size="sm" c="dimmed">{data.total} contacto{data.total === 1 ? "" : "s"}</Text>

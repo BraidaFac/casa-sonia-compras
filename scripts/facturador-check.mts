@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { cifrar, descifrar } from "../src/lib/facturadorCifrado.ts";
 import {
-  agrupar, conMutex, diaAR, estadoVisible, inicioDiaAR, lineaNota, motivoNoFacturable, numeroCompleto, totales,
+  agrupar, conMutex, diaAR, estadoVisible, limitesDe, siguientePosicion, tocaFacturar, inicioDiaAR, lineaNota, motivoNoFacturable, numeroCompleto, ordenarPagos, ordenPagoDe, totales,
 } from "../src/lib/facturadorReglas.ts";
 
 // ── cifrado ───────────────────────────────────────────────────────────────────
@@ -16,12 +16,43 @@ assert.equal(descifrar(c1, k), pem);
 assert.throws(() => descifrar(c1, randomBytes(32)), "otra clave no descifra");
 assert.throws(() => cifrar(pem, randomBytes(16)), /32 bytes/);
 
-// ── estado visible y tope ─────────────────────────────────────────────────────
-assert.equal(estadoVisible("PENDIENTE", 650_000, 500_000), "SUPERA_TOPE");
-assert.equal(estadoVisible("PENDIENTE", 500_000, 500_000), "PENDIENTE", "en el tope es facturable");
-assert.equal(estadoVisible("ERROR", 650_000, 500_000), "SUPERA_TOPE");
-assert.equal(estadoVisible("EMITIDA", 650_000, 500_000), "EMITIDA", "lo emitido no cambia si baja el tope");
-assert.equal(estadoVisible("EN_PROCESO", 650_000, 500_000), "EN_PROCESO");
+// ── estado visible, tope y base ───────────────────────────────────────────────
+const T = { tope: 500_000, base: null };
+assert.equal(estadoVisible("PENDIENTE", 650_000, T), "SUPERA_TOPE");
+assert.equal(estadoVisible("PENDIENTE", 500_000, T), "PENDIENTE", "en el tope es facturable");
+assert.equal(estadoVisible("ERROR", 650_000, T), "SUPERA_TOPE");
+assert.equal(estadoVisible("EMITIDA", 650_000, T), "EMITIDA", "lo emitido no cambia si baja el tope");
+assert.equal(estadoVisible("EN_PROCESO", 650_000, T), "EN_PROCESO");
+assert.equal(estadoVisible("OMITIDA", 650_000, T), "SUPERA_TOPE", "un omitido que supera el tope no se puede facturar a mano");
+assert.equal(estadoVisible("OMITIDA", 10_000, T), "OMITIDA");
+// Base (piso): debajo no factura el automático, pero se puede a mano.
+const B = { tope: null, base: 500_000 };
+assert.equal(estadoVisible("PENDIENTE", 499_999, B), "DEBAJO_BASE");
+assert.equal(estadoVisible("PENDIENTE", 500_000, B), "PENDIENTE", "en la base es facturable");
+assert.equal(estadoVisible("PENDIENTE", 2_000_000, B), "PENDIENTE", "sin tope no hay techo");
+assert.equal(estadoVisible("OMITIDA", 100, B), "DEBAJO_BASE");
+assert.equal(estadoVisible("EMITIDA", 100, B), "EMITIDA");
+assert.equal(estadoVisible("PENDIENTE", 1, { tope: null, base: null }), "PENDIENTE", "sin base ni tope todo entra");
+const A = { tope: 900_000, base: 100_000 };
+assert.equal(estadoVisible("PENDIENTE", 50_000, A), "DEBAJO_BASE");
+assert.equal(estadoVisible("PENDIENTE", 950_000, A), "SUPERA_TOPE");
+assert.equal(estadoVisible("ERROR", 300_000, A), "ERROR");
+assert.equal(motivoNoFacturable("DEBAJO_BASE", true), null, "debajo de la base se factura a mano");
+assert.deepEqual(limitesDe({ tope: 1, topeActivo: false, base: 2, baseActiva: true }), { tope: null, base: 2 });
+assert.deepEqual(limitesDe({ tope: 1, topeActivo: true, base: 2, baseActiva: false }), { tope: 1, base: null });
+assert.equal(motivoNoFacturable("OMITIDA", true), null, "un omitido se factura a mano");
+
+// Patrón del automático: simula corridas consecutivas guardando la posición entre una y otra.
+const correrPatron = (pos: number, n: number, f: number, o: number) => {
+  const r: boolean[] = [];
+  for (let i = 0; i < n; i++) { r.push(tocaFacturar(pos, f, o)); pos = siguientePosicion(pos, f, o); }
+  return { r, pos };
+};
+assert.deepEqual(correrPatron(0, 4, 1, 0).r, [true, true, true, true], "Todas");
+assert.deepEqual(correrPatron(0, 4, 1, 1).r, [true, false, true, false], "Una sí, una no");
+const previa = correrPatron(0, 1, 2, 1); // la corrida anterior facturó el primero del ciclo
+assert.deepEqual(correrPatron(previa.pos, 4, 2, 1).r, [true, false, true, true], "2/1 sigue entre corridas");
+assert.equal(correrPatron(0, 3, 2, 1).pos, 0, "el ciclo vuelve a 0"); 
 
 // ── motivo para no facturar ───────────────────────────────────────────────────
 assert.equal(motivoNoFacturable("PENDIENTE", true), null);
@@ -72,5 +103,16 @@ assert.ok(orden.indexOf("a2-in") > orden.indexOf("a1-out"), "a2 espera a a1");
 assert.ok(orden.indexOf("b-in") < orden.indexOf("a1-out"), "b no espera a a");
 await assert.rejects(conMutex("c", async () => { throw new Error("x"); }));
 assert.equal(await conMutex("c", async () => 1), 1, "un error no traba la cola");
+
+// ── orden del listado ────────────────────────────────────────────────────────
+assert.deepEqual(ordenPagoDe(null, null), { orden: "fecha", dir: "desc" }, "sin orden: fecha desc");
+assert.deepEqual(ordenPagoDe("borrar", "asc"), { orden: "fecha", dir: "desc" }, "orden inválido: fecha desc");
+assert.deepEqual(ordenPagoDe("monto", "asc"), { orden: "monto", dir: "asc" });
+const pago = (estado: string, monto: number) => ({ fechaPago: "2026-11-16T10:00:00Z", metodoNombre: "", cajaNombre: "", ordenNombre: "", cliente: "", monto, estado: estado as never });
+assert.deepEqual(
+  ordenarPagos([pago("EMITIDA", 1), pago("ERROR", 2), pago("EN_PROCESO", 3), pago("SUPERA_TOPE", 4), pago("PENDIENTE", 5)], "estado", "asc").map((p) => p.estado),
+  ["PENDIENTE", "SUPERA_TOPE", "EN_PROCESO", "ERROR", "EMITIDA"],
+);
+assert.deepEqual(ordenarPagos([pago("PENDIENTE", 9000), pago("PENDIENTE", 80000), pago("PENDIENTE", 500)], "monto", "desc").map((p) => p.monto), [80000, 9000, 500]);
 
 console.log("facturador-check OK");

@@ -605,6 +605,7 @@ enum FacturadorEstado {
   EN_PROCESO
   EMITIDA
   ERROR
+  OMITIDA // el patrón del automático decidió no facturarlo; solo se factura a mano
 }
 
 model FacturadorEmisor {
@@ -644,15 +645,23 @@ model FacturadorMetodo {
 }
 
 model FacturadorConfig {
-  id            Int       @id @default(1)
-  activo        Boolean   @default(false)
-  horasEspera   Int       @default(72) @map("horas_espera")
-  tope          Decimal   @default(500000) @db.Decimal(14, 2)
-  fechaInicio   DateTime? @map("fecha_inicio")
-  creadoPorId   Int       @map("creado_por_id")
-  creadoPor     Employee  @relation("FacturadorConfigCreador", fields: [creadoPorId], references: [id])
-  creadoEn      DateTime  @default(now()) @map("creado_en")
-  actualizadoEn DateTime  @updatedAt @map("actualizado_en")
+  id             Int       @id @default(1)
+  activo         Boolean   @default(false)
+  horasEspera    Int       @default(72) @map("horas_espera")
+  tope           Decimal   @default(500000) @db.Decimal(14, 2)
+  // Rango de montos del automático; cada límite con su switch (apagado conserva el monto).
+  topeActivo     Boolean   @default(false) @map("tope_activo")
+  base           Decimal   @default(500000) @db.Decimal(14, 2)
+  baseActiva     Boolean   @default(true) @map("base_activa")
+  fechaInicio    DateTime? @map("fecha_inicio")
+  // Patrón del automático: facturar N, omitir M, en ciclo (design D11). posicionPatron = lugar del próximo candidato.
+  patronFacturar Int       @default(1) @map("patron_facturar")
+  patronOmitir   Int       @default(0) @map("patron_omitir")
+  posicionPatron Int       @default(0) @map("posicion_patron")
+  creadoPorId    Int       @map("creado_por_id")
+  creadoPor      Employee  @relation("FacturadorConfigCreador", fields: [creadoPorId], references: [id])
+  creadoEn       DateTime  @default(now()) @map("creado_en")
+  actualizadoEn  DateTime  @updatedAt @map("actualizado_en")
 
   @@map("facturador_config")
 }

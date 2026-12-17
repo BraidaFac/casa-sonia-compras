@@ -1,6 +1,5 @@
 "use client";
 import { Badge } from "@mantine/core";
-import { ArrowDown, ArrowUp } from "lucide-react";
 import type { EstadoCuenta } from "@/lib/contactosReglas";
 import css from "./comunes.module.css";
 
@@ -33,37 +32,4 @@ export function EstadoBadge({ estado }: { estado: EstadoCuenta }) {
 }
 
 /** Encabezado ordenable: clic alterna asc/desc; `aria-sort` para lectores de pantalla. */
-export function ThOrden({ label, col, orden, dir, onOrden, num }: {
-  label: string;
-  col: string;
-  orden: string;
-  dir: "asc" | "desc";
-  onOrden: (col: string) => void;
-  num?: boolean;
-}) {
-  const activo = orden === col;
-  return (
-    <th className={TH} style={{ textAlign: num ? "right" : "left" }} aria-sort={activo ? (dir === "asc" ? "ascending" : "descending") : "none"}>
-      <button
-        type="button"
-        onClick={() => onOrden(col)}
-        className={css.button1} style={{ color: activo ? "var(--cs-acento)" : "inherit" }}
-      >
-        {label}
-        {activo && (dir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
-      </button>
-    </th>
-  );
-}
 
-/** Orden genérico por clave para tablas del lado del cliente. */
-export function ordenar<T>(xs: T[], key: keyof T, dir: "asc" | "desc"): T[] {
-  const s = dir === "asc" ? 1 : -1;
-  return [...xs].sort((a, b) => {
-    const x = a[key];
-    const y = b[key];
-    if (x == null) return 1;
-    if (y == null) return -1;
-    return (typeof x === "number" ? x - (y as number) : String(x).localeCompare(String(y), "es")) * s;
-  });
-}

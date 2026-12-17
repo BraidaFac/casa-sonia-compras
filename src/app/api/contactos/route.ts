@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/withAuth";
+import { ordenarPor } from "@/lib/ordenTabla";
 import { cargarReglas } from "@/lib/contactosConfig";
 import { listado } from "@/lib/contactosDb";
 import { estadoCuenta, soloDigitos, tramoDe, type EstadoCuenta } from "@/lib/contactosReglas";
@@ -62,15 +63,8 @@ export const GET = withAuth(async (req: NextRequest) => {
     });
 
   const orden = (COLUMNAS as readonly string[]).includes(p.get("orden") ?? "") ? (p.get("orden") as Columna) : "nombre";
-  const dir = p.get("dir") === "desc" ? -1 : 1;
-  filas = filas.sort((a, b) => {
-    const x = a[orden];
-    const y = b[orden];
-    if (x == null && y == null) return 0;
-    if (x == null) return 1; // vacíos al final
-    if (y == null) return -1;
-    return (typeof x === "number" ? x - (y as number) : norm(String(x)).localeCompare(norm(String(y)))) * dir;
-  });
+  // Comparador común de tablas (openspec tabla-estandar): sin acentos ni mayúsculas, vacíos al final.
+  filas = ordenarPor(filas, (c) => c[orden], p.get("dir") === "desc" ? "desc" : "asc");
 
   const porPagina = [25, 50, 100].includes(Number(p.get("porPagina"))) ? Number(p.get("porPagina")) : 25;
   const total = filas.length;

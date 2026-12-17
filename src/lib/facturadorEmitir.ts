@@ -4,7 +4,7 @@ import { AfipError, CBTE_TIPO, DOC_TIPO, crearClienteAfip, fechaAR, textoError }
 import { almacenTokensPrisma } from "@/lib/facturadorTokens";
 import { descifrar } from "@/lib/facturadorCifrado";
 import { cargarConfigFacturador } from "@/lib/facturadorConfig";
-import { conMutex, estadoVisible, inicioDiaAR, lineaNota, motivoNoFacturable, numeroCompleto } from "@/lib/facturadorReglas";
+import { conMutex, estadoVisible, inicioDiaAR, limitesDe, lineaNota, motivoNoFacturable, numeroCompleto } from "@/lib/facturadorReglas";
 import { agregarNotaOrden } from "@/lib/odooFacturador";
 import type { FacturadorEmisor } from "../../prisma/generated/client";
 
@@ -45,14 +45,14 @@ export async function emitirPago(pagoId: number, { empleadoId, origen }: { emple
   const [pago, cfg] = await Promise.all([prisma.facturadorPago.findUnique({ where: { id: pagoId } }), cargarConfigFacturador()]);
   if (!pago) return { ok: false, error: "Pago no encontrado", status: 404 };
   const metodo = await prisma.facturadorMetodo.findUnique({ where: { odooMetodoId: pago.odooMetodoId }, include: { emisor: true } });
-  const motivo = motivoNoFacturable(estadoVisible(pago.estado, Number(pago.monto), cfg.tope), metodo ? metodo.emisor.activo : null);
+  const motivo = motivoNoFacturable(estadoVisible(pago.estado, Number(pago.monto), limitesDe(cfg)), metodo ? metodo.emisor.activo : null);
   if (motivo) return { ok: false, error: motivo, status: 409 };
   if (!cfg.fechaInicio || pago.fechaPago < inicioDiaAR(cfg.fechaInicio)) return { ok: false, error: "El pago es anterior a la fecha de inicio", status: 409 };
   const emisor = metodo!.emisor;
 
   // Reclamo atómico: si otro proceso ya lo tomó, actualiza 0 filas.
   const tomado = await prisma.facturadorPago.updateMany({
-    where: { id: pagoId, estado: { in: ["PENDIENTE", "ERROR"] } },
+    where: { id: pagoId, estado: { in: ["PENDIENTE", "ERROR", "OMITIDA"] } },
     data: { estado: "EN_PROCESO", emisorId: emisor.id, ptoVta: emisor.puntoVenta, cbteNroIntento: null, errorMensaje: null, emitidoPorId: empleadoId },
   });
   if (tomado.count === 0) return { ok: false, error: "El pago ya está en proceso o facturado", status: 409 };
@@ -150,7 +150,8 @@ async function escribirNota(pagoId: number): Promise<boolean> {
     const p = await prisma.facturadorPago.findUnique({ where: { id: pagoId }, include: { emisor: { select: { entorno: true } } } });
     if (!p || !p.notaOdooPendiente || p.cae == null || p.cbteNro == null || p.ptoVta == null) return false;
     // Homologación: la factura no es real; no se escribe en la orden real de Odoo.
-    if (p.emisor?.entorno === "HOMOLOGACION") {
+    // FACTURADOR_NOTA_HOMOLOGACION=1 lo permite, solo para probar contra el Odoo de staging.
+    if (p.emisor?.entorno === "HOMOLOGACION" && process.env.FACTURADOR_NOTA_HOMOLOGACION !== "1") {
       await prisma.facturadorPago.update({ where: { id: pagoId }, data: { notaOdooPendiente: false } });
       return false;
     }

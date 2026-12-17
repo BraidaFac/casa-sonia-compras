@@ -1,11 +1,20 @@
 // Lógica pura del Facturador (sin Prisma ni Odoo): la verifica scripts/facturador-check.mts.
+import { ordenarPor, type Dir } from "./ordenTabla.ts";
 
-export type EstadoGuardado = "PENDIENTE" | "EN_PROCESO" | "EMITIDA" | "ERROR";
-export type EstadoVisible = EstadoGuardado | "SUPERA_TOPE";
+export type EstadoGuardado = "PENDIENTE" | "EN_PROCESO" | "EMITIDA" | "ERROR" | "OMITIDA";
+export type EstadoVisible = EstadoGuardado | "SUPERA_TOPE" | "DEBAJO_BASE";
 
-/** "Supera el tope" se calcula: cambiar el tope se ve al instante y no toca lo ya emitido. */
-export function estadoVisible(estado: EstadoGuardado, monto: number, tope: number): EstadoVisible {
-  return (estado === "PENDIENTE" || estado === "ERROR") && monto > tope ? "SUPERA_TOPE" : estado;
+/** Límites vigentes: null = switch apagado (sin techo / sin piso). */
+export type Limites = { tope: number | null; base: number | null };
+export const limitesDe = (c: { tope: number; topeActivo: boolean; base: number; baseActiva: boolean }): Limites =>
+  ({ tope: c.topeActivo ? c.tope : null, base: c.baseActiva ? c.base : null });
+
+/** "Supera el tope" y "Debajo de la base" se calculan: cambiar montos o switches se ve al instante y no toca lo ya emitido. */
+export function estadoVisible(estado: EstadoGuardado, monto: number, { tope, base }: Limites): EstadoVisible {
+  if (estado !== "PENDIENTE" && estado !== "ERROR" && estado !== "OMITIDA") return estado;
+  if (tope !== null && monto > tope) return "SUPERA_TOPE";
+  if (base !== null && monto < base) return "DEBAJO_BASE";
+  return estado;
 }
 
 /** null = se puede facturar. emisorActivo null = el método no tiene emisor asociado. */
@@ -17,6 +26,10 @@ export function motivoNoFacturable(estado: EstadoVisible, emisorActivo: boolean 
   if (!emisorActivo) return "El emisor está inactivo";
   return null;
 }
+
+/** Patrón del automático (design D11): ciclo de largo facturar + omitir; las primeras `facturar` posiciones se emiten. */
+export const tocaFacturar = (posicion: number, facturar: number, omitir: number) => posicion % (facturar + omitir) < facturar;
+export const siguientePosicion = (posicion: number, facturar: number, omitir: number) => (posicion + 1) % (facturar + omitir);
 
 export const numeroCompleto = (ptoVta: number, numero: number) =>
   `${String(ptoVta).padStart(4, "0")}-${String(numero).padStart(8, "0")}`;
@@ -82,3 +95,24 @@ export function conMutex<T>(clave: string, fn: () => Promise<T>): Promise<T> {
   );
   return actual;
 }
+
+// ── Orden del listado (openspec tabla-estandar, design D4) ──────────────────────
+export const ORDENES_PAGO = ["fecha", "metodo", "caja", "orden", "cliente", "monto", "estado"] as const;
+export type OrdenPago = (typeof ORDENES_PAGO)[number];
+
+/** Primero lo que falta facturar, al final lo emitido. */
+const RANGO_ESTADO: Record<EstadoVisible, number> = { PENDIENTE: 0, OMITIDA: 1, DEBAJO_BASE: 2, SUPERA_TOPE: 3, EN_PROCESO: 4, ERROR: 5, EMITIDA: 6 };
+
+type PagoOrdenable = { fechaPago: string; metodoNombre: string; cajaNombre: string; ordenNombre: string; cliente: string; monto: number; estado: EstadoVisible };
+const VALOR_ORDEN: Record<OrdenPago, (p: PagoOrdenable) => string | number> = {
+  fecha: (p) => p.fechaPago, metodo: (p) => p.metodoNombre, caja: (p) => p.cajaNombre, orden: (p) => p.ordenNombre,
+  cliente: (p) => p.cliente, monto: (p) => p.monto, estado: (p) => RANGO_ESTADO[p.estado],
+};
+
+/** Orden pedido por query string; lo inválido cae en fecha descendente. */
+export function ordenPagoDe(orden: string | null, dir: string | null): { orden: OrdenPago; dir: Dir } {
+  if (!(ORDENES_PAGO as readonly string[]).includes(orden ?? "")) return { orden: "fecha", dir: "desc" };
+  return { orden: orden as OrdenPago, dir: dir === "asc" ? "asc" : "desc" };
+}
+
+export const ordenarPagos = <T extends PagoOrdenable>(filas: readonly T[], orden: OrdenPago, dir: Dir): T[] => ordenarPor(filas, VALOR_ORDEN[orden], dir);

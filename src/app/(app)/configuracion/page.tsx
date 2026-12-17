@@ -281,6 +281,7 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
 
       <Tabs defaultValue={tabInicial}>
         <Tabs.List mb={24}>
+          {me?.role === "ADMIN" && <Tabs.Tab value="facturacion">Facturación</Tabs.Tab>}
           <Tabs.Tab value="medios">Medios de pago</Tabs.Tab>
           <Tabs.Tab value="bancos">Bancos</Tabs.Tab>
           <Tabs.Tab value="descuentos">Descuentos especiales</Tabs.Tab>
@@ -288,7 +289,6 @@ export default function ConfiguracionPage({ searchParams }: { searchParams: Prom
           {me?.role === "ADMIN" && <Tabs.Tab value="tesoreria">Tesorería</Tabs.Tab>}
           {me?.role === "ADMIN" && <Tabs.Tab value="contactos">Contactos</Tabs.Tab>}
           {me?.role === "ADMIN" && <Tabs.Tab value="estilos">Estilos</Tabs.Tab>}
-          {me?.role === "ADMIN" && <Tabs.Tab value="facturacion">Facturación</Tabs.Tab>}
         </Tabs.List>
 
         {/* ── MEDIOS DE PAGO ─────────────────────────────────────────────── */}

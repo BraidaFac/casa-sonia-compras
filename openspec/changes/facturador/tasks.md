@@ -4,7 +4,7 @@
 
 - [x] 1.1 Conseguir un certificado de homologación de ARCA (servicio `wsfe`) para un CUIT de prueba y su punto de venta Web Services; verificar que el par certificado/clave firma un CMS válido (`openssl smime -sign` o el núcleo de la tarea 2.4) — hecho: certificado de homologación DN `casasoniahomo`, vence 2028-12-13
 - [ ] 1.2 Confirmar con el usuario el mapeo inicial de métodos → emisores (Vale, Maxi, Andre/Clover A, Mili/Clover M) y que cada monotributista tiene un punto de venta Web Services en ARCA; registrarlo en `design.md` (Contexto)
-- [ ] 1.3 Con autorización del usuario, probar por API `write` de `internal_note` en una orden `done` de prueba (agregar una línea y restaurar el texto original); registrar el resultado en `design.md` (Riesgos) y, si falla, acordar otro destino antes de la tarea 5.3
+- [x] 1.3 Con autorización del usuario, probar por API `write` de `internal_note` en una orden `done` de prueba (agregar una línea y restaurar el texto original); registrar el resultado en `design.md` (Riesgos) y, si falla, acordar otro destino antes de la tarea 5.3 — Hecho el 14/12/2026 en Odoo staging: la orden `done` 8588 recibió la línea `Factura C 0001-00000002 · CAE … · $82.620,00` vía `reintentarNotas()` (emisor de homologación, con `FACTURADOR_NOTA_HOMOLOGACION=1`). La nota estaba vacía, no había texto que restaurar.
 
 ## 2. Núcleo ARCA (`src/lib/afip/`)
 
@@ -18,7 +18,7 @@
 
 ## 3. Datos y configuración
 
-- [ ] 3.1 Modelos Prisma `FacturadorEmisor`, `FacturadorMetodo`, `FacturadorConfig`, `FacturadorPago`, `AfipToken` (design D10) y relaciones inversas en `Employee`; correr `pnpm db:migrate` y `pnpm db:generate` y verificar las tablas en `pnpm db:studio`
+- [x] 3.1 Modelos Prisma `FacturadorEmisor`, `FacturadorMetodo`, `FacturadorConfig`, `FacturadorPago`, `AfipToken` (design D10) y relaciones inversas en `Employee`; correr `pnpm db:migrate` y `pnpm db:generate` y verificar las tablas en `pnpm db:studio` — hecho: migración `20261212062748_facturador` aplicada en dev, sin diferencias con el schema
 - [x] 3.2 `src/lib/facturadorCifrado.ts` (AES-256-GCM con `FACTURADOR_CLAVE_CIFRADO`) y `src/lib/facturadorTokens.ts` (`AlmacenTokens` sobre Prisma); agregar las variables a `.env.example` y `docker-compose.vps.yml`; verificar el ciclo cifrar/descifrar en `scripts/afip-check.ts`
 - [x] 3.3 Validación de CUIT (dígito verificador) y de PEM (certificado parseable, clave que corresponde al certificado, fecha de vencimiento); verificar con casos válidos e inválidos en `scripts/afip-check.ts`
 - [x] 3.4 `src/lib/odooFacturador.ts`: métodos de pago activos del POS con su caja, ids de pagos facturables, lectura de pagos con orden/cliente/caja y escritura de la nota interna; verificar con `pnpm build` y una lectura real de los métodos — **pendiente: lectura real de métodos contra Odoo**
@@ -50,6 +50,28 @@
 
 - [ ] 7.1 Recorrido completo en homologación: cargar emisor, asociar un método, sincronizar, facturar a mano, activar el automático con 0 horas, esperar una corrida (en local con `FACTURADOR_CRON_EXPR="* * * * *"`) y verificar CAE en la pantalla y línea en la nota interna de la orden de prueba
 - [ ] 7.2 `pnpm lint`, `pnpm build`, `pnpm estilos:check` y `npx @fission-ai/openspec validate facturador --strict` sin errores
+
+## 8. Patrón de facturación automática (pedido del negocio, 2026-12-14)
+
+- [x] 8.1 Migración solo en localhost: estado `OMITIDA` en `FacturadorPago` y `patronFacturar` (1), `patronOmitir` (0) y `posicionPatron` (0) en `FacturadorConfig`; verificar `prisma migrate status` y que la configuración existente queda en "Todas" — hecho: migración `20261214120000_facturador_patron` creada a mano y aplicada en localhost con `db execute` + `migrate resolve` (`migrate dev` pedía reset por una migración de Tesorería de otra rama aplicada en la base); la config existente quedó 1/0
+- [x] 8.2 Reglas del patrón en `src/lib/facturadorReglas.ts` (decisión según posición, avance módulo N + M, `OMITIDA` facturable a mano, "Supera el tope" calculado también sobre `OMITIDA`) con asserts en `scripts/facturador-check.mts`: 1/0, 1/1 con 4 candidatos, 2/1 continuando entre corridas — `facturador-check OK`
+- [x] 8.3 `src/lib/facturadorProceso.ts`: aplicar el patrón a cada candidato, pasar los omitidos a `OMITIDA` y guardar la posición después de cada uno; `src/lib/facturadorEmitir.ts`: el reclamo acepta `OMITIDA`
+- [x] 8.4 Configuración (API y `ConfigFacturacion.tsx`): opciones "Todas", "Una sí, una no" y "Personalizado" con N (1–99) y M (0–99), con descripción; un cambio de N o M reinicia la posición; verificar la validación — **pendiente: verificación en el navegador**
+- [x] 8.5 Facturador: estado "Facturación omitida" en el indicador, el filtro de estado y el orden de la columna; botón Facturar habilitado; totales con los omitidos dentro de lo no emitido; verificar en el navegador — el pie de totales pasa a "No emitido (pendiente, error u omitido)" — **pendiente: verificación en el navegador**
+- [ ] 8.6 Prueba con el cron en homologación: patrón 1/1 con candidatos conocidos, comprobar cuáles se emiten y cuáles quedan omitidos, que la corrida siguiente no los toma y que uno omitido se factura con el botón
+
+## 9. Rango de montos: base y tope con switch (pedido del negocio, 2026-12-15)
+
+- [x] 9.1 Migración solo en localhost: `topeActivo` (false), `base` (500.000) y `baseActiva` (true) en `FacturadorConfig`; verificar `prisma migrate status` — hecho: `20261215120000_facturador_rango` aplicada en localhost (`db execute` + `migrate resolve`); la config existente quedó base activa 500.000 y tope apagado
+- [x] 9.2 Reglas en `src/lib/facturadorReglas.ts`: estado calculado `DEBAJO_BASE`, límites según switches, `DEBAJO_BASE` facturable a mano; asserts en `scripts/facturador-check.mts` (sin tope, sin base, bordes, ambos)
+- [x] 9.3 Proceso automático: candidatos dentro del rango activo; emisión manual y listado con los límites; filtro, orden e indicador rojo de "Debajo de la base"
+- [x] 9.4 Configuración (API y `ConfigFacturacion.tsx`): switch + monto para base y tope, validación base < tope con ambos activos
+- [ ] 9.5 Verificar en el navegador la configuración y el listado
+
+## 10. Filtro por monotributista (pedido del cliente, 2026-12-15)
+
+- [x] 10.1 Filtro múltiple "Monotributista" en el Facturador, junto al de método de pago: lo emitido se filtra por el emisor que lo emitió y lo no emitido por el emisor asociado hoy a su método
+- [ ] 10.2 Verificar en el navegador con los dos emisores de homologación
 
 ## Workflow follow-up
 

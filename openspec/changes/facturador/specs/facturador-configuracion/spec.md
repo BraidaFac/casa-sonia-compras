@@ -73,7 +73,7 @@ El bloque Métodos de pago SHALL listar los métodos de pago activos del POS de 
 - **THEN** sus pagos pendientes dejan de facturarse; los ya facturados conservan su comprobante
 
 ### Requirement: Parámetros de facturación automática
-El bloque Facturación automática SHALL permitir activar o pausar la facturación automática, fijar las horas de espera desde la fecha del pago (entero de 0 a 720, por defecto 72) y el tope de monto (por defecto 500.000). Sin configuración guardada SHALL valer: pausada, 72 horas, tope 500.000.
+El bloque Facturación automática SHALL permitir activar o pausar la facturación automática, fijar las horas de espera desde la fecha del pago (entero de 0 a 720, por defecto 72), el rango de montos y el patrón de facturación. Sin configuración guardada SHALL valer: pausada, 72 horas, base activa en 500.000, tope inactivo, patrón "Todas".
 
 #### Scenario: Pausar
 - **WHEN** el `ADMIN` pausa la facturación automática
@@ -82,6 +82,49 @@ El bloque Facturación automática SHALL permitir activar o pausar la facturaci�
 #### Scenario: Cambiar horas de espera
 - **WHEN** el `ADMIN` cambia las horas de espera a 48
 - **THEN** el proceso automático factura los pagos pendientes con fecha de pago de hace más de 48 horas
+
+### Requirement: Rango de montos
+La configuración SHALL tener una base y un tope de monto, cada uno con un switch que lo activa o desactiva. Con la base activa, el proceso automático SHALL facturar solo pagos de monto igual o mayor a la base; inactiva, no hay mínimo. Con el tope activo, ningún pago de monto mayor al tope SHALL facturarse; inactivo, no hay máximo. Un switch apagado SHALL conservar el monto. Con ambos activos SHALL exigirse base menor que tope.
+
+#### Scenario: Valores iniciales
+- **GIVEN** no hay configuración guardada
+- **THEN** la base está activa en 500.000 y el tope está inactivo
+
+#### Scenario: Sin tope
+- **GIVEN** el tope está inactivo
+- **WHEN** corre el proceso con un pago candidato de $2.000.000
+- **THEN** lo factura
+
+#### Scenario: Sin base
+- **GIVEN** la base está inactiva
+- **WHEN** corre el proceso con un pago candidato de $100
+- **THEN** lo factura
+
+#### Scenario: Base mayor o igual al tope
+- **WHEN** el `ADMIN` activa ambos con base 500.000 y tope 400.000 y guarda
+- **THEN** no se guarda y se informa que la base debe ser menor que el tope
+
+### Requirement: Patrón de facturación automática
+La configuración SHALL permitir elegir cuántos pagos factura el proceso automático y cuántos omite, en ciclo: facturar N (entero de 1 a 99) y omitir M (entero de 0 a 99). SHALL ofrecer las opciones "Todas" (1 y 0, por defecto), "Una sí, una no" (1 y 1) y "Personalizado" (N y M a elección). El ciclo SHALL continuar entre corridas y SHALL reiniciarse, empezando por facturar, cuando se cambia el patrón.
+
+#### Scenario: Todas
+- **GIVEN** el patrón es "Todas"
+- **WHEN** corre el proceso con 4 pagos candidatos (dentro del rango de montos)
+- **THEN** factura los 4
+
+#### Scenario: Una sí, una no
+- **GIVEN** el patrón es "Una sí, una no"
+- **WHEN** corre el proceso con 4 pagos candidatos, ordenados por fecha de pago
+- **THEN** factura el 1.º y el 3.º, y el 2.º y el 4.º quedan en "Facturación omitida"
+
+#### Scenario: El ciclo sigue entre corridas
+- **GIVEN** el patrón es facturar 2 y omitir 1, y la corrida anterior terminó después de facturar el primero del ciclo
+- **WHEN** corre el proceso
+- **THEN** su primer candidato se factura (segundo del ciclo) y el siguiente se omite
+
+#### Scenario: Cambiar el patrón
+- **WHEN** el `ADMIN` cambia el patrón y guarda
+- **THEN** la próxima corrida empieza el ciclo nuevo por facturar
 
 ### Requirement: Fecha de inicio de facturación
 La configuración SHALL incluir una fecha de inicio obligatoria para activar la facturación automática. Los pagos con fecha anterior a ella no SHALL ser facturables, para que activar el Facturador no emita facturas por el historial completo del POS.

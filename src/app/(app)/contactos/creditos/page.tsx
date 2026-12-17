@@ -7,17 +7,16 @@ import { notifications } from "@mantine/notifications";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeader } from "@/components/ui/Base";
+import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { PestanasContactos } from "@/components/contactos/PestanasContactos";
 import {
   fecha,
   NUM,
-  ordenar,
   pesos,
   SECTION,
   TD,
   TH,
   TH_NUM,
-  ThOrden,
 } from "@/components/contactos/comunes";
 import {
   api,
@@ -174,88 +173,30 @@ function Detalle({
   );
 }
 
-const COLS_CUENTAS: {
-  col: keyof CuentaPrevia;
-  label: string;
-  num?: boolean;
-}[] = [
-  { col: "contacto", label: "Contacto" },
-  { col: "credito", label: "Crédito", num: true },
-  { col: "deuda", label: "Deuda en facturas", num: true },
-  { col: "aplicar", label: "A aplicar", num: true },
+const COLS_CUENTAS: Columna<CuentaPrevia>[] = [
+  { id: "contacto", titulo: "Contacto", valor: (c) => c.contacto, render: (c) => <Link href={`/contactos/${c.partnerId}`}>{c.contacto}</Link>, className: css.nombre },
+  { id: "credito", titulo: "Crédito", valor: (c) => c.credito, numero: true, render: (c) => pesos(c.credito) },
+  { id: "deuda", titulo: "Deuda en facturas", valor: (c) => c.deuda, numero: true, render: (c) => pesos(c.deuda) },
+  { id: "aplicar", titulo: "A aplicar", valor: (c) => c.aplicar, numero: true, render: (c) => pesos(c.aplicar) },
 ];
 
 function Cuentas({ cuentas }: { cuentas: CuentaPrevia[] }) {
-  const [abierta, setAbierta] = useState<number | null>(null);
-  const [orden, setOrden] = useState<{
-    col: keyof CuentaPrevia;
-    dir: "asc" | "desc";
-  }>({ col: "contacto", dir: "asc" });
-  const onOrden = (col: string) =>
-    setOrden((o) => ({
-      col: col as keyof CuentaPrevia,
-      dir: o.col === col && o.dir === "asc" ? "desc" : "asc",
-    }));
   return (
-    <div className={css.tabla}>
-      <table className={css.table}>
-        <thead>
-          <tr className={css.fila}>
-            <th className={TH} />
-            {COLS_CUENTAS.map((c) => (
-              <ThOrden
-                key={c.col}
-                col={c.col}
-                label={c.label}
-                num={c.num}
-                orden={orden.col}
-                dir={orden.dir}
-                onOrden={onOrden}
-              />
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {ordenar(cuentas, orden.col, orden.dir).map((c) => (
-            <Fragment key={c.partnerId}>
-              <tr className={css.fila}>
-                <td className={[TD, css.check].join(" ")}>
-                  <Detalle
-                    abierto={abierta === c.partnerId}
-                    onClick={() =>
-                      setAbierta(abierta === c.partnerId ? null : c.partnerId)
-                    }
-                  />
-                </td>
-                <td className={[TD, css.nombre].join(" ")}>
-                  <Link href={`/contactos/${c.partnerId}`}>{c.contacto}</Link>
-                </td>
-                <td className={NUM}>{pesos(c.credito)}</td>
-                <td className={NUM}>{pesos(c.deuda)}</td>
-                <td className={NUM}>{pesos(c.aplicar)}</td>
-              </tr>
-              {abierta === c.partnerId && (
-                <tr className={css.fila}>
-                  <td colSpan={5} className={css.detalle}>
-                    {c.aplicaciones.map((a) => (
-                      <Text
-                        key={`${a.creditoLineId}-${a.deudaLineId}`}
-                        size="xs"
-                        c="dimmed"
-                      >
-                        <span className={css.doc}>{a.creditoComprobante}</span>{" "}
-                        → <span className={css.doc}>{a.deudaComprobante}</span>{" "}
-                        (vence {fecha(a.vencimiento)}) · {pesos(a.importe)}
-                      </Text>
-                    ))}
-                  </td>
-                </tr>
-              )}
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <TablaDatos
+      filas={cuentas}
+      columnas={COLS_CUENTAS}
+      claveFila={(c) => c.partnerId}
+      vacio="No hay créditos para aplicar"
+      ordenInicial={{ id: "contacto", dir: "asc" }}
+      detalle={(c) =>
+        c.aplicaciones.map((a) => (
+          <Text key={`${a.creditoLineId}-${a.deudaLineId}`} size="xs" c="dimmed">
+            <span className={css.doc}>{a.creditoComprobante}</span> → <span className={css.doc}>{a.deudaComprobante}</span>{" "}
+            (vence {fecha(a.vencimiento)}) · {pesos(a.importe)}
+          </Text>
+        ))
+      }
+    />
   );
 }
 

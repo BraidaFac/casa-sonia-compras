@@ -11,8 +11,8 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 
 const qs = (f: FiltrosFacturador) =>
   new URLSearchParams({
-    metodos: f.metodos.join(","), cajas: f.cajas.join("|"), desde: f.desde, hasta: f.hasta,
-    estado: f.estado, vista: f.vista, pagina: String(f.pagina),
+    emisores: f.emisores.join(","), metodos: f.metodos.join(","), cajas: f.cajas.join("|"), desde: f.desde, hasta: f.hasta,
+    estado: f.estado, vista: f.vista, pagina: String(f.pagina), porPagina: String(f.porPagina), orden: f.orden, dir: f.dir,
   }).toString();
 
 export function useFacturadorPagos(f: FiltrosFacturador, enabled: boolean) {

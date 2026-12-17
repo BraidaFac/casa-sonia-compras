@@ -1,31 +1,50 @@
 "use client";
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Badge, Button, Checkbox, Group, Select, Text } from "@mantine/core";
-import { ChevronDown, ChevronRight, Link2, Printer } from "lucide-react";
+import { Link2, Printer } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useArticulos, useContactoResumen } from "@/hooks/useContactos";
 import type { Cuota, Movimiento, TipoMov } from "@/lib/contactosResumen";
 import { htmlResumenCuenta, TIPO_LABEL } from "@/lib/htmlResumenCuenta";
 import { hoyAR } from "@/lib/tesoreria";
-import { fecha, H2, NUM, ordenar, pesos, SECTION, TD, TH, ThOrden } from "@/components/contactos/comunes";
+import { fecha, H2, NUM, pesos, SECTION, TD } from "@/components/contactos/comunes";
+import { TablaDatos, type Columna, type Orden } from "@/components/ui/TablaDatos";
+import { ordenarPor } from "@/lib/ordenTabla";
 import { PeriodoSelector, periodoInicial, textoPeriodo, type Periodo } from "@/components/contactos/PeriodoSelector";
 import css from "./ResumenCuenta.module.css";
 
 // Método de pago, diario, cuenta, F. factura y conciliación van al detalle desplegable.
-const COLS: { col: keyof Movimiento; label: string; num?: boolean; sinOrden?: boolean }[] = [
-  { col: "fecha", label: "Fecha" },
-  { col: "tipo", label: "Tipo" },
-  { col: "comprobante", label: "Comprobante" },
-  { col: "cuotas", label: "Cuotas", sinOrden: true },
-  { col: "sucursal", label: "Sucursal" },
-  { col: "fechaLimite", label: "Vence" },
-  { col: "debe", label: "Debe", num: true },
-  { col: "haber", label: "Haber", num: true },
-  { col: "saldo", label: "Saldo", num: true },
-];
-
 const TIPO_COLOR: Record<TipoMov, string> = { FACTURA: "blue", NC: "grape", INTERES: "orange", PAGO: "green", SALDO_INICIAL: "gray", OTRO: "gray" };
 const hayPendiente = (n: number) => Math.abs(n) > 0.005;
+
+// Método de pago, diario, cuenta, F. factura y conciliación van al detalle desplegable.
+const COLS: Columna<Movimiento>[] = [
+  { id: "fecha", titulo: "Fecha", valor: (m) => m.fecha, render: (m) => fecha(m.fecha), className: css.mono },
+  {
+    id: "tipo",
+    titulo: "Tipo",
+    valor: (m) => TIPO_LABEL[m.tipo],
+    render: (m) => (
+      <Group gap={4} wrap="nowrap">
+        <Badge size="sm" variant="light" color={TIPO_COLOR[m.tipo]}>{TIPO_LABEL[m.tipo]}</Badge>
+        {m.oculto && <Badge size="sm" variant="outline" color="gray">{m.oculto === "ANULADO" ? "Anulado" : "Compensación"}</Badge>}
+      </Group>
+    ),
+  },
+  { id: "comprobante", titulo: "Comprobante", valor: (m) => m.comprobante, render: (m) => m.comprobante, className: css.comprobante },
+  { id: "cuotas", titulo: "Cuotas", valor: (m) => m.cuotas.length || null, numero: true, render: (m) => (m.cuotas.length > 0 ? `${m.cuotas.length} cuotas` : "—"), className: css.tenue },
+  { id: "sucursal", titulo: "Sucursal", valor: (m) => m.sucursal, render: (m) => m.sucursal || "—" },
+  {
+    id: "fechaLimite",
+    titulo: "Vence",
+    valor: (m) => m.fechaLimite,
+    render: (m) => <span data-vencido={(!!m.fechaLimite && m.fechaLimite < hoyAR() && hayPendiente(m.pendiente)) || undefined}>{fecha(m.fechaLimite)}</span>,
+    className: css.vence,
+  },
+  { id: "debe", titulo: "Debe", valor: (m) => m.debe || null, numero: true, render: (m) => (m.debe ? pesos(m.debe) : "") },
+  { id: "haber", titulo: "Haber", valor: (m) => m.haber || null, numero: true, render: (m) => (m.haber ? pesos(m.haber) : ""), className: css.haber },
+  { id: "saldo", titulo: "Saldo", valor: (m) => m.saldo, numero: true, render: (m) => pesos(m.saldo), className: css.td1 },
+];
 
 export function ResumenCuenta({ partnerId, contacto, documento }: { partnerId: number; contacto: string; documento: string }) {
   const [periodo, setPeriodo] = useState<Periodo>(() => periodoInicial(hoyAR()));
@@ -34,8 +53,7 @@ export function ResumenCuenta({ partnerId, contacto, documento }: { partnerId: n
   const [tipo, setTipo] = useState<string | null>(null);
   const [pendientes, setPendientes] = useState(false);
   const [anulados, setAnulados] = useState(false);
-  const [orden, setOrden] = useState<{ col: keyof Movimiento; dir: "asc" | "desc" }>({ col: "fecha", dir: "asc" });
-  const [abiertos, setAbiertos] = useState<Set<number>>(new Set());
+  const [orden, setOrden] = useState<Orden>({ id: "fecha", dir: "asc" });
   const [bloqueado, setBloqueado] = useState(false);
 
   const sucursales = useMemo(() => [...new Set((data?.movimientos ?? []).map((m) => m.sucursal).filter(Boolean))].sort(), [data]);
@@ -47,12 +65,12 @@ export function ResumenCuenta({ partnerId, contacto, documento }: { partnerId: n
         (!tipo || m.tipo === tipo) &&
         (!pendientes || Math.abs(m.pendiente) > 0.005),
     );
-    // "fecha" asc = orden contable (el del saldo acumulado)
-    return orden.col === "fecha" && orden.dir === "asc" ? xs : ordenar(xs, orden.col, orden.dir);
+    // "fecha" asc = orden contable (el del saldo acumulado): se deja tal cual llega. Por eso la tabla va en modo controlado.
+    if (orden.id === "fecha" && orden.dir === "asc") return xs;
+    const col = COLS.find((c) => c.id === orden.id);
+    return col?.valor ? ordenarPor(xs, col.valor, orden.dir) : xs;
   }, [data, anulados, sucursal, tipo, pendientes, orden]);
 
-  const onOrden = (col: string) => setOrden((o) => ({ col: col as keyof Movimiento, dir: o.col === col && o.dir === "asc" ? "desc" : "asc" }));
-  const alternar = (id: number) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   function imprimir() {
     if (!data) return;
@@ -107,69 +125,25 @@ export function ResumenCuenta({ partnerId, contacto, documento }: { partnerId: n
             <div className={css.kpi}><span className={css.kpiLabel}>Por vencer</span><span className={css.kpiValor}>{pesos(data.totales.porVencer)}</span></div>
           </div>
           <div className={css.div1} style={{ opacity: isFetching ? 0.6 : 1 }}>
-            <table className={css.table1}>
-              <thead className={css.thead}>
-                <tr>
-                  <th className={css.th1} aria-label="Desplegar" />
-                  {COLS.map((c) =>
-                    c.sinOrden ? (
-                      <th key={c.col} className={TH}>{c.label}</th>
-                    ) : (
-                      <ThOrden key={c.col} col={c.col} label={c.label} num={c.num} orden={orden.col} dir={orden.dir} onOrden={onOrden} />
-                    ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
+            <TablaDatos
+              filas={visibles}
+              columnas={COLS}
+              claveFila={(m) => m.moveId}
+              vacio="Sin movimientos en el período"
+              orden={orden}
+              onOrden={setOrden}
+              atributosFila={(m) => ({ "data-oculto": !!m.oculto || undefined })}
+              detalle={(m) => (m.cuotas.length > 0 || m.tipo === "FACTURA" || m.tipo === "NC" || m.aplicadoA.length > 0 ? <Detalle partnerId={partnerId} m={m} /> : null)}
+              antes={
                 <tr className={css.tr2}>
                   <td />
-                  <td colSpan={COLS.length - 1} className={[TD, css.td1].filter(Boolean).join(" ")} >Saldo anterior al {fecha(data.desde)}</td>
-                  <td className={[NUM, css.td1].filter(Boolean).join(" ")} >{pesos(data.saldoAnterior)}</td>
+                  <td colSpan={COLS.length - 1} className={[TD, css.td1].join(" ")}>Saldo anterior al {fecha(data.desde)}</td>
+                  <td className={[NUM, css.td1].join(" ")}>{pesos(data.saldoAnterior)}</td>
                 </tr>
-                {visibles.length === 0 && (
-                  <tr><td colSpan={COLS.length + 1} className={[TD, css.td2].filter(Boolean).join(" ")} >Sin movimientos en el período</td></tr>
-                )}
-                {visibles.map((m) => {
-                  const desplegable = m.cuotas.length > 0 || m.tipo === "FACTURA" || m.tipo === "NC" || m.aplicadoA.length > 0;
-                  const abierto = abiertos.has(m.moveId);
-                  return (
-                    <Fragment key={m.moveId}>
-                      <tr className={css.tr1} style={{ opacity: m.oculto ? 0.55 : 1 }}>
-                        <td className={[TD, css.td3].filter(Boolean).join(" ")} >
-                          {desplegable && (
-                            <button type="button" onClick={() => alternar(m.moveId)} aria-expanded={abierto} aria-label={`Detalle de ${m.comprobante}`} className={css.button1}>
-                              {abierto ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                            </button>
-                          )}
-                        </td>
-                        <td className={[TD, css.td5].join(" ")}>{fecha(m.fecha)}</td>
-                        <td className={TD}>
-                          <Group gap={4} wrap="nowrap">
-                            <Badge size="sm" variant="light" color={TIPO_COLOR[m.tipo]}>{TIPO_LABEL[m.tipo]}</Badge>
-                            {m.oculto && <Badge size="sm" variant="outline" color="gray">{m.oculto === "ANULADO" ? "Anulado" : "Compensación"}</Badge>}
-                          </Group>
-                        </td>
-                        <td className={[TD, css.comprobante].join(" ")}>{m.comprobante}</td>
-                        <td className={[TD, css.tenue].join(" ")}>{m.cuotas.length > 0 ? `${m.cuotas.length} cuotas` : "—"}</td>
-                        <td className={TD}>{m.sucursal || "—"}</td>
-                        <td className={[TD, css.td5].join(" ")} data-vencido={(!!m.fechaLimite && m.fechaLimite < hoyAR() && hayPendiente(m.pendiente)) || undefined}>{fecha(m.fechaLimite)}</td>
-                        <td className={NUM}>{m.debe ? pesos(m.debe) : ""}</td>
-                        <td className={[NUM, css.haber].join(" ")}>{m.haber ? pesos(m.haber) : ""}</td>
-                        <td className={[NUM, css.td1].filter(Boolean).join(" ")} >{pesos(m.saldo)}</td>
-                      </tr>
-                      {abierto && (
-                        <tr className={css.tr1}>
-                          <td />
-                          <td colSpan={COLS.length} className={[TD, css.td6].filter(Boolean).join(" ")} >
-                            <Detalle partnerId={partnerId} m={m} />
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+              }
+              anchoMinimo={960}
+              className={css.tabla}
+            />
           </div>
         </>
       )}

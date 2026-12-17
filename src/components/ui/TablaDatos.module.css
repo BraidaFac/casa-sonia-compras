@@ -1,0 +1,105 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  min-width: var(--tabla-ancho-minimo, 0);
+  border-collapse: collapse;
+  font-size: calc(var(--cs-tam-texto) - 1px);
+  font-family: var(--cs-texto-fuente);
+}
+
+.tabla > thead > tr,
+.tabla > tbody > tr {
+  border-bottom: 1px solid var(--cs-borde);
+}
+
+.th {
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--cs-texto-atenuado);
+  font-weight: 500;
+  font-size: var(--cs-tam-etiqueta);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.thNum.thNum {
+  text-align: right;
+}
+
+.activo.activo {
+  color: var(--cs-acento);
+}
+
+.ordenar {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.ordenar:hover {
+  color: var(--cs-texto);
+}
+
+.ordenar:focus-visible {
+  outline: 2px solid var(--cs-acento);
+  outline-offset: 2px;
+}
+
+.td {
+  padding: 10px 12px;
+  color: var(--cs-texto);
+  vertical-align: middle;
+}
+
+.num.num {
+  text-align: right;
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+  white-space: nowrap;
+}
+
+.clickeable {
+  cursor: pointer;
+}
+
+.thDesplegar,
+.tdDesplegar {
+  width: 32px;
+  padding-right: 0;
+}
+
+.desplegar {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  color: var(--cs-texto-atenuado);
+}
+
+.desplegar:focus-visible {
+  outline: 2px solid var(--cs-acento);
+}
+
+.filaDetalle {
+  background: var(--cs-superficie-2);
+}
+
+.vacio {
+  text-align: center;
+  padding: 64px 24px;
+  font-size: var(--cs-tam-texto);
+  color: var(--cs-texto-atenuado);
+  border: 1px dashed var(--cs-borde);
+  border-radius: var(--cs-radio-medio);
+}
+
+.vacioFila.vacioFila {
+  text-align: center;
+  padding: 32px 12px;
+  color: var(--cs-texto-atenuado);
+}
