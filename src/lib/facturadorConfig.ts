@@ -4,14 +4,17 @@ import { cifrar, descifrar } from "@/lib/facturadorCifrado";
 import { diaAR, inicioDiaAR } from "@/lib/facturadorReglas";
 import type { FacturadorEmisor } from "../../prisma/generated/client";
 
-export type ConfigFacturador = { activo: boolean; horasEspera: number; tope: number; fechaInicio: string | null };
+export type ConfigFacturador = {
+  activo: boolean; horasEspera: number; tope: number; topeActivo: boolean; base: number; baseActiva: boolean;
+  fechaInicio: string | null; patronFacturar: number; patronOmitir: number;
+};
 
-export const CONFIG_POR_DEFECTO: ConfigFacturador = { activo: false, horasEspera: 72, tope: 500_000, fechaInicio: null };
+export const CONFIG_POR_DEFECTO: ConfigFacturador = { activo: false, horasEspera: 72, tope: 500_000, topeActivo: false, base: 500_000, baseActiva: true, fechaInicio: null, patronFacturar: 1, patronOmitir: 0 };
 
 export async function cargarConfigFacturador(): Promise<ConfigFacturador> {
   const c = await prisma.facturadorConfig.findUnique({ where: { id: 1 } });
   if (!c) return CONFIG_POR_DEFECTO;
-  return { activo: c.activo, horasEspera: c.horasEspera, tope: Number(c.tope), fechaInicio: c.fechaInicio ? diaAR(c.fechaInicio) : null };
+  return { activo: c.activo, horasEspera: c.horasEspera, tope: Number(c.tope), topeActivo: c.topeActivo, base: Number(c.base), baseActiva: c.baseActiva, fechaInicio: c.fechaInicio ? diaAR(c.fechaInicio) : null, patronFacturar: c.patronFacturar, patronOmitir: c.patronOmitir };
 }
 
 /** Valida y guarda. Devuelve el error para el usuario o null. */
@@ -20,12 +23,27 @@ export async function guardarConfigFacturador(b: Partial<ConfigFacturador>, empl
   const tope = Number(b.tope);
   const fecha = b.fechaInicio || null;
   if (!Number.isInteger(horas) || horas < 0 || horas > 720) return "Las horas de espera deben ser un número entero entre 0 y 720";
+  const base = Number(b.base);
+  const topeActivo = b.topeActivo === true;
+  const baseActiva = b.baseActiva === true;
   if (!(tope > 0)) return "El tope debe ser mayor a cero";
+  if (!(base > 0)) return "La base debe ser mayor a cero";
+  if (topeActivo && baseActiva && base >= tope) return "La base debe ser menor que el tope";
   if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return "Fecha de inicio inválida";
   // Ida y vuelta: rechaza fechas inexistentes (2026-13-45) y fechas que el parser corre (2026-02-30).
   if (fecha && (isNaN(inicioDiaAR(fecha).getTime()) || diaAR(inicioDiaAR(fecha)) !== fecha)) return "Fecha de inicio inválida";
   if (b.activo === true && !fecha) return "Para activar la facturación automática hay que fijar la fecha de inicio";
-  const datos = { activo: b.activo === true, horasEspera: horas, tope, fechaInicio: fecha ? inicioDiaAR(fecha) : null };
+  const facturar = Number(b.patronFacturar ?? 1);
+  const omitir = Number(b.patronOmitir ?? 0);
+  if (!Number.isInteger(facturar) || facturar < 1 || facturar > 99) return "La cantidad a facturar debe ser un número entero entre 1 y 99";
+  if (!Number.isInteger(omitir) || omitir < 0 || omitir > 99) return "La cantidad a omitir debe ser un número entero entre 0 y 99";
+  const actual = await prisma.facturadorConfig.findUnique({ where: { id: 1 }, select: { patronFacturar: true, patronOmitir: true } });
+  // Cambiar el patrón reinicia el ciclo: el patrón nuevo empieza por facturar (design D11).
+  const cambioPatron = !actual || actual.patronFacturar !== facturar || actual.patronOmitir !== omitir;
+  const datos = {
+    activo: b.activo === true, horasEspera: horas, tope, topeActivo, base, baseActiva, fechaInicio: fecha ? inicioDiaAR(fecha) : null,
+    patronFacturar: facturar, patronOmitir: omitir, ...(cambioPatron && { posicionPatron: 0 }),
+  };
   await prisma.facturadorConfig.upsert({ where: { id: 1 }, create: { id: 1, ...datos, creadoPorId: empleadoId }, update: datos });
   return null;
 }

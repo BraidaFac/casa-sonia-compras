@@ -18,7 +18,11 @@ La sección Facturador SHALL listar los pagos facturables con: fecha del pago, m
 - **THEN** la fila muestra $60.000 como monto, no el total de la orden
 
 ### Requirement: Filtros
-El Facturador SHALL permitir filtrar por método de pago (uno o varios), caja del POS (una o varias), rango de fechas desde y hasta, y estado. Los filtros SHALL aplicarse juntos.
+El Facturador SHALL permitir filtrar por monotributista (uno o varios; lo emitido por el emisor que lo emitió y lo no emitido por el emisor asociado a su método), método de pago (uno o varios), caja del POS (una o varias), rango de fechas desde y hasta, y estado (incluido "Facturación omitida"). Los filtros SHALL aplicarse juntos.
+
+#### Scenario: Filtrar por monotributista
+- **WHEN** el `ADMIN` elige un monotributista
+- **THEN** ve las facturas que emitió y los pagos no emitidos de los métodos asociados a él
 
 #### Scenario: Filtrar por caja y estado
 - **WHEN** el `ADMIN` elige caja "Casa Sonia Ruta" y estado "Pendiente"
@@ -32,7 +36,7 @@ El Facturador SHALL permitir ver la tabla por día (una fila por pago), por mes 
 - **THEN** cada fila es un mes con cantidad de pagos, monto emitido y monto no emitido
 
 ### Requirement: Indicador de estado
-Cada pago SHALL mostrar su estado ARCA en verde cuando está Emitida (con número y CAE a la vista) y en rojo en cualquier otro estado. Los pagos en "Supera el tope" SHALL destacarse en rojo en toda la fila. Los pagos en Error SHALL mostrar el mensaje de ARCA.
+Cada pago SHALL mostrar su estado ARCA en verde cuando está Emitida (con número y CAE a la vista) y en rojo en cualquier otro estado. Los pagos en "Supera el tope" o "Debajo de la base" SHALL destacarse en rojo en toda la fila. Los pagos en Error SHALL mostrar el mensaje de ARCA. Los pagos omitidos por el patrón SHALL mostrar la leyenda "Facturación omitida".
 
 #### Scenario: Pago emitido
 - **WHEN** un pago está Emitida
@@ -42,8 +46,16 @@ Cada pago SHALL mostrar su estado ARCA en verde cuando está Emitida (con númer
 - **WHEN** un pago supera el tope
 - **THEN** la fila se ve en rojo con la leyenda "Supera el tope"
 
+#### Scenario: Pago debajo de la base
+- **WHEN** un pago está debajo de la base activa
+- **THEN** la fila se ve en rojo con la leyenda "Debajo de la base"
+
+#### Scenario: Pago omitido
+- **WHEN** el patrón omitió un pago
+- **THEN** el indicador es rojo con la leyenda "Facturación omitida"
+
 ### Requirement: Botón Facturar
-Cada fila SHALL tener un botón "Facturar" habilitado solo cuando el pago está Pendiente o en Error y su emisor está activo. SHALL estar deshabilitado cuando está Emitida, En proceso, Supera el tope o su emisor está inactivo, con un texto que explique el motivo.
+Cada fila SHALL tener un botón "Facturar" habilitado solo cuando el pago está Pendiente, Debajo de la base, en Error o en Facturación omitida y su emisor está activo. SHALL estar deshabilitado cuando está Emitida, En proceso, Supera el tope o su emisor está inactivo, con un texto que explique el motivo.
 
 #### Scenario: Botón en pago emitido
 - **WHEN** el pago está Emitida
@@ -58,7 +70,7 @@ Cada fila SHALL tener un botón "Facturar" habilitado solo cuando el pago está 
 - **THEN** el botón muestra que está procesando, y al terminar la fila pasa a Emitida o a Error con la notificación correspondiente
 
 ### Requirement: Totales de lo filtrado
-Debajo de la tabla el Facturador SHALL mostrar, para el conjunto filtrado completo, la cantidad de pagos y el monto total, desglosados en emitido, pendiente (incluye Error) y supera el tope.
+Debajo de la tabla el Facturador SHALL mostrar, para el conjunto filtrado completo, la cantidad de pagos y el monto total, desglosados en emitido, no emitido (pendiente, error, omitido o debajo de la base) y supera el tope.
 
 #### Scenario: Totales con filtro
 - **WHEN** el `ADMIN` filtra por el método "MP Maxi - Centro" en noviembre

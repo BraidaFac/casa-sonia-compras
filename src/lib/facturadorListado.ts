@@ -3,14 +3,14 @@
 import { prisma } from "@/lib/prisma";
 import { cargarConfigFacturador } from "@/lib/facturadorConfig";
 import {
-  agrupar, diaAR, estadoVisible, inicioDiaAR, motivoNoFacturable, numeroCompleto, totales,
-  type EstadoVisible, type Periodo, type Totales, type Vista,
+  agrupar, diaAR, estadoVisible, inicioDiaAR, limitesDe, motivoNoFacturable, numeroCompleto, ordenarPagos, ordenPagoDe, totales,
+  type EstadoVisible, type OrdenPago, type Periodo, type Totales, type Vista,
 } from "@/lib/facturadorReglas";
 
-const POR_PAGINA = 100;
-const ESTADOS: EstadoVisible[] = ["PENDIENTE", "SUPERA_TOPE", "EN_PROCESO", "EMITIDA", "ERROR"];
+const TAMANIOS = [25, 50, 100];
+const ESTADOS: EstadoVisible[] = ["PENDIENTE", "OMITIDA", "DEBAJO_BASE", "SUPERA_TOPE", "EN_PROCESO", "EMITIDA", "ERROR"];
 
-export type FiltrosFacturador = { metodos: number[]; cajas: string[]; desde: string; hasta: string; estado: EstadoVisible | ""; vista: Vista; pagina: number };
+export type FiltrosFacturador = { emisores: number[]; metodos: number[]; cajas: string[]; desde: string; hasta: string; estado: EstadoVisible | ""; vista: Vista; pagina: number; porPagina: number; orden: OrdenPago; dir: "asc" | "desc" };
 
 export type PagoFila = {
   id: number; fechaPago: string; metodoNombre: string; cajaNombre: string; ordenNombre: string; cliente: string; monto: number;
@@ -20,7 +20,7 @@ export type PagoFila = {
 export type RespuestaListado = {
   filas: PagoFila[]; periodos: Periodo[]; paginas: number; totales: Totales;
   automatico: { activo: boolean; horasEspera: number }; sinFechaInicio: boolean;
-  opciones: { metodos: { id: number; nombre: string }[]; cajas: string[] };
+  opciones: { emisores: { id: number; nombre: string }[]; metodos: { id: number; nombre: string }[]; cajas: string[] };
 };
 
 // Ida y vuelta: rechaza 2026-13-45 y 2026-02-30 (isNaN primero: diaAR lanza con Invalid Date).
@@ -34,22 +34,34 @@ export function filtrosDe(sp: URLSearchParams): FiltrosFacturador {
   const hoy = diaAR(new Date());
   const estado = sp.get("estado") as EstadoVisible;
   const vista = sp.get("vista");
+  const ids = (clave: string) => (sp.get(clave) ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0);
   return {
-    metodos: (sp.get("metodos") ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0),
+    emisores: ids("emisores"),
+    metodos: ids("metodos"),
     cajas: (sp.get("cajas") ?? "").split("|").filter(Boolean),
     desde: esFecha(sp.get("desde")) ? sp.get("desde")! : `${hoy.slice(0, 7)}-01`,
     hasta: esFecha(sp.get("hasta")) ? sp.get("hasta")! : hoy,
     estado: ESTADOS.includes(estado) ? estado : "",
     vista: vista === "mes" || vista === "anio" ? vista : "dia",
     pagina: Number.isInteger(Number(sp.get("pagina"))) && Number(sp.get("pagina")) > 0 ? Number(sp.get("pagina")) : 1,
+    porPagina: TAMANIOS.includes(Number(sp.get("porPagina"))) ? Number(sp.get("porPagina")) : 25,
+    ...ordenPagoDe(sp.get("orden"), sp.get("dir")),
   };
 }
 
 export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListado> {
-  const [cfg, asociados] = await Promise.all([
+  const [cfg, asociados, emisores] = await Promise.all([
     cargarConfigFacturador(),
     prisma.facturadorMetodo.findMany({ include: { emisor: { select: { activo: true } } } }),
+    prisma.facturadorEmisor.findMany({ select: { id: true, razonSocial: true } }),
   ]);
+  // Monotributista: lo emitido, por quien lo emitió; lo demás, por el emisor asociado hoy a su método.
+  const porEmisor = f.emisores.length
+    ? [{ OR: [
+        { estado: "EMITIDA" as const, emisorId: { in: f.emisores } },
+        { estado: { not: "EMITIDA" as const }, odooMetodoId: { in: asociados.filter((m) => f.emisores.includes(m.emisorId)).map((m) => m.odooMetodoId) } },
+      ] }]
+    : [];
   const activoDe = new Map(asociados.map((m) => [m.odooMetodoId, m.emisor.activo]));
   const hastaExcl = new Date(inicioDiaAR(f.hasta).getTime() + 86_400_000);
 
@@ -58,6 +70,7 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
       fechaPago: { gte: inicioDiaAR(f.desde), lt: hastaExcl },
       ...(f.metodos.length ? { odooMetodoId: { in: f.metodos } } : {}),
       ...(f.cajas.length ? { cajaNombre: { in: f.cajas } } : {}),
+      AND: porEmisor,
       // Visibles: lo emitido siempre; lo demás, solo si el método sigue asociado y es desde la fecha de inicio.
       OR: [
         { estado: "EMITIDA" },
@@ -70,9 +83,10 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
     orderBy: { fechaPago: "desc" },
   });
 
+  const limites = limitesDe(cfg);
   const todas: PagoFila[] = filas.map((p) => {
     const monto = Number(p.monto);
-    const estado = estadoVisible(p.estado, monto, cfg.tope);
+    const estado = estadoVisible(p.estado, monto, limites);
     return {
       id: p.id, fechaPago: p.fechaPago.toISOString(), metodoNombre: p.metodoNombre, cajaNombre: p.cajaNombre,
       ordenNombre: p.ordenNombre, cliente: p.cliente, monto, estado,
@@ -81,17 +95,19 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
       motivo: motivoNoFacturable(estado, activoDe.has(p.odooMetodoId) ? activoDe.get(p.odooMetodoId)! : null),
     };
   });
-  const filtradas = f.estado ? todas.filter((p) => p.estado === f.estado) : todas;
+  // Se ordena antes de paginar: el orden abarca todo el filtro, no solo la página.
+  const filtradas = ordenarPagos(f.estado ? todas.filter((p) => p.estado === f.estado) : todas, f.orden, f.dir);
   const base = filtradas.map((p) => ({ monto: p.monto, estado: p.estado, fechaPago: new Date(p.fechaPago) }));
 
   return {
-    filas: f.vista === "dia" ? filtradas.slice((f.pagina - 1) * POR_PAGINA, f.pagina * POR_PAGINA) : [],
+    filas: f.vista === "dia" ? filtradas.slice((f.pagina - 1) * f.porPagina, f.pagina * f.porPagina) : [],
     periodos: f.vista === "dia" ? [] : agrupar(base, f.vista),
-    paginas: Math.max(1, Math.ceil(filtradas.length / POR_PAGINA)),
+    paginas: Math.max(1, Math.ceil(filtradas.length / f.porPagina)),
     totales: totales(base),
     automatico: { activo: cfg.activo, horasEspera: cfg.horasEspera },
     sinFechaInicio: !cfg.fechaInicio,
     opciones: {
+      emisores: emisores.map((e) => ({ id: e.id, nombre: e.razonSocial })).sort((a, b) => a.nombre.localeCompare(b.nombre)),
       metodos: asociados.map((m) => ({ id: m.odooMetodoId, nombre: m.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre)),
       cajas: [...new Set(asociados.flatMap((m) => m.cajaNombre.split(", ")).filter(Boolean))].sort(),
     },

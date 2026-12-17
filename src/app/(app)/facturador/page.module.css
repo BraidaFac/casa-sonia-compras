@@ -1,24 +1,21 @@
-.aviso {
-  margin-bottom: 16px;
+.pagina {
+  padding: 24px 24px 80px;
 }
 
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.tabla tr[data-rojo] td {
-  background: color-mix(in srgb, var(--cs-error) 14%, transparent);
-  color: var(--cs-error);
-}
-
-.num {
-  text-align: right;
-  font-family: var(--cs-numeros-fuente);
+.atenuado.atenuado {
+  color: var(--cs-texto-atenuado);
   white-space: nowrap;
+}
+
+.mono.mono {
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+}
+
+/* Fila "Supera el tope": TablaDatos le pone data-rojo vía atributosFila. */
+.tabla tr[data-rojo] td {
+  background: color-mix(in srgb, var(--cs-error) 12%, transparent);
+  color: var(--cs-error);
 }
 
 .estado {
@@ -32,15 +29,11 @@
   max-width: 280px;
 }
 
-.totales {
+.totales.totales {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-top: 16px;
-  padding: 12px 16px;
-  background: var(--cs-superficie);
-  border: 1px solid var(--cs-borde);
-  border-radius: var(--cs-radio-medio);
 }
 
 .total {
@@ -58,14 +51,13 @@
 
 .totalEtiqueta {
   font-size: var(--cs-tam-etiqueta);
+  color: var(--cs-texto-atenuado);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 @media (max-width: 639px) {
-  .filtros > * {
-    flex: 1 1 100%;
-  }
-
-  .totales {
+  .totales.totales {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

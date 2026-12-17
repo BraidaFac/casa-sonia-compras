@@ -31,10 +31,10 @@ Una tabla local `FacturadorPago` guarda una fila por pago facturable de Odoo, co
 - **Alternativa descartada:** cursor por id máximo. Al asociar un método nuevo, sus pagos viejos quedarían afuera.
 
 ### 2. Estado derivado vs. guardado
-Se guardan `PENDIENTE | EN_PROCESO | EMITIDA | ERROR`. "Supera el tope" **se calcula** (`monto > tope`) al consultar y al procesar. Así, cambiar el tope se refleja al instante sin reescribir filas. Del mismo modo, los pagos de un método que deja de estar asociado no se borran: simplemente no se listan ni se facturan (salvo los emitidos, que se listan siempre). El emisor de una factura se resuelve desde la asociación vigente al emitir y queda guardado en la fila.
+Se guardan `PENDIENTE | EN_PROCESO | EMITIDA | ERROR | OMITIDA`. "Supera el tope" (`monto > tope`, solo con el tope activo) y "Debajo de la base" (`monto < base`, solo con la base activa) **se calculan** sobre `PENDIENTE`, `ERROR` y `OMITIDA`, al consultar y al procesar. Así, cambiar los montos o los switches se refleja al instante sin reescribir filas. Con ambos activos se exige base < tope, por lo que los dos estados no se pisan. "Debajo de la base" no bloquea la factura manual (son justo los que el negocio factura a mano); "Supera el tope" sí. Del mismo modo, los pagos de un método que deja de estar asociado no se borran: simplemente no se listan ni se facturan (salvo los emitidos, que se listan siempre). El emisor de una factura se resuelve desde la asociación vigente al emitir y queda guardado en la fila.
 
 ### 3. Exclusión: reclamo atómico + un candado por emisor
-- **Reclamo del pago:** `updateMany({ where: { id, estado: { in: [PENDIENTE, ERROR] } }, data: { estado: EN_PROCESO } })`. Si actualiza 0 filas, otro proceso ya lo tomó y se devuelve "ya está en proceso o emitido". Junto con el `@unique` sobre `odooPagoId`, esto garantiza un comprobante por pago.
+- **Reclamo del pago:** `updateMany({ where: { id, estado: { in: [PENDIENTE, ERROR, OMITIDA] } }, data: { estado: EN_PROCESO } })`. Si actualiza 0 filas, otro proceso ya lo tomó y se devuelve "ya está en proceso o emitido". Junto con el `@unique` sobre `odooPagoId`, esto garantiza un comprobante por pago.
 - **Numeración:** un mutex en memoria por emisor (una cadena de promesas en un `Map`) serializa la secuencia "último autorizado → solicitar CAE" de un mismo CUIT entre el botón manual y el cron.
 - **Alternativa descartada:** `GET_LOCK` de MariaDB. Está atado a la conexión y el pool de Prisma no garantiza que el lock y su liberación usen la misma.
 
@@ -63,7 +63,7 @@ afip/
 ### 6. Dominio en `src/lib/facturador*.ts`
 - `facturadorSync.ts`: sincronización desde Odoo (decisión 1). La lectura va en `src/lib/odooFacturador.ts`, por la regla de pasar por `src/lib/odoo*.ts`.
 - `facturadorEmitir.ts`: `emitirPago(pagoId, { empleadoId | null })` → reclamo, mutex, ARCA, guardado, nota en Odoo.
-- `facturadorProceso.ts`: corrida automática: sincronizar → reparar `EN_PROCESO` viejos → reintentar notas de Odoo pendientes → si está activo, emitir los `PENDIENTE` vencidos y bajo el tope, **de a uno**, con un límite de 50 por corrida.
+- `facturadorProceso.ts`: corrida automática: sincronizar → reparar `EN_PROCESO` viejos → reintentar notas de Odoo pendientes → si está activo, recorrer los `PENDIENTE` vencidos y dentro del rango base/tope activo, **de a uno**, con un límite de 50 por corrida, aplicando el patrón (decisión 11): emitir u omitir.
 - `facturadorCifrado.ts`: AES-256-GCM con `node:crypto` y la clave `FACTURADOR_CLAVE_CIFRADO` (32 bytes en base64). Guarda `iv:tag:cifrado`.
 
 ### 7. Constancia en Odoo
@@ -78,10 +78,18 @@ Una tarea de `croner` en `src/instrumentation.ts`, igual que Intereses, Crédito
 ### 9. Listado, agrupación y totales en la base
 Filtros, totales y agrupación mes/año se resuelven con consultas Prisma (`groupBy`, `aggregate`) o `$queryRaw` con `DATE_FORMAT(CONVERT_TZ(fechaPago, '+00:00', '-03:00'))` sobre `FacturadorPago`. La vista por día está paginada; la de mes y año, no.
 
+### 11. Patrón de facturación automática
+Pedido del negocio: el automático factura N pagos y omite M, porque algunos cobros se facturan a mano.
+- **Ciclo:** largo N + M. `posicionPatron` (0..N+M−1) guarda el lugar del próximo candidato. Si `posicion < N` se emite y, si no, el pago pasa a `OMITIDA`. Después de cada candidato la posición avanza (módulo N + M) y se guarda, aunque la emisión termine en Error, para que el patrón no se corra. Con "Todas" (1/0) el ciclo tiene largo 1 y todo se emite.
+- **Estado `OMITIDA`:** el automático solo toma `PENDIENTE`, así que un omitido no se reintenta ni ocupa lugar en el ciclo. El `ADMIN` lo puede facturar a mano: el reclamo lo acepta (decisión 3).
+- **Cambio de patrón:** guardar un N o M distinto pone `posicionPatron` en 0 y el ciclo nuevo empieza por facturar. Seguir desde la posición vieja haría que el primer pago dependa del patrón anterior.
+- **Alternativa descartada:** porcentaje o elección al azar. El cliente no podría prever cuáles quedan para facturar a mano.
+- **Alternativa descartada:** saltear sin cambiar el estado. El pago seguiría `PENDIENTE` y la corrida siguiente lo volvería a tomar.
+
 ### 10. Modelo de datos (Prisma)
 - `FacturadorEmisor`: cuit @unique, razonSocial, puntoVenta, entorno (`HOMOLOGACION | PRODUCCION`), certPem, claveCifrada, certVence, activo, más los campos de auditoría.
 - `FacturadorMetodo`: odooMetodoId @unique, nombre, cajaNombre, emisorId. Solo existen filas para los métodos asociados; desasociar borra la fila.
-- `FacturadorConfig` (id = 1): activo, horasEspera, tope (Decimal), fechaInicio, más los campos de auditoría.
+- `FacturadorConfig` (id = 1): activo, horasEspera, tope (Decimal, por defecto 500.000), topeActivo (por defecto false), base (Decimal, por defecto 500.000), baseActiva (por defecto true), fechaInicio, patronFacturar (por defecto 1), patronOmitir (por defecto 0), posicionPatron (por defecto 0), más los campos de auditoría.
 - `FacturadorPago`: odooPagoId @unique, odooOrdenId, ordenNombre, odooMetodoId, metodoNombre, cajaNombre, cliente, monto (Decimal), fechaPago, estado, errorMensaje, emisorId?, ptoVta?, cbteNroIntento?, cbteNro?, cae?, caeVence?, fechaCbte?, emitidoPorId? (null = automático), emitidoEn?, notaOdooPendiente. Índices por (estado, fechaPago) y por odooMetodoId.
 - `AfipToken`: (cuit, servicio, entorno) @unique, token, sign, vence.
 
@@ -92,7 +100,7 @@ Se siguen las convenciones: nombres en español, `@@map` en snake_case y `creado
 - [El mutex en memoria solo sirve con una instancia] → Hoy hay un solo contenedor. Va marcado con `ponytail:` en el código. Si se escala, se reemplaza por un lock en la base por emisor.
 - [Odoo puede no aceptar `write` sobre `internal_note` de una orden cerrada] → Verificarlo en la tarea 1.3, contra una orden de prueba y con autorización. Si no se puede, la constancia queda solo en la app hasta definir otro campo.
 - [Se pierde el token local con el ticket todavía vigente] → ARCA rechaza el login hasta que vence (como máximo 12 horas). El token se guarda en la base antes de usarlo y el error se muestra con un mensaje claro.
-- [Factura C a consumidor final sin identificar tiene un monto máximo según la normativa de ARCA] → El tope del negocio (500.000) está muy por debajo. Igual, el `ADMIN` puede subir el tope, así que el rechazo de ARCA se muestra como Error.
+- [Factura C a consumidor final sin identificar tiene un monto máximo según la normativa de ARCA] → Con el tope apagado (valor inicial) no hay techo, así que el rechazo de ARCA se muestra como Error.
 - [Alguien modifica o borra un pago en Odoo después de sincronizado] → Los pagos de sesiones cerradas no se editan. Un pago sincronizado y no emitido que desaparece de Odoo queda en la tabla. Se acepta por ahora; si pasa, se marca como "anulado en Odoo".
 - [Se cargan certificados de producción en un emisor marcado como homologación, o al revés] → ARCA rechaza la autenticación y el error lo explica. El entorno se muestra en la lista de emisores.
 

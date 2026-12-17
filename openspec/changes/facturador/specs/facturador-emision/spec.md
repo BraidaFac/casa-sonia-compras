@@ -23,16 +23,26 @@ Un pago del POS de Odoo SHALL ser facturable cuando su método está asociado a 
 - **THEN** no es facturable
 
 ### Requirement: Estados de un pago facturable
-Cada pago facturable SHALL tener uno de estos estados: Pendiente, Supera el tope, En proceso, Emitida o Error. Un pago SHALL estar en "Supera el tope" cuando su monto es mayor al tope configurado.
+Cada pago facturable SHALL tener uno de estos estados: Pendiente, Supera el tope (tope activo y monto mayor al tope), Debajo de la base (base activa y monto menor a la base), En proceso, Emitida, Error o Facturación omitida (el patrón decidió no facturarlo). Facturación omitida es distinto de Pendiente: el proceso automático no SHALL volver a tomarlo.
 
 #### Scenario: Pago sobre el tope
-- **GIVEN** el tope es 500.000
+- **GIVEN** el tope está activo en 500.000
 - **WHEN** un pago facturable es de $650.000
 - **THEN** su estado es "Supera el tope" y no se factura ni manual ni automáticamente
 
 #### Scenario: Pago en el tope
 - **WHEN** un pago facturable es exactamente de $500.000
 - **THEN** es facturable (no supera el tope)
+
+#### Scenario: Pago debajo de la base
+- **GIVEN** la base está activa en 500.000
+- **WHEN** un pago facturable es de $120.000
+- **THEN** su estado es "Debajo de la base", el automático no lo factura y se puede facturar a mano
+
+#### Scenario: Pago en la base
+- **GIVEN** la base está activa en 500.000
+- **WHEN** un pago facturable es exactamente de $500.000
+- **THEN** el automático lo puede facturar
 
 ### Requirement: Contenido de la Factura C
 La factura SHALL emitirse como Factura C (código 11), concepto Productos, a consumidor final sin identificar (documento tipo 99, número 0, condición frente al IVA consumidor final), en pesos, con importe total igual al monto del pago y sin IVA discriminado. La fecha del comprobante SHALL ser la fecha de emisión.
@@ -93,23 +103,32 @@ Al emitir una factura, el sistema SHALL agregar a la nota interna de la orden de
 - **THEN** el pago queda Emitida y la nota se escribe en una corrida posterior
 
 ### Requirement: Facturación manual
-Un `ADMIN` SHALL poder facturar un pago individual desde el Facturador, sin esperar las horas configuradas y aunque la facturación automática esté pausada, siempre que el pago esté Pendiente o en Error y su emisor esté activo.
+Un `ADMIN` SHALL poder facturar un pago individual desde el Facturador, sin esperar las horas configuradas y aunque la facturación automática esté pausada, siempre que el pago esté Pendiente, en Error o en Facturación omitida y su emisor esté activo.
 
 #### Scenario: Facturar antes de las 72 horas
 - **WHEN** el `ADMIN` pulsa Facturar en un pago Pendiente cobrado hace 2 horas
 - **THEN** se emite la factura y se muestra la notificación verde con el número
+
+#### Scenario: Facturar un pago omitido
+- **WHEN** el `ADMIN` pulsa Facturar en un pago en "Facturación omitida"
+- **THEN** se emite la factura como en cualquier facturación manual
 
 #### Scenario: Error al facturar manualmente
 - **WHEN** ARCA rechaza la factura pedida con el botón
 - **THEN** se muestra la notificación roja con el mensaje de ARCA y el pago queda en Error
 
 ### Requirement: Facturación automática
-Con la facturación automática activa, un proceso periódico SHALL facturar los pagos Pendientes cuya fecha de pago tenga más de las horas de espera configuradas. Los pagos en Error no SHALL reintentarse automáticamente. El proceso SHALL correr dentro de la app, sin exponer un endpoint, con una frecuencia configurable que por defecto SHALL ser cada 12 horas.
+Con la facturación automática activa, un proceso periódico SHALL tomar los pagos Pendientes con más de las horas de espera, del más antiguo al más nuevo, y facturarlos u omitirlos según el patrón. Los pagos en Error u omitidos no SHALL reintentarse solos. El proceso SHALL correr dentro de la app, sin exponer un endpoint, con una frecuencia configurable que por defecto SHALL ser cada 12 horas.
 
 #### Scenario: Pago cumple el plazo
 - **GIVEN** la facturación automática está activa con 72 horas
 - **WHEN** corre el proceso y hay un pago Pendiente cobrado hace 73 horas
 - **THEN** el proceso emite su factura
+
+#### Scenario: Pago omitido por el patrón
+- **GIVEN** un pago quedó en "Facturación omitida" en una corrida
+- **WHEN** corre el proceso de nuevo
+- **THEN** ese pago no se factura ni ocupa un lugar del ciclo
 
 #### Scenario: Pago dentro del plazo
 - **WHEN** corre el proceso y el pago se cobró hace 70 horas

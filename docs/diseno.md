@@ -47,6 +47,25 @@ Los valores por defecto reproducen el tema original: oscuro, acento ámbar `#d97
 
 Todo título de página usa `PageHeader` o `PageTitle`: así un cambio de color, fuente o tamaño de título llega a todas las pantallas.
 
+## Tablas de listado (`src/components/ui/TablaDatos.tsx`)
+
+`TablaDatos` se define por columnas y da el aspecto común (encabezado en mayúscula chica, `fila-hover`, números a la derecha en la fuente de números, estado vacío punteado, scroll horizontal) y el orden por columna.
+
+```tsx
+const COLUMNAS: Columna<Pago>[] = [
+  { id: "fecha", titulo: "Fecha", valor: (p) => p.fechaPago, primerDir: "desc", render: (p) => fechaHora(p.fechaPago) },
+  { id: "monto", titulo: "Monto", valor: (p) => p.monto, numero: true, render: (p) => pesos.format(p.monto) },
+  { id: "accion", titulo: "", render: (p) => <BotonFacturar p={p} /> }, // sin `valor`: no se ordena
+];
+
+<TablaDatos filas={pagos} columnas={COLUMNAS} claveFila={(p) => p.id} vacio="No hay pagos" ordenInicial={{ id: "fecha", dir: "desc" }} />
+```
+
+- **Orden**: toda columna con `valor` es ordenable. Solo las casillas y las acciones van sin `valor` (u `ordenable: false`). El primer click ordena descendente los números (`numero`) y ascendente el resto; `primerDir` lo cambia (fechas: `"desc"`). El comparador común es `src/lib/ordenTabla.ts` (números, fechas, textos en español sin acentos ni mayúsculas, vacíos al final).
+- **Modo interno** (`ordenInicial`): el componente ordena las filas. Para listas que llegan completas.
+- **Modo controlado** (`orden` + `onOrden`): el componente solo muestra el estado y avisa. Para listados paginados en el servidor (que ordenan con `ordenarPor` de `ordenTabla.ts` antes de paginar y vuelven a la página 1) o con reglas propias.
+- **Otras props**: `onFilaClick`, `atributosFila` (`data-*` para resaltar filas desde el CSS de la pantalla), `detalle` (fila desplegable), `antes` (filas fijas arriba), `anchoMinimo` (px antes de desplazarse), `className` por columna (solo celdas).
+
 ## Reglas
 
 1. **Ningún valor visual literal en `style={{}}`**: colores, fuentes, tamaños de fuente, radios, sombras y bordes salen de `var(--cs-…)` (también dentro de `calc()` o `color-mix()`) o de una clase de CSS Module. ESLint lo marca como **error** (`no-restricted-syntax`).
@@ -58,7 +77,8 @@ Todo título de página usa `PageHeader` o `PageTitle`: así un cambio de color,
 4. **Colores que son datos** (hex de un artículo, fondo blanco detrás de logos de bancos) llevan el comentario `estilos-ok` en la línea.
 5. **Breakpoints**: solo dos. Móvil hasta 639 px (`MQ_MOVIL`) y tablet hasta 1023 px (`MQ_TABLET`), en `src/lib/breakpoints.ts`. En CSS se escriben los literales `639px` / `1023px`. Mantine: `sm` = 40em, `md` = 64em.
 6. `pnpm estilos:check` falla si aparece un color, fuente, paleta o breakpoint literal, o un `style` inline en el Shell; también lista los `style` inline pendientes por módulo.
-7. **Feedback al usuario**: el resultado de una acción (guardar, ejecutar, marcar en lote, borrar) se informa **siempre** con `notifications.show` de `@mantine/notifications` (ya montado en `AppMantineProvider`): `color: "green"` en éxito, `"red"` en error, `title` opcional y `message` corto. No usar `Alert` ni estados `aviso`/`res` para eso.
+7. **Tablas**: todo listado nuevo usa `TablaDatos`. No armar `<table>` con clases propias ni otra librería de grillas.
+8. **Feedback al usuario**: el resultado de una acción (guardar, ejecutar, marcar en lote, borrar) se informa **siempre** con `notifications.show` de `@mantine/notifications` (ya montado en `AppMantineProvider`): `color: "green"` en éxito, `"red"` en error, `title` opcional y `message` corto. No usar `Alert` ni estados `aviso`/`res` para eso.
    - `Alert` en la página solo para estados que reemplazan contenido (no se pudo cargar una grilla o una vista previa), advertencias permanentes del contexto y errores de validación dentro de un modal o formulario abierto.
 
 ## Impresión (fuera del tema)
