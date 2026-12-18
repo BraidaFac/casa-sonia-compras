@@ -435,6 +435,10 @@ model FacturadorEmisor {
   claveCifrada  String             @map("clave_cifrada") @db.Text
   certVence     DateTime           @map("cert_vence")
   activo        Boolean            @default(true)
+  // Facturación automática de este emisor (design D12); `activo` además habilita la manual.
+  automatico    Boolean            @default(false)
+  // Lugar del próximo candidato de este emisor en el ciclo del patrón (design D11).
+  posicionPatron Int               @default(0) @map("posicion_patron")
   metodos       FacturadorMetodo[]
   pagos         FacturadorPago[]
   creadoPorId   Int                @map("creado_por_id")
@@ -463,7 +467,6 @@ model FacturadorMetodo {
 
 model FacturadorConfig {
   id             Int       @id @default(1)
-  activo         Boolean   @default(false)
   horasEspera    Int       @default(72) @map("horas_espera")
   tope           Decimal   @default(500000) @db.Decimal(14, 2)
   // Rango de montos del automático; cada límite con su switch (apagado conserva el monto).
@@ -471,10 +474,9 @@ model FacturadorConfig {
   base           Decimal   @default(500000) @db.Decimal(14, 2)
   baseActiva     Boolean   @default(true) @map("base_activa")
   fechaInicio    DateTime? @map("fecha_inicio")
-  // Patrón del automático: facturar N, omitir M, en ciclo (design D11). posicionPatron = lugar del próximo candidato.
+  // Patrón del automático: facturar N, omitir M, en ciclo por emisor (design D11).
   patronFacturar Int       @default(1) @map("patron_facturar")
   patronOmitir   Int       @default(0) @map("patron_omitir")
-  posicionPatron Int       @default(0) @map("posicion_patron")
   creadoPorId    Int       @map("creado_por_id")
   creadoPor      Employee  @relation("FacturadorConfigCreador", fields: [creadoPorId], references: [id])
   creadoEn       DateTime  @default(now()) @map("creado_en")

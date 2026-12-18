@@ -19,7 +19,7 @@ export type PagoFila = {
 
 export type RespuestaListado = {
   filas: PagoFila[]; periodos: Periodo[]; paginas: number; totales: Totales;
-  automatico: { activo: boolean; horasEspera: number }; sinFechaInicio: boolean;
+  automatico: { emisores: { nombre: string; activo: boolean }[]; horasEspera: number }; sinFechaInicio: boolean;
   opciones: { emisores: { id: number; nombre: string }[]; metodos: { id: number; nombre: string }[]; cajas: string[] };
 };
 
@@ -53,7 +53,7 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
   const [cfg, asociados, emisores] = await Promise.all([
     cargarConfigFacturador(),
     prisma.facturadorMetodo.findMany({ include: { emisor: { select: { activo: true } } } }),
-    prisma.facturadorEmisor.findMany({ select: { id: true, razonSocial: true } }),
+    prisma.facturadorEmisor.findMany({ select: { id: true, razonSocial: true, activo: true, automatico: true } }),
   ]);
   // Monotributista: lo emitido, por quien lo emitió; lo demás, por el emisor asociado hoy a su método.
   const porEmisor = f.emisores.length
@@ -104,7 +104,10 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
     periodos: f.vista === "dia" ? [] : agrupar(base, f.vista),
     paginas: Math.max(1, Math.ceil(filtradas.length / f.porPagina)),
     totales: totales(base),
-    automatico: { activo: cfg.activo, horasEspera: cfg.horasEspera },
+    automatico: {
+      emisores: emisores.filter((e) => e.activo).map((e) => ({ nombre: e.razonSocial, activo: e.automatico })).sort((a, b) => a.nombre.localeCompare(b.nombre)),
+      horasEspera: cfg.horasEspera,
+    },
     sinFechaInicio: !cfg.fechaInicio,
     opciones: {
       emisores: emisores.map((e) => ({ id: e.id, nombre: e.razonSocial })).sort((a, b) => a.nombre.localeCompare(b.nombre)),

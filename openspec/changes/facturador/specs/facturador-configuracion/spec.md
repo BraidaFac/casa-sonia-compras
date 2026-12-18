@@ -73,11 +73,19 @@ El bloque Métodos de pago SHALL listar los métodos de pago activos del POS de 
 - **THEN** sus pagos pendientes dejan de facturarse; los ya facturados conservan su comprobante
 
 ### Requirement: Parámetros de facturación automática
-El bloque Facturación automática SHALL permitir activar o pausar la facturación automática, fijar las horas de espera desde la fecha del pago (entero de 0 a 720, por defecto 72), el rango de montos y el patrón de facturación. Sin configuración guardada SHALL valer: pausada, 72 horas, base activa en 500.000, tope inactivo, patrón "Todas".
+El bloque Facturación automática SHALL permitir activar o pausar la facturación automática de cada monotributista por separado, con una opción para activarla o pausarla en todos a la vez, y fijar para todos las horas de espera desde la fecha del pago (entero de 0 a 720, por defecto 72), el rango de montos y el patrón. Por defecto SHALL valer: pausada en cada emisor, 72 horas, base activa en 500.000, tope inactivo, patrón "Todas".
 
-#### Scenario: Pausar
-- **WHEN** el `ADMIN` pausa la facturación automática
-- **THEN** el proceso automático no emite ninguna factura; la facturación manual sigue disponible
+#### Scenario: Pausar un monotributista
+- **WHEN** el `ADMIN` pausa la facturación automática de un monotributista
+- **THEN** el proceso automático no emite facturas de los pagos de sus métodos; los de los demás monotributistas activos sí, y la facturación manual sigue disponible
+
+#### Scenario: Activar todos
+- **WHEN** el `ADMIN` elige activar todos
+- **THEN** queda activa la facturación automática de todos los emisores activos
+
+#### Scenario: Activar sin fecha de inicio guardada
+- **WHEN** el `ADMIN` activa la facturación automática de un monotributista y no hay fecha de inicio guardada
+- **THEN** no se activa y se informa que primero hay que fijar la fecha de inicio
 
 #### Scenario: Cambiar horas de espera
 - **WHEN** el `ADMIN` cambia las horas de espera a 48
@@ -105,7 +113,7 @@ La configuración SHALL tener una base y un tope de monto, cada uno con un switc
 - **THEN** no se guarda y se informa que la base debe ser menor que el tope
 
 ### Requirement: Patrón de facturación automática
-La configuración SHALL permitir elegir cuántos pagos factura el proceso automático y cuántos omite, en ciclo: facturar N (entero de 1 a 99) y omitir M (entero de 0 a 99). SHALL ofrecer las opciones "Todas" (1 y 0, por defecto), "Una sí, una no" (1 y 1) y "Personalizado" (N y M a elección). El ciclo SHALL continuar entre corridas y SHALL reiniciarse, empezando por facturar, cuando se cambia el patrón.
+La configuración SHALL permitir elegir cuántos pagos factura el proceso automático y cuántos omite, en ciclo: facturar N (entero de 1 a 99) y omitir M (entero de 0 a 99). SHALL ofrecer las opciones "Todas" (1 y 0, por defecto), "Una sí, una no" (1 y 1) y "Personalizado" (N y M a elección). El ciclo SHALL llevarse por separado para cada monotributista, SHALL continuar entre corridas y SHALL reiniciarse para todos, empezando por facturar, cuando se cambia el patrón.
 
 #### Scenario: Todas
 - **GIVEN** el patrón es "Todas"
@@ -121,6 +129,11 @@ La configuración SHALL permitir elegir cuántos pagos factura el proceso autom�
 - **GIVEN** el patrón es facturar 2 y omitir 1, y la corrida anterior terminó después de facturar el primero del ciclo
 - **WHEN** corre el proceso
 - **THEN** su primer candidato se factura (segundo del ciclo) y el siguiente se omite
+
+#### Scenario: Ciclo por monotributista
+- **GIVEN** el patrón es "Una sí, una no"
+- **WHEN** corre el proceso con 2 pagos candidatos de un monotributista y 2 de otro, intercalados por fecha
+- **THEN** de cada monotributista factura el 1.º y omite el 2.º
 
 #### Scenario: Cambiar el patrón
 - **WHEN** el `ADMIN` cambia el patrón y guarda

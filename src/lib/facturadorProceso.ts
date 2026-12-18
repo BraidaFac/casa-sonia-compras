@@ -38,10 +38,15 @@ async function correr(r: { ocupado: boolean; sincronizados: number; errorSync: s
   }
 
   const cfg = await cargarConfigFacturador();
-  r.activo = cfg.activo;
-  if (!cfg.activo || !cfg.fechaInicio) return r;
+  if (!cfg.fechaInicio) return r;
 
-  const metodos = await prisma.facturadorMetodo.findMany({ where: { emisor: { activo: true } }, select: { odooMetodoId: true } });
+  // Solo los emisores con el automático prendido (design D12).
+  const metodos = await prisma.facturadorMetodo.findMany({
+    where: { emisor: { activo: true, automatico: true } },
+    select: { odooMetodoId: true, emisor: { select: { id: true, posicionPatron: true } } },
+  });
+  r.activo = metodos.length > 0;
+  if (!r.activo) return r;
   const candidatos = await prisma.facturadorPago.findMany({
     where: {
       estado: "PENDIENTE", // los Error no se reintentan solos
@@ -51,22 +56,25 @@ async function correr(r: { ocupado: boolean; sincronizados: number; errorSync: s
     },
     orderBy: { fechaPago: "asc" },
     take: MAX_POR_CORRIDA,
-    select: { id: true },
+    select: { id: true, odooMetodoId: true },
   });
-  // Patrón (design D11): cada candidato ocupa un lugar del ciclo, se emita bien o no, y la posición se guarda después de cada uno.
-  let posicion = (await prisma.facturadorConfig.findUnique({ where: { id: 1 }, select: { posicionPatron: true } }))?.posicionPatron ?? 0;
+  // Patrón (design D11): un ciclo por emisor. Cada candidato ocupa un lugar del ciclo de su emisor, se emita bien o no,
+  // y la posición se guarda después de cada uno.
+  const emisorDe = new Map(metodos.map((m) => [m.odooMetodoId, m.emisor.id]));
+  const posiciones = new Map(metodos.map((m) => [m.emisor.id, m.emisor.posicionPatron]));
   const { patronFacturar: f, patronOmitir: o } = cfg;
   for (const c of candidatos) {
+    const emisorId = emisorDe.get(c.odooMetodoId)!;
+    const posicion = posiciones.get(emisorId)!;
     const facturar = tocaFacturar(posicion, f, o);
-    posicion = siguientePosicion(posicion, f, o);
+    posiciones.set(emisorId, siguientePosicion(posicion, f, o));
+    await prisma.facturadorEmisor.update({ where: { id: emisorId }, data: { posicionPatron: posiciones.get(emisorId) } });
     if (!facturar) {
       // Solo si sigue Pendiente: un clic manual en el medio gana.
       const { count } = await prisma.facturadorPago.updateMany({ where: { id: c.id, estado: "PENDIENTE" }, data: { estado: "OMITIDA" } });
       r.omitidos += count;
-      await prisma.facturadorConfig.update({ where: { id: 1 }, data: { posicionPatron: posicion } });
       continue;
     }
-    await prisma.facturadorConfig.update({ where: { id: 1 }, data: { posicionPatron: posicion } });
     try {
       const e = await emitirPago(c.id, { empleadoId: null, origen: "AUTO" });
       if (e.ok) r.emitidos++;

@@ -5,7 +5,7 @@ import { notifications } from "@mantine/notifications";
 import { Pencil, Plus } from "lucide-react";
 import { DateInput } from "@/components/ui/DateInput";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { useAsociarMetodo, useFacturacionConfig, useGuardarConfigFacturador, useGuardarEmisor, type FacturacionConfig } from "@/hooks/useFacturacionConfig";
+import { useAsociarMetodo, useCambiarAutomatico, useFacturacionConfig, useGuardarConfigFacturador, useGuardarEmisor, type FacturacionConfig } from "@/hooks/useFacturacionConfig";
 import type { ConfigFacturador, EmisorDto } from "@/lib/facturadorConfig";
 import { EmisorModal } from "./EmisorModal";
 import css from "./ConfigFacturacion.module.css";
@@ -22,7 +22,7 @@ export function ConfigFacturacion() {
     <div className={css.columna}>
       <Emisores emisores={data.emisores} />
       <Metodos data={data} />
-      <Automatico inicial={data.config} />
+      <Automatico inicial={data.config} emisores={data.emisores} />
     </div>
   );
 }
@@ -122,7 +122,7 @@ function Metodos({ data }: { data: FacturacionConfig }) {
 type ModoPatron = "todas" | "alterna" | "personalizado";
 const modoDe = (f: number, o: number): ModoPatron => (o === 0 ? "todas" : f === 1 && o === 1 ? "alterna" : "personalizado");
 
-function Automatico({ inicial }: { inicial: ConfigFacturador }) {
+function Automatico({ inicial, emisores }: { inicial: ConfigFacturador; emisores: EmisorDto[] }) {
   const [c, setC] = useState(inicial);
   const [modo, setModo] = useState<ModoPatron>(modoDe(inicial.patronFacturar, inicial.patronOmitir));
   const elegirModo = (m: ModoPatron) => {
@@ -131,7 +131,7 @@ function Automatico({ inicial }: { inicial: ConfigFacturador }) {
     if (m === "alterna") setC({ ...c, patronFacturar: 1, patronOmitir: 1 });
   };
   const guardar = useGuardarConfigFacturador();
-  const sinFecha = c.activo && !c.fechaInicio;
+  const sinFecha = emisores.some((e) => e.automatico) && !c.fechaInicio;
   const enviar = () =>
     guardar.mutate(c, {
       onSuccess: () => notifications.show({ color: "green", message: "Configuración guardada" }),
@@ -141,13 +141,9 @@ function Automatico({ inicial }: { inicial: ConfigFacturador }) {
     <section className={css.seccion}>
       <h2 className={css.titulo}>Facturación automática</h2>
       <Text size="sm" c="dimmed">
-        La app revisa periódicamente los pagos de los métodos asociados a un emisor y factura sola los que están pendientes. Pausada, no factura nada sola; desde el Facturador se puede seguir facturando a mano.
+        La app revisa periódicamente los pagos de los métodos asociados a cada monotributista y factura sola los pendientes de los que tienen el automático activo. Pausado, no factura nada solo; desde el Facturador se puede seguir facturando a mano. Los switches se guardan al instante; el resto, con Guardar.
       </Text>
-      <Switch
-        label={c.activo ? "Activa: factura sola" : "Pausada: solo se factura a mano"}
-        checked={c.activo}
-        onChange={(e) => setC({ ...c, activo: e.currentTarget.checked })}
-      />
+      <AutomaticoEmisores emisores={emisores} />
       <Group grow align="flex-start">
         <NumberInput
           label="Horas de espera desde el pago"
@@ -198,7 +194,7 @@ function Automatico({ inicial }: { inicial: ConfigFacturador }) {
       <Stack gap={6}>
         <Text size="sm" fw={500}>Patrón</Text>
         <Text size="xs" c="dimmed">
-          Cuántos pagos factura sola y cuántos omite, en ciclo y del más viejo al más nuevo. Los omitidos quedan como Facturación omitida: no se vuelven a tomar solos y se pueden facturar a mano desde el Facturador. Cambiar el patrón reinicia el ciclo.
+          Cuántos pagos factura sola y cuántos omite, en ciclo y del más viejo al más nuevo, por separado para cada monotributista. Los omitidos quedan como Facturación omitida: no se vuelven a tomar solos y se pueden facturar a mano desde el Facturador. Cambiar el patrón reinicia el ciclo.
         </Text>
         <SegmentedControl
           w="fit-content"
@@ -215,5 +211,43 @@ function Automatico({ inicial }: { inicial: ConfigFacturador }) {
       </Stack>
       <Group justify="flex-end"><Button onClick={enviar} loading={guardar.isPending} disabled={sinFecha}>Guardar</Button></Group>
     </section>
+  );
+}
+
+function AutomaticoEmisores({ emisores }: { emisores: EmisorDto[] }) {
+  const cambiar = useCambiarAutomatico();
+  const activos = emisores.filter((e) => e.activo);
+  const fijar = (ids: number[], automatico: boolean) =>
+    cambiar.mutate(
+      { ids, automatico },
+      {
+        onSuccess: () => notifications.show({ color: "green", message: automatico ? "Facturación automática activada" : "Facturación automática pausada" }),
+        onError: (e) => notifications.show({ color: "red", message: e.message }),
+      },
+    );
+  if (!activos.length) return <Text size="sm" c="dimmed">No hay emisores activos.</Text>;
+  return (
+    <Stack gap="xs">
+      <Group justify="space-between">
+        <Text size="sm" fw={500}>Por monotributista</Text>
+        <Group gap="xs">
+          <Button size="xs" variant="default" disabled={cambiar.isPending || activos.every((e) => e.automatico)} onClick={() => fijar(activos.map((e) => e.id), true)}>
+            Activar todos
+          </Button>
+          <Button size="xs" variant="default" disabled={cambiar.isPending || activos.every((e) => !e.automatico)} onClick={() => fijar(activos.map((e) => e.id), false)}>
+            Pausar todos
+          </Button>
+        </Group>
+      </Group>
+      {activos.map((e) => (
+        <Switch
+          key={e.id}
+          label={`${e.razonSocial}: ${e.automatico ? "factura sola" : "pausada, solo a mano"}`}
+          checked={e.automatico}
+          disabled={cambiar.isPending}
+          onChange={(ev) => fijar([e.id], ev.currentTarget.checked)}
+        />
+      ))}
+    </Stack>
   );
 }

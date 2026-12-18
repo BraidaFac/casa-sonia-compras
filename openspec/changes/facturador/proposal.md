@@ -18,7 +18,7 @@ Los cobros del POS que entran a cuentas de monotributistas (por ejemplo "Ruta436
 - **Pestaña "Facturación" en Configuración** (solo `ADMIN`):
   - **Emisores**: alta, edición y baja de monotributistas (CUIT, razón social, punto de venta de ARCA, entorno homologación/producción, certificado y clave privada). La clave se guarda cifrada y no se vuelve a mostrar.
   - **Métodos de pago**: lista de métodos del POS de Odoo, cada uno asociado a un emisor o a ninguno. El vínculo es **por método** (no por diario) para poder facturar, por ejemplo, "MP Vale - Ruta" y no "MP Vale - Estribo".
-  - **Automático**: activado/pausado, horas de espera, base y tope (con sus switches) y patrón (facturar N, omitir M).
+  - **Automático**: activado/pausado por monotributista (con opción para todos), horas de espera, base y tope (con sus switches) y patrón (facturar N, omitir M).
 - **Núcleo de ARCA reutilizable** (`src/lib/afip/`): autenticación WSAA y cliente WSFE, sin dependencias de Next, Prisma ni Odoo. Toma como referencia la implementación de OpticaCriado (firma CMS, sobre SOAP, normalización de errores) corrigiendo sus defectos conocidos. El QR fiscal queda para cuando exista el PDF.
 
 ### Roles

@@ -118,7 +118,7 @@ Un `ADMIN` SHALL poder facturar un pago individual desde el Facturador, sin espe
 - **THEN** se muestra la notificación roja con el mensaje de ARCA y el pago queda en Error
 
 ### Requirement: Facturación automática
-Con la facturación automática activa, un proceso periódico SHALL tomar los pagos Pendientes con más de las horas de espera, del más antiguo al más nuevo, y facturarlos u omitirlos según el patrón. Los pagos en Error u omitidos no SHALL reintentarse solos. El proceso SHALL correr dentro de la app, sin exponer un endpoint, con una frecuencia configurable que por defecto SHALL ser cada 12 horas.
+Un proceso periódico SHALL tomar los pagos Pendientes de los monotributistas con la facturación automática activa, con más de las horas de espera, del más antiguo al más nuevo, y facturarlos u omitirlos según el patrón. Los pagos en Error u omitidos no SHALL reintentarse solos. El proceso SHALL correr dentro de la app, sin exponer un endpoint, con una frecuencia configurable que por defecto SHALL ser cada 12 horas.
 
 #### Scenario: Pago cumple el plazo
 - **GIVEN** la facturación automática está activa con 72 horas
