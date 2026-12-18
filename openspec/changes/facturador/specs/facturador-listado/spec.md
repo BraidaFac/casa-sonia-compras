@@ -77,11 +77,11 @@ Debajo de la tabla el Facturador SHALL mostrar, para el conjunto filtrado comple
 - **THEN** los totales suman solo los pagos de ese método en ese mes
 
 ### Requirement: Estado de la facturación automática visible
-El Facturador SHALL mostrar si la facturación automática está activa o pausada y con cuántas horas de espera.
+El Facturador SHALL mostrar, en una línea discreta debajo del título, si la facturación automática está activa o pausada para cada monotributista y con cuántas horas de espera.
 
-#### Scenario: Automático pausado
-- **WHEN** la facturación automática está pausada
-- **THEN** el Facturador lo indica con un aviso visible
+#### Scenario: Automático pausado para uno
+- **WHEN** la facturación automática está activa para un monotributista y pausada para otro
+- **THEN** el Facturador muestra a cada uno con su estado
 
 ### Requirement: Odoo no disponible
 Si Odoo no responde al cargar el Facturador, la pantalla SHALL mostrar un error de carga en lugar de la tabla, sin perder los filtros elegidos.

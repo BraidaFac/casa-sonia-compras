@@ -80,16 +80,23 @@ Filtros, totales y agrupación mes/año se resuelven con consultas Prisma (`grou
 
 ### 11. Patrón de facturación automática
 Pedido del negocio: el automático factura N pagos y omite M, porque algunos cobros se facturan a mano.
-- **Ciclo:** largo N + M. `posicionPatron` (0..N+M−1) guarda el lugar del próximo candidato. Si `posicion < N` se emite y, si no, el pago pasa a `OMITIDA`. Después de cada candidato la posición avanza (módulo N + M) y se guarda, aunque la emisión termine en Error, para que el patrón no se corra. Con "Todas" (1/0) el ciclo tiene largo 1 y todo se emite.
+- **Ciclo:** largo N + M, uno por monotributista (pedido del negocio, 2026-12-19: con un ciclo único, "una sí, una no" podía dejarle a uno casi todo omitido). `FacturadorEmisor.posicionPatron` (0..N+M−1) guarda el lugar del próximo candidato de ese emisor; el candidato se asigna al emisor asociado hoy a su método. Si `posicion < N` se emite y, si no, el pago pasa a `OMITIDA`. Después de cada candidato la posición avanza (módulo N + M) y se guarda, aunque la emisión termine en Error, para que el patrón no se corra. Con "Todas" (1/0) el ciclo tiene largo 1 y todo se emite.
 - **Estado `OMITIDA`:** el automático solo toma `PENDIENTE`, así que un omitido no se reintenta ni ocupa lugar en el ciclo. El `ADMIN` lo puede facturar a mano: el reclamo lo acepta (decisión 3).
-- **Cambio de patrón:** guardar un N o M distinto pone `posicionPatron` en 0 y el ciclo nuevo empieza por facturar. Seguir desde la posición vieja haría que el primer pago dependa del patrón anterior.
+- **Cambio de patrón:** guardar un N o M distinto pone `posicionPatron` en 0 en todos los emisores y el ciclo nuevo empieza por facturar. Seguir desde la posición vieja haría que el primer pago dependa del patrón anterior.
 - **Alternativa descartada:** porcentaje o elección al azar. El cliente no podría prever cuáles quedan para facturar a mano.
 - **Alternativa descartada:** saltear sin cambiar el estado. El pago seguiría `PENDIENTE` y la corrida siguiente lo volvería a tomar.
 
+### 12. Automático por monotributista
+Pedido del negocio (2026-12-19): prender o pausar el automático de cada monotributista, con una opción para todos.
+- **Dónde:** `FacturadorEmisor.automatico`, distinto de `activo`. `activo` habilita al emisor para facturar, también a mano; `automatico` solo decide si el proceso toma sus pagos. El switch general de `FacturadorConfig` desaparece.
+- **Resto de parámetros:** horas, fecha de inicio, base, tope y patrón siguen siendo generales; el ciclo del patrón ya es por emisor (decisión 11).
+- **Guardado:** cada switch guarda al instante (`PUT /api/config/facturacion/automatico` con ids y valor), sin revalidar el certificado como la edición del emisor. Activar exige fecha de inicio guardada.
+- **Aviso en el Facturador:** una línea discreta con un indicador por monotributista, en lugar del cartel de color.
+
 ### 10. Modelo de datos (Prisma)
-- `FacturadorEmisor`: cuit @unique, razonSocial, puntoVenta, entorno (`HOMOLOGACION | PRODUCCION`), certPem, claveCifrada, certVence, activo, más los campos de auditoría.
+- `FacturadorEmisor`: cuit @unique, razonSocial, puntoVenta, entorno (`HOMOLOGACION | PRODUCCION`), certPem, claveCifrada, certVence, activo, automatico (por defecto false, decisión 12), posicionPatron (por defecto 0, decisión 11), más los campos de auditoría.
 - `FacturadorMetodo`: odooMetodoId @unique, nombre, cajaNombre, emisorId. Solo existen filas para los métodos asociados; desasociar borra la fila.
-- `FacturadorConfig` (id = 1): activo, horasEspera, tope (Decimal, por defecto 500.000), topeActivo (por defecto false), base (Decimal, por defecto 500.000), baseActiva (por defecto true), fechaInicio, patronFacturar (por defecto 1), patronOmitir (por defecto 0), posicionPatron (por defecto 0), más los campos de auditoría.
+- `FacturadorConfig` (id = 1): horasEspera, tope (Decimal, por defecto 500.000), topeActivo (por defecto false), base (Decimal, por defecto 500.000), baseActiva (por defecto true), fechaInicio, patronFacturar (por defecto 1), patronOmitir (por defecto 0), más los campos de auditoría.
 - `FacturadorPago`: odooPagoId @unique, odooOrdenId, ordenNombre, odooMetodoId, metodoNombre, cajaNombre, cliente, monto (Decimal), fechaPago, estado, errorMensaje, emisorId?, ptoVta?, cbteNroIntento?, cbteNro?, cae?, caeVence?, fechaCbte?, emitidoPorId? (null = automático), emitidoEn?, notaOdooPendiente. Índices por (estado, fechaPago) y por odooMetodoId.
 - `AfipToken`: (cuit, servicio, entorno) @unique, token, sign, vence.
 
@@ -108,10 +115,10 @@ Se siguen las convenciones: nombres en español, `@@map` en snake_case y `creado
 
 1. Migración Prisma con los modelos nuevos (sin cambios en los existentes, salvo las relaciones inversas en `Employee`).
 2. Variables nuevas `FACTURADOR_CLAVE_CIFRADO`, `FACTURADOR_CRON` (y opcional `FACTURADOR_CRON_EXPR`) en `.env`, `.env.example` y `docker-compose.vps.yml`.
-3. Deploy con la facturación automática **pausada** (es el valor por defecto).
+3. Deploy con la facturación automática **pausada** en todos los emisores (es el valor por defecto).
 4. Cargar un emisor en homologación, asociar un método, facturar un pago a mano y comprobar el CAE.
 5. Pasar el emisor a producción con su certificado, fijar la fecha de inicio y activar.
-6. **Rollback:** pausar en Configuración o poner `FACTURADOR_CRON=0`. Las facturas emitidas son válidas ante ARCA y no se revierten.
+6. **Rollback:** pausar todos en Configuración o poner `FACTURADOR_CRON=0`. Las facturas emitidas son válidas ante ARCA y no se revierten.
 
 ## Open Questions
 

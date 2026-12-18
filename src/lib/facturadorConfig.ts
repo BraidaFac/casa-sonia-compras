@@ -5,16 +5,16 @@ import { diaAR, inicioDiaAR } from "@/lib/facturadorReglas";
 import type { FacturadorEmisor } from "../../prisma/generated/client";
 
 export type ConfigFacturador = {
-  activo: boolean; horasEspera: number; tope: number; topeActivo: boolean; base: number; baseActiva: boolean;
+  horasEspera: number; tope: number; topeActivo: boolean; base: number; baseActiva: boolean;
   fechaInicio: string | null; patronFacturar: number; patronOmitir: number;
 };
 
-export const CONFIG_POR_DEFECTO: ConfigFacturador = { activo: false, horasEspera: 72, tope: 500_000, topeActivo: false, base: 500_000, baseActiva: true, fechaInicio: null, patronFacturar: 1, patronOmitir: 0 };
+export const CONFIG_POR_DEFECTO: ConfigFacturador = { horasEspera: 72, tope: 500_000, topeActivo: false, base: 500_000, baseActiva: true, fechaInicio: null, patronFacturar: 1, patronOmitir: 0 };
 
 export async function cargarConfigFacturador(): Promise<ConfigFacturador> {
   const c = await prisma.facturadorConfig.findUnique({ where: { id: 1 } });
   if (!c) return CONFIG_POR_DEFECTO;
-  return { activo: c.activo, horasEspera: c.horasEspera, tope: Number(c.tope), topeActivo: c.topeActivo, base: Number(c.base), baseActiva: c.baseActiva, fechaInicio: c.fechaInicio ? diaAR(c.fechaInicio) : null, patronFacturar: c.patronFacturar, patronOmitir: c.patronOmitir };
+  return { horasEspera: c.horasEspera, tope: Number(c.tope), topeActivo: c.topeActivo, base: Number(c.base), baseActiva: c.baseActiva, fechaInicio: c.fechaInicio ? diaAR(c.fechaInicio) : null, patronFacturar: c.patronFacturar, patronOmitir: c.patronOmitir };
 }
 
 /** Valida y guarda. Devuelve el error para el usuario o null. */
@@ -32,7 +32,8 @@ export async function guardarConfigFacturador(b: Partial<ConfigFacturador>, empl
   if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return "Fecha de inicio inválida";
   // Ida y vuelta: rechaza fechas inexistentes (2026-13-45) y fechas que el parser corre (2026-02-30).
   if (fecha && (isNaN(inicioDiaAR(fecha).getTime()) || diaAR(inicioDiaAR(fecha)) !== fecha)) return "Fecha de inicio inválida";
-  if (b.activo === true && !fecha) return "Para activar la facturación automática hay que fijar la fecha de inicio";
+  if (!fecha && (await prisma.facturadorEmisor.count({ where: { automatico: true } })))
+    return "Con la facturación automática activa en algún monotributista, la fecha de inicio es obligatoria";
   const facturar = Number(b.patronFacturar ?? 1);
   const omitir = Number(b.patronOmitir ?? 0);
   if (!Number.isInteger(facturar) || facturar < 1 || facturar > 99) return "La cantidad a facturar debe ser un número entero entre 1 y 99";
@@ -41,22 +42,25 @@ export async function guardarConfigFacturador(b: Partial<ConfigFacturador>, empl
   // Cambiar el patrón reinicia el ciclo: el patrón nuevo empieza por facturar (design D11).
   const cambioPatron = !actual || actual.patronFacturar !== facturar || actual.patronOmitir !== omitir;
   const datos = {
-    activo: b.activo === true, horasEspera: horas, tope, topeActivo, base, baseActiva, fechaInicio: fecha ? inicioDiaAR(fecha) : null,
-    patronFacturar: facturar, patronOmitir: omitir, ...(cambioPatron && { posicionPatron: 0 }),
+    horasEspera: horas, tope, topeActivo, base, baseActiva, fechaInicio: fecha ? inicioDiaAR(fecha) : null,
+    patronFacturar: facturar, patronOmitir: omitir,
   };
-  await prisma.facturadorConfig.upsert({ where: { id: 1 }, create: { id: 1, ...datos, creadoPorId: empleadoId }, update: datos });
+  await prisma.$transaction([
+    prisma.facturadorConfig.upsert({ where: { id: 1 }, create: { id: 1, ...datos, creadoPorId: empleadoId }, update: datos }),
+    ...(cambioPatron ? [prisma.facturadorEmisor.updateMany({ data: { posicionPatron: 0 } })] : []),
+  ]);
   return null;
 }
 
 export type EmisorDto = {
   id: number; cuit: string; razonSocial: string; puntoVenta: number; entorno: "HOMOLOGACION" | "PRODUCCION";
-  certVence: string; activo: boolean; tieneClave: boolean;
+  certVence: string; activo: boolean; automatico: boolean; tieneClave: boolean;
 };
 
 /** Nunca incluye la clave ni el certificado. */
 export const emisorDto = (e: FacturadorEmisor): EmisorDto => ({
   id: e.id, cuit: e.cuit, razonSocial: e.razonSocial, puntoVenta: e.puntoVenta, entorno: e.entorno,
-  certVence: e.certVence.toISOString(), activo: e.activo, tieneClave: !!e.claveCifrada,
+  certVence: e.certVence.toISOString(), activo: e.activo, automatico: e.automatico, tieneClave: !!e.claveCifrada,
 });
 
 export type EmisorBody = {

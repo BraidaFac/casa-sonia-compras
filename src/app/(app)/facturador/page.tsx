@@ -49,12 +49,17 @@ export default function FacturadorPage() {
       />
 
       {data && (
-        <Alert variant="light" color={data.automatico.activo ? "green" : "yellow"} mb="lg">
-          {data.automatico.activo
-            ? `Facturación automática activa: factura los pagos pendientes pasadas ${data.automatico.horasEspera} horas.`
-            : "La facturación automática está pausada. Se puede facturar a mano desde cada fila."}
-          {data.sinFechaInicio && " Falta fijar la fecha de inicio en Configuración → Facturación."}
-        </Alert>
+        // Estado del automático por monotributista, discreto: verde activo, gris pausado.
+        <Group gap="xs" mb="lg">
+          <Text size="sm" c="dimmed">Facturación automática:</Text>
+          {data.automatico.emisores.map((e) => (
+            <Tooltip key={e.nombre} label={e.activo ? "Factura sola" : "Pausada: solo a mano"}>
+              <Text span size="sm" c={e.activo ? "green" : "dimmed"}>● {e.nombre}{e.activo ? "" : " (pausada)"}</Text>
+            </Tooltip>
+          ))}
+          <Text size="sm" c="dimmed">· espera {data.automatico.horasEspera} h</Text>
+          {data.sinFechaInicio && <Text size="sm" c="red">· falta la fecha de inicio en Configuración → Facturación</Text>}
+        </Group>
       )}
 
       <Group mb="lg" gap="md" align="flex-end" wrap="wrap">

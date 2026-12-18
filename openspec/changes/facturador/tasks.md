@@ -58,7 +58,7 @@
 - [x] 8.3 `src/lib/facturadorProceso.ts`: aplicar el patrón a cada candidato, pasar los omitidos a `OMITIDA` y guardar la posición después de cada uno; `src/lib/facturadorEmitir.ts`: el reclamo acepta `OMITIDA`
 - [x] 8.4 Configuración (API y `ConfigFacturacion.tsx`): opciones "Todas", "Una sí, una no" y "Personalizado" con N (1–99) y M (0–99), con descripción; un cambio de N o M reinicia la posición; verificar la validación — **pendiente: verificación en el navegador**
 - [x] 8.5 Facturador: estado "Facturación omitida" en el indicador, el filtro de estado y el orden de la columna; botón Facturar habilitado; totales con los omitidos dentro de lo no emitido; verificar en el navegador — el pie de totales pasa a "No emitido (pendiente, error u omitido)" — **pendiente: verificación en el navegador**
-- [ ] 8.6 Prueba con el cron en homologación: patrón 1/1 con candidatos conocidos, comprobar cuáles se emiten y cuáles quedan omitidos, que la corrida siguiente no los toma y que uno omitido se factura con el botón
+- [x] 8.6 Prueba con el cron en homologación: patrón 1/1 con candidatos conocidos, comprobar cuáles se emiten y cuáles quedan omitidos, que la corrida siguiente no los toma y que uno omitido se factura con el botón
 
 ## 9. Rango de montos: base y tope con switch (pedido del negocio, 2026-12-15)
 
@@ -72,6 +72,20 @@
 
 - [x] 10.1 Filtro múltiple "Monotributista" en el Facturador, junto al de método de pago: lo emitido se filtra por el emisor que lo emitió y lo no emitido por el emisor asociado hoy a su método
 - [ ] 10.2 Verificar en el navegador con los dos emisores de homologación
+
+## 11. Patrón por monotributista (pedido del negocio, 2026-12-19)
+
+- [x] 11.1 Migración solo en localhost: `posicionPatron` pasa de `FacturadorConfig` a `FacturadorEmisor` (por defecto 0)
+- [x] 11.2 `facturadorProceso.ts`: posición por emisor del método de cada candidato; `facturadorConfig.ts`: cambiar el patrón pone en 0 la posición de todos los emisores; texto del patrón en `ConfigFacturacion.tsx`
+- [x] 11.3 Prueba con el cron en homologación: "Una sí, una no" con pagos de los dos emisores intercalados
+
+## 12. Automático por monotributista (pedido del negocio, 2026-12-19)
+
+- [x] 12.1 Migración solo en localhost: `automatico` en `FacturadorEmisor` (por defecto false) y baja de `activo` en `FacturadorConfig`
+- [x] 12.2 Proceso: solo emisores activos con `automatico`; configuración: `PUT /api/config/facturacion/automatico` (ids, valor; exige fecha de inicio), y no se puede borrar la fecha con algún automático prendido
+- [x] 12.3 `ConfigFacturacion.tsx`: switch por emisor y "Activar todos" / "Pausar todos" en el bloque Facturación automática
+- [x] 12.4 Facturador: reemplazar el cartel por una línea discreta con el estado por monotributista y las horas de espera
+- [x] 12.5 Verificar en el navegador y con el cron: un emisor activo y otro pausado
 
 ## Workflow follow-up
 

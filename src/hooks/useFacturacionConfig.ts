@@ -40,3 +40,12 @@ export function useAsociarMetodo() {
   const invalidar = useInvalidar();
   return useMutation({ mutationFn: (m: MetodoConfig) => api("/api/config/facturacion/metodos", json("PUT", m)), onSuccess: invalidar });
 }
+
+/** Prende o pausa el automático de uno o varios emisores; guarda al instante. */
+export function useCambiarAutomatico() {
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (b: { ids: number[]; automatico: boolean }) => api("/api/config/facturacion/automatico", json("PUT", b)),
+    onSuccess: invalidar,
+  });
+}
