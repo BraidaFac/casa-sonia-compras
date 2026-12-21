@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import { Alert, Badge, Button, Group, NumberInput, SegmentedControl, Select, Stack, Switch, Table, Text } from "@mantine/core";
+import { Alert, Badge, Button, Group, Modal, NumberInput, SegmentedControl, Select, Stack, Switch, Table, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, RotateCcw } from "lucide-react";
 import { DateInput } from "@/components/ui/DateInput";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { useAsociarMetodo, useCambiarAutomatico, useFacturacionConfig, useGuardarConfigFacturador, useGuardarEmisor, type FacturacionConfig } from "@/hooks/useFacturacionConfig";
+import { useAsociarMetodo, useCambiarAutomatico, useFacturacionConfig, useGuardarConfigFacturador, useGuardarEmisor, useReiniciarEmisor, type FacturacionConfig } from "@/hooks/useFacturacionConfig";
 import type { ConfigFacturador, EmisorDto } from "@/lib/facturadorConfig";
 import { EmisorModal } from "./EmisorModal";
 import css from "./ConfigFacturacion.module.css";
@@ -29,7 +29,17 @@ export function ConfigFacturacion() {
 
 function Emisores({ emisores }: { emisores: EmisorDto[] }) {
   const [modal, setModal] = useState<{ emisor?: EmisorDto } | null>(null);
+  const [aReiniciar, setAReiniciar] = useState<EmisorDto | null>(null);
   const guardar = useGuardarEmisor();
+  const reiniciar = useReiniciarEmisor();
+  const confirmarReinicio = (e: EmisorDto) =>
+    reiniciar.mutate(e.id, {
+      onSuccess: (r) => {
+        setAReiniciar(null);
+        notifications.show({ color: "green", message: `${e.razonSocial}: ${r.borrados} pagos de prueba borrados; vuelven como pendientes en la próxima actualización` });
+      },
+      onError: (err) => notifications.show({ color: "red", message: err.message }),
+    });
   const alternar = (e: EmisorDto) =>
     guardar.mutate(
       { id: e.id, cuit: e.cuit, razonSocial: e.razonSocial, puntoVenta: e.puntoVenta, entorno: e.entorno, activo: !e.activo },
@@ -50,7 +60,7 @@ function Emisores({ emisores }: { emisores: EmisorDto[] }) {
       {emisores.length === 0 ? (
         <Text c="dimmed">Todavía no hay emisores. Cargá el CUIT, el punto de venta y el certificado de cada monotributista.</Text>
       ) : (
-        <Table.ScrollContainer minWidth={700}>
+        <Table.ScrollContainer minWidth={900}>
           <Table>
             <Table.Thead>
               <Table.Tr><Table.Th>Razón social</Table.Th><Table.Th>CUIT</Table.Th><Table.Th>PV</Table.Th><Table.Th>Entorno</Table.Th><Table.Th>Certificado vence</Table.Th><Table.Th>Activo</Table.Th><Table.Th /></Table.Tr>
@@ -66,7 +76,14 @@ function Emisores({ emisores }: { emisores: EmisorDto[] }) {
                     {porVencer(e.certVence) ? <Badge color="red">{new Date(e.certVence) < new Date() ? "Venció" : "Vence"} {fecha(e.certVence)}</Badge> : fecha(e.certVence)}
                   </Table.Td>
                   <Table.Td><Switch checked={e.activo} onChange={() => alternar(e)} aria-label="Activo" /></Table.Td>
-                  <Table.Td><Button variant="subtle" leftSection={<Pencil size={14} />} onClick={() => setModal({ emisor: e })}>Editar</Button></Table.Td>
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap">
+                      <Button variant="subtle" leftSection={<Pencil size={14} />} onClick={() => setModal({ emisor: e })}>Editar</Button>
+                      {e.entorno === "HOMOLOGACION" && (
+                        <Button variant="subtle" color="red" leftSection={<RotateCcw size={14} />} onClick={() => setAReiniciar(e)}>Reiniciar pagos</Button>
+                      )}
+                    </Group>
+                  </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
@@ -74,6 +91,20 @@ function Emisores({ emisores }: { emisores: EmisorDto[] }) {
         </Table.ScrollContainer>
       )}
       {modal && <EmisorModal emisor={modal.emisor} onClose={() => setModal(null)} />}
+      {aReiniciar && (
+        <Modal opened onClose={() => setAReiniciar(null)} title={`Reiniciar pagos de ${aReiniciar.razonSocial}`}>
+          <Stack>
+            <Text size="sm">
+              Se borran los pagos de prueba de este emisor (facturados en homologación, con error, pendientes y omitidos). En la próxima
+              actualización vuelven desde Odoo como pendientes, como si nunca se hubieran facturado. Hacelo antes de pasarlo a producción.
+            </Text>
+            <Group justify="flex-end">
+              <Button variant="default" onClick={() => setAReiniciar(null)}>Cancelar</Button>
+              <Button color="red" loading={reiniciar.isPending} onClick={() => confirmarReinicio(aReiniciar)}>Reiniciar</Button>
+            </Group>
+          </Stack>
+        </Modal>
+      )}
     </section>
   );
 }

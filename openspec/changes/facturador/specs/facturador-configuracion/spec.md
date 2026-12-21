@@ -61,6 +61,28 @@ Un `ADMIN` SHALL poder desactivar y reactivar un emisor. Un emisor inactivo no S
 - **WHEN** el `ADMIN` desactiva un emisor con métodos asociados
 - **THEN** los pagos de esos métodos quedan sin facturar (ni automática ni manualmente) hasta que se reactive
 
+### Requirement: Reinicio de pagos de homologación
+Un `ADMIN` SHALL poder reiniciar los pagos de un emisor en homologación: se borran los registros de sus pagos (los facturados o intentados por ese emisor y los pendientes u omitidos de sus métodos) y su posición del patrón vuelve a 0. La sincronización siguiente los vuelve a traer de Odoo como pendientes. El reinicio SHALL rechazarse si el emisor está en producción, tiene el automático activo o tiene comprobantes en proceso.
+
+#### Scenario: Reiniciar antes de pasar a producción
+- **WHEN** el `ADMIN` reinicia un emisor en homologación con el automático pausado
+- **THEN** sus pagos desaparecen del Facturador y, tras la próxima sincronización, vuelven como pendientes sin comprobante
+
+#### Scenario: Emisor en producción
+- **WHEN** el `ADMIN` intenta reiniciar un emisor en producción
+- **THEN** la app lo rechaza: las facturas reales no se borran
+
+#### Scenario: Automático activo
+- **WHEN** el `ADMIN` intenta reiniciar un emisor con el automático activo
+- **THEN** la app pide pausarlo primero
+
+### Requirement: Paso a producción sin pagos de prueba
+Un emisor en homologación con pagos facturados o intentados no SHALL poder pasar a producción sin reiniciar antes sus pagos.
+
+#### Scenario: Pasar a producción con pagos de prueba
+- **WHEN** el `ADMIN` cambia a producción un emisor que tiene pagos facturados en homologación
+- **THEN** la app lo rechaza y pide reiniciar los pagos de homologación primero
+
 ### Requirement: Asociación de métodos de pago a emisores
 El bloque Métodos de pago SHALL listar los métodos de pago activos del POS de Odoo, con su caja, y permitir asociar cada uno a un emisor o a ninguno. Solo los pagos de métodos asociados a un emisor SHALL ser facturables. La asociación es por método, no por diario.
 
