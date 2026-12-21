@@ -58,6 +58,11 @@ export const queryKeys = {
     config: () => ["estilos", "config"] as const,
   },
 
+  facturador: {
+    config: () => ["facturador", "config"] as const,
+    pagos: (filtros: object) => ["facturador", "pagos", filtros] as const,
+  },
+
   tesoreria: {
     config: (conOdoo: boolean) => ["tesoreria", "config", conOdoo] as const,
     catalogos: () => ["tesoreria", "catalogos"] as const,

@@ -25,6 +25,9 @@ services:
       GOOGLE_OAUTH_CLIENT_SECRET: ""
       GOOGLE_OAUTH_REFRESH_TOKEN: ""
       GOOGLE_DRIVE_ROOT_FOLDER_ID: ""
+      FACTURADOR_CLAVE_CIFRADO: ""
+      FACTURADOR_CRON: "1"
+      FACTURADOR_ODOO_ESCRITURA: "0"
     networks:
       - tu_red_existente   # <-- nombre de tu network en el compose
     depends_on:

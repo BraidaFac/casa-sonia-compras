@@ -55,6 +55,10 @@ model Employee {
   tesoreriaConfigCreada           TesoreriaConfig[]    @relation("TesoreriaConfigCreador")
   estilosConfigCreada             EstilosConfig[]      @relation("EstilosConfigCreador")
   fuentesSubidas                  FuenteSubida[]       @relation("FuenteSubidaCreador")
+  facturadorEmisoresCreados       FacturadorEmisor[]          @relation("FacturadorEmisorCreador")
+  facturadorMetodosCreados        FacturadorMetodo[]          @relation("FacturadorMetodoCreador")
+  facturadorConfigCreada          FacturadorConfig[]          @relation("FacturadorConfigCreador")
+  facturadorPagosEmitidos         FacturadorPago[]            @relation("FacturadorPagoEmitidoPor")
 
   @@map("employees")
 }
@@ -404,4 +408,127 @@ model FuenteSubida {
   actualizadoEn DateTime @updatedAt @map("actualizado_en")
 
   @@map("fuente_subida")
+}
+
+// ─── Facturador (Factura C de monotributistas ante ARCA) ─────────────────────
+
+enum FacturadorEntorno {
+  HOMOLOGACION
+  PRODUCCION
+}
+
+enum FacturadorEstado {
+  PENDIENTE
+  EN_PROCESO
+  EMITIDA
+  ERROR
+  OMITIDA // el patrón del automático decidió no facturarlo; solo se factura a mano
+}
+
+model FacturadorEmisor {
+  id            Int                @id @default(autoincrement())
+  cuit          String             @unique @db.VarChar(11)
+  razonSocial   String             @map("razon_social") @db.VarChar(120)
+  puntoVenta    Int                @map("punto_venta")
+  entorno       FacturadorEntorno  @default(HOMOLOGACION)
+  certPem       String             @map("cert_pem") @db.Text
+  claveCifrada  String             @map("clave_cifrada") @db.Text
+  certVence     DateTime           @map("cert_vence")
+  activo        Boolean            @default(true)
+  // Facturación automática de este emisor (design D12); `activo` además habilita la manual.
+  automatico    Boolean            @default(false)
+  // Lugar del próximo candidato de este emisor en el ciclo del patrón (design D11).
+  posicionPatron Int               @default(0) @map("posicion_patron")
+  metodos       FacturadorMetodo[]
+  pagos         FacturadorPago[]
+  creadoPorId   Int                @map("creado_por_id")
+  creadoPor     Employee           @relation("FacturadorEmisorCreador", fields: [creadoPorId], references: [id])
+  creadoEn      DateTime           @default(now()) @map("creado_en")
+  actualizadoEn DateTime           @updatedAt @map("actualizado_en")
+
+  @@map("facturador_emisores")
+}
+
+// Solo existen filas para métodos asociados; desasociar borra la fila.
+model FacturadorMetodo {
+  id            Int              @id @default(autoincrement())
+  odooMetodoId  Int              @unique @map("odoo_metodo_id")
+  nombre        String           @db.VarChar(150)
+  cajaNombre    String           @map("caja_nombre") @db.VarChar(150)
+  emisorId      Int              @map("emisor_id")
+  emisor        FacturadorEmisor @relation(fields: [emisorId], references: [id])
+  creadoPorId   Int              @map("creado_por_id")
+  creadoPor     Employee         @relation("FacturadorMetodoCreador", fields: [creadoPorId], references: [id])
+  creadoEn      DateTime         @default(now()) @map("creado_en")
+  actualizadoEn DateTime         @updatedAt @map("actualizado_en")
+
+  @@map("facturador_metodos")
+}
+
+model FacturadorConfig {
+  id             Int       @id @default(1)
+  horasEspera    Int       @default(72) @map("horas_espera")
+  tope           Decimal   @default(500000) @db.Decimal(14, 2)
+  // Rango de montos del automático; cada límite con su switch (apagado conserva el monto).
+  topeActivo     Boolean   @default(false) @map("tope_activo")
+  base           Decimal   @default(500000) @db.Decimal(14, 2)
+  baseActiva     Boolean   @default(true) @map("base_activa")
+  fechaInicio    DateTime? @map("fecha_inicio")
+  // Patrón del automático: facturar N, omitir M, en ciclo por emisor (design D11).
+  patronFacturar Int       @default(1) @map("patron_facturar")
+  patronOmitir   Int       @default(0) @map("patron_omitir")
+  creadoPorId    Int       @map("creado_por_id")
+  creadoPor      Employee  @relation("FacturadorConfigCreador", fields: [creadoPorId], references: [id])
+  creadoEn       DateTime  @default(now()) @map("creado_en")
+  actualizadoEn  DateTime  @updatedAt @map("actualizado_en")
+
+  @@map("facturador_config")
+}
+
+// Copia local de cada pos.payment facturable + su comprobante (1:1).
+model FacturadorPago {
+  id                Int               @id @default(autoincrement())
+  odooPagoId        Int               @unique @map("odoo_pago_id")
+  odooOrdenId       Int               @map("odoo_orden_id")
+  ordenNombre       String            @map("orden_nombre") @db.VarChar(64)
+  odooMetodoId      Int               @map("odoo_metodo_id")
+  metodoNombre      String            @map("metodo_nombre") @db.VarChar(150)
+  cajaNombre        String            @map("caja_nombre") @db.VarChar(150)
+  cliente           String            @default("") @db.VarChar(150)
+  monto             Decimal           @db.Decimal(14, 2)
+  fechaPago         DateTime          @map("fecha_pago")
+  estado            FacturadorEstado  @default(PENDIENTE)
+  errorMensaje      String?           @map("error_mensaje") @db.Text
+  emisorId          Int?              @map("emisor_id")
+  emisor            FacturadorEmisor? @relation(fields: [emisorId], references: [id])
+  ptoVta            Int?              @map("pto_vta")
+  cbteNroIntento    Int?              @map("cbte_nro_intento")
+  cbteNro           Int?              @map("cbte_nro")
+  cae               String?           @db.VarChar(20)
+  caeVence          DateTime?         @map("cae_vence")
+  fechaCbte         String?           @map("fecha_cbte") @db.VarChar(8)
+  emitidoPorId      Int?              @map("emitido_por_id")
+  emitidoPor        Employee?         @relation("FacturadorPagoEmitidoPor", fields: [emitidoPorId], references: [id])
+  emitidoEn         DateTime?         @map("emitido_en")
+  notaOdooPendiente Boolean           @default(false) @map("nota_odoo_pendiente")
+  creadoEn          DateTime          @default(now()) @map("creado_en")
+  actualizadoEn     DateTime          @updatedAt @map("actualizado_en")
+
+  @@index([estado, fechaPago])
+  @@index([odooMetodoId])
+  @@map("facturador_pagos")
+}
+
+model AfipToken {
+  id            Int               @id @default(autoincrement())
+  cuit          String            @db.VarChar(11)
+  servicio      String            @db.VarChar(20)
+  entorno       FacturadorEntorno
+  token         String            @db.Text
+  sign          String            @db.Text
+  vence         DateTime
+  actualizadoEn DateTime          @updatedAt @map("actualizado_en")
+
+  @@unique([cuit, servicio, entorno])
+  @@map("afip_tokens")
 }

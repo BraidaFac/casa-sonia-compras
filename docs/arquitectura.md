@@ -38,7 +38,7 @@ docs/                      esta documentación
 ## Autenticación y permisos
 
 - Login contra `employees` (bcrypt) → JWT HS256 de 365 días en cookie httpOnly `auth_token` con `employeeId`, `username`, `name`, `role`.
-- `src/proxy.ts`: exige token en todo salvo `/login`, `/api/auth/*` y estáticos; aplica bloqueos por prefijo para `EMPLEADO_BASICO` y `TESORERO` (allowlist), `MANAGER` (bloquea Tesorería) y `EMPLEADO` (bloquea `/empleados` y Tesorería).
+- `src/proxy.ts`: exige token en todo salvo `/login`, `/api/auth/*` y estáticos; aplica bloqueos por prefijo para `EMPLEADO_BASICO` y `TESORERO` (allowlist), `MANAGER` (bloquea Tesorería) y `EMPLEADO` (bloquea `/empleados` y Tesorería); `/facturador`, `/api/facturador/**` y `/api/config/facturacion/**` solo para `ADMIN`.
 - API: `withAuth(handler, { roles })` (`src/lib/withAuth.ts`) → 401 sin sesión, 403 si el rol no está. `requireRole` en `lib/auth.ts` existe pero no se usa.
 - Menú: filtros en `src/components/layout/Sidebar.tsx`.
 - **Agregar una sección nueva implica tocar las tres capas**: proxy (si algún rol no debe entrar), `withAuth` en cada ruta y el Sidebar.
@@ -59,6 +59,8 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /tesoreria/resumen | ✓ | — | — | — | ✓ |
 | /configuracion → pestaña Tesorería | ✓ | — | — | — | — |
 | /configuracion → pestaña Estilos | ✓ | — | — | — | — |
+| /facturador | ✓ | — | — | — | — |
+| /configuracion → pestaña Facturación | ✓ | — | — | — | — |
 
 **API**
 
@@ -85,6 +87,8 @@ A = ADMIN, M = MANAGER, E = EMPLEADO ("Encargado"), B = EMPLEADO_BASICO ("Emplea
 | /api/tesoreria/config | PUT | A |
 | /api/config/estilos | GET, PUT, DELETE | A |
 | /api/config/estilos/fuentes, /api/config/estilos/fuentes/[id] | GET, POST / DELETE | A |
+| /api/config/facturacion/** | GET, POST, PUT | A |
+| /api/facturador/pagos, /api/facturador/sincronizar, /api/facturador/pagos/[id]/facturar | GET, POST | A |
 | /uploads/fuentes/* (archivos de fuentes subidas) | GET | Público (los usa `/login`) |
 
 ## Arranque de la app
@@ -120,7 +124,17 @@ Convención para modelos nuevos: nombres en español, `creadoPorId` / `creadoEn`
 
 ## Servicios externos (variables de entorno)
 
-Ver `.env.example`. `DATABASE_URL`, `JWT_SECRET`, `ODOO_URL`/`ODOO_DB`/`ODOO_API_KEY`, `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` (descripciones y HEX con IA), `DEFAULT_PRICE_COEFICIENTE` y `NEXT_PUBLIC_DEFAULT_PRICE_COEFICIENTE` (coeficiente costo→venta, 2.2). Las variables `GOOGLE_*` están declaradas pero **la sincronización con Google Drive no está implementada** (`api/drive-image` y `api/upload-image` son carpetas vacías).
+Ver `.env.example`. `DATABASE_URL`, `JWT_SECRET`, `ODOO_URL`/`ODOO_DB`/`ODOO_API_KEY`, `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` (descripciones y HEX con IA), `DEFAULT_PRICE_COEFICIENTE` y `NEXT_PUBLIC_DEFAULT_PRICE_COEFICIENTE` (coeficiente costo→venta, 2.2). Las variables `GOOGLE_*` están declaradas pero **la sincronización con Google Drive no está implementada** (`api/drive-image` y `api/upload-image` son carpetas vacías). Facturador (ARCA): `FACTURADOR_CLAVE_CIFRADO`, `FACTURADOR_CRON` / `FACTURADOR_CRON_EXPR` y `FACTURADOR_ODOO_ESCRITURA` (ver su sección).
+
+## Facturador (ARCA)
+
+- **Núcleo reutilizable** `src/lib/afip/`: `crearClienteAfip({ cuit, certPem, keyPem, entorno, almacenTokens })` devuelve `ultimoAutorizado`, `solicitarCae` y `consultarComprobante`. No importa Prisma, Next ni Odoo: para reusarlo en otro proyecto se copia la carpeta y se implementa `AlmacenTokens` (`leer`/`guardar` del ticket de WSAA por CUIT, servicio y entorno). El entorno (homologación o producción) es por emisor, nunca por `NODE_ENV`. Verificación: `pnpm afip:check`; prueba real: `scripts/afip-homo.mts`.
+- **Dominio** `src/lib/facturador*.ts`: los pagos facturables se copian de Odoo a `facturador_pagos`. Un pago se factura una sola vez: reclamo atómico de la fila, un mutex en memoria por emisor para la numeración (una sola instancia de la app) y `FECompConsultar` para recuperar emisiones interrumpidas.
+- **Proceso automático**: tarea programada en `src/instrumentation.ts`, activa con `FACTURADOR_CRON=1`. Corre según `FACTURADOR_CRON_EXPR` en hora argentina; por defecto `0 */12 * * *` (0:00 y 12:00). Cada corrida sincroniza, repara emisiones colgadas, reintenta notas en Odoo y, si el automático está activo en Configuración, recorre hasta 50 pagos pendientes vencidos (con el intervalo por defecto, hasta 100 por día) y a cada uno lo factura u omite según el patrón de Configuración (facturar N, omitir M; por defecto "Todas"). Los omitidos quedan en `OMITIDA`: el automático no los vuelve a tomar y se facturan a mano. Solo toma pagos dentro del rango de montos: base (por defecto activa en 500.000; debajo quedan como "Debajo de la base", facturables a mano) y tope (por defecto apagado; arriba quedan como "Supera el tope", no facturables). Ambos estados se calculan, no se guardan. Para probar en local: `FACTURADOR_CRON=1` y `FACTURADOR_CRON_EXPR="* * * * *"`.
+
+- **Variables**: `FACTURADOR_CLAVE_CIFRADO` (32 bytes base64; cifra las claves privadas de los emisores; cambiarla obliga a recargarlas), `FACTURADOR_CRON` y `FACTURADOR_CRON_EXPR`, `FACTURADOR_ODOO_ESCRITURA` (`1` habilita escribir la constancia en `pos.order.internal_note`).
+- **Respuesta incierta de ARCA**: si ARCA no responde durante la emisión (timeout o respuesta inválida), el pago queda "En proceso" con el número intentado y no se vuelve a numerar en esa corrida. La corrida siguiente, al reparar los "En proceso" de más de 10 minutos, consulta ARCA (`FECompConsultar`) y registra el comprobante existente o libera el pago. Con el intervalo por defecto, esa verificación puede tardar hasta 12 horas.
+- **Homologación**: no escribe notas en Odoo. Antes de pasar un emisor a PRODUCCION hay que borrar sus filas de homologación de `facturador_pagos` (si no, parecerían ya facturadas); la próxima sincronización las vuelve a crear como pendientes. No se puede cambiar CUIT, punto de venta o entorno de un emisor con pagos "En proceso".
 
 ## Deuda conocida
 
