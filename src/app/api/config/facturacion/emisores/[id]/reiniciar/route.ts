@@ -16,7 +16,13 @@ export const POST = withAuth(async (_req, _payload, ctx) => {
   const metodos = emisor.metodos.map((m) => m.odooMetodoId);
   const [{ count }] = await prisma.$transaction([
     // Los suyos (emitidos, con error o intentados) y los sin emisor de sus métodos (pendientes, omitidos). Nunca los de otro emisor.
-    prisma.facturadorPago.deleteMany({ where: { OR: [{ emisorId: id }, { emisorId: null, odooMetodoId: { in: metodos } }] } }),
+    // Las condiciones se repiten en el borrado: si entre el chequeo y acá el emisor pasó a producción o empezó una emisión, esas filas no se tocan.
+    prisma.facturadorPago.deleteMany({
+      where: {
+        estado: { not: "EN_PROCESO" },
+        OR: [{ emisorId: id, emisor: { entorno: "HOMOLOGACION" } }, { emisorId: null, odooMetodoId: { in: metodos } }],
+      },
+    }),
     prisma.facturadorEmisor.update({ where: { id }, data: { posicionPatron: 0 } }),
   ]);
   return NextResponse.json({ borrados: count });

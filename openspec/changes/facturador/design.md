@@ -97,7 +97,7 @@ Pedido del negocio (2026-12-19): prender o pausar el automático de cada monotri
 Pedido del negocio (2026-12-22): probar en producción con certificados de homologación y después pasar a real sin que los pagos de prueba parezcan facturados.
 - **Qué borra:** los `FacturadorPago` con `emisorId` del emisor (emitidos, con error o intentados por él) y los que no tienen emisor y son de sus métodos (pendientes y omitidos). No toca pagos emitidos por otro emisor, aunque el método haya cambiado de dueño. Pone `posicionPatron` en 0.
 - **Por qué borrar y no marcar:** la sincronización recorre todos los pagos desde la fecha de inicio y crea los que faltan, así que borrar alcanza para que vuelvan como pendientes. Sin columnas nuevas ni migración.
-- **Guardas:** solo emisores en `HOMOLOGACION` (borrar facturas reales llevaría a facturar dos veces), con el automático pausado (si no, la corrida siguiente vuelve a facturar) y sin `EN_PROCESO`. Además, pasar un emisor de homologación a producción se rechaza mientras tenga pagos con su `emisorId`.
+- **Guardas:** solo emisores en `HOMOLOGACION` (borrar facturas reales llevaría a facturar dos veces), con el automático pausado (si no, la corrida siguiente vuelve a facturar) y sin `EN_PROCESO`. Además, cambiar el entorno de un emisor en cualquier sentido se rechaza mientras tenga pagos con su `emisorId`: de homologación a producción los de prueba parecerían reales, y de producción a homologación el reinicio podría borrar facturas reales.
 - **Dónde:** `POST /api/config/facturacion/emisores/[id]/reiniciar` (ADMIN) y un botón "Reiniciar pagos" en la fila del emisor, con confirmación.
 
 ### 10. Modelo de datos (Prisma)

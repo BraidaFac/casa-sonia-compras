@@ -77,11 +77,15 @@ Un `ADMIN` SHALL poder reiniciar los pagos de un emisor en homologación: se bor
 - **THEN** la app pide pausarlo primero
 
 ### Requirement: Paso a producción sin pagos de prueba
-Un emisor en homologación con pagos facturados o intentados no SHALL poder pasar a producción sin reiniciar antes sus pagos.
+Un emisor en homologación con pagos facturados o intentados no SHALL poder pasar a producción sin reiniciar antes sus pagos. Un emisor en producción con pagos facturados o intentados no SHALL poder volver a homologación.
 
 #### Scenario: Pasar a producción con pagos de prueba
 - **WHEN** el `ADMIN` cambia a producción un emisor que tiene pagos facturados en homologación
 - **THEN** la app lo rechaza y pide reiniciar los pagos de homologación primero
+
+#### Scenario: Volver a homologación con facturas reales
+- **WHEN** el `ADMIN` cambia a homologación un emisor en producción que tiene facturas emitidas
+- **THEN** la app lo rechaza, así "Reiniciar pagos" nunca borra facturas reales
 
 ### Requirement: Asociación de métodos de pago a emisores
 El bloque Métodos de pago SHALL listar los métodos de pago activos del POS de Odoo, con su caja, y permitir asociar cada uno a un emisor o a ninguno. Solo los pagos de métodos asociados a un emisor SHALL ser facturables. La asociación es por método, no por diario.
