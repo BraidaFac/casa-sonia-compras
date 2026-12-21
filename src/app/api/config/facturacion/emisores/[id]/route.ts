@@ -16,6 +16,10 @@ export const PUT = withAuth(async (req: NextRequest, _payload, ctx) => {
     const enProceso = await prisma.facturadorPago.count({ where: { emisorId: id, estado: "EN_PROCESO" } });
     if (enProceso) return NextResponse.json({ error: "El emisor tiene comprobantes en proceso; esperá a que se resuelvan" }, { status: 409 });
   }
+  // Pagos de prueba con su emisorId parecerían facturados en producción (design D13).
+  if (existente.entorno === "HOMOLOGACION" && entorno === "PRODUCCION" && (await prisma.facturadorPago.count({ where: { emisorId: id } }))) {
+    return NextResponse.json({ error: "Tiene pagos facturados en homologación: reinicialos antes de pasar a producción" }, { status: 409 });
+  }
   try {
     const e = await prisma.facturadorEmisor.update({ where: { id }, data: r.datos });
     return NextResponse.json({ emisor: emisorDto(e) });

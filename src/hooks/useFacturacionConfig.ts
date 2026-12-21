@@ -49,3 +49,12 @@ export function useCambiarAutomatico() {
     onSuccess: invalidar,
   });
 }
+
+/** Borra los pagos de prueba de un emisor en homologación; vuelven como pendientes en la próxima sincronización. */
+export function useReiniciarEmisor() {
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (id: number) => api<{ borrados: number }>(`/api/config/facturacion/emisores/${id}/reiniciar`, { method: "POST" }),
+    onSuccess: invalidar,
+  });
+}

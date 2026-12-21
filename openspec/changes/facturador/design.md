@@ -93,6 +93,13 @@ Pedido del negocio (2026-12-19): prender o pausar el automático de cada monotri
 - **Guardado:** cada switch guarda al instante (`PUT /api/config/facturacion/automatico` con ids y valor), sin revalidar el certificado como la edición del emisor. Activar exige fecha de inicio guardada.
 - **Aviso en el Facturador:** una línea discreta con un indicador por monotributista, en lugar del cartel de color.
 
+### 13. Reinicio de pagos de homologación
+Pedido del negocio (2026-12-22): probar en producción con certificados de homologación y después pasar a real sin que los pagos de prueba parezcan facturados.
+- **Qué borra:** los `FacturadorPago` con `emisorId` del emisor (emitidos, con error o intentados por él) y los que no tienen emisor y son de sus métodos (pendientes y omitidos). No toca pagos emitidos por otro emisor, aunque el método haya cambiado de dueño. Pone `posicionPatron` en 0.
+- **Por qué borrar y no marcar:** la sincronización recorre todos los pagos desde la fecha de inicio y crea los que faltan, así que borrar alcanza para que vuelvan como pendientes. Sin columnas nuevas ni migración.
+- **Guardas:** solo emisores en `HOMOLOGACION` (borrar facturas reales llevaría a facturar dos veces), con el automático pausado (si no, la corrida siguiente vuelve a facturar) y sin `EN_PROCESO`. Además, pasar un emisor de homologación a producción se rechaza mientras tenga pagos con su `emisorId`.
+- **Dónde:** `POST /api/config/facturacion/emisores/[id]/reiniciar` (ADMIN) y un botón "Reiniciar pagos" en la fila del emisor, con confirmación.
+
 ### 10. Modelo de datos (Prisma)
 - `FacturadorEmisor`: cuit @unique, razonSocial, puntoVenta, entorno (`HOMOLOGACION | PRODUCCION`), certPem, claveCifrada, certVence, activo, automatico (por defecto false, decisión 12), posicionPatron (por defecto 0, decisión 11), más los campos de auditoría.
 - `FacturadorMetodo`: odooMetodoId @unique, nombre, cajaNombre, emisorId. Solo existen filas para los métodos asociados; desasociar borra la fila.
@@ -117,7 +124,7 @@ Se siguen las convenciones: nombres en español, `@@map` en snake_case y `creado
 2. Variables nuevas `FACTURADOR_CLAVE_CIFRADO`, `FACTURADOR_CRON` (y opcional `FACTURADOR_CRON_EXPR`) en `.env`, `.env.example` y `docker-compose.vps.yml`.
 3. Deploy con la facturación automática **pausada** en todos los emisores (es el valor por defecto).
 4. Cargar un emisor en homologación, asociar un método, facturar un pago a mano y comprobar el CAE.
-5. Pasar el emisor a producción con su certificado, fijar la fecha de inicio y activar.
+5. Pausar el automático, reiniciar los pagos de homologación del emisor (decisión 13), pasarlo a producción con su certificado, fijar la fecha de inicio y activar.
 6. **Rollback:** pausar todos en Configuración o poner `FACTURADOR_CRON=0`. Las facturas emitidas son válidas ante ARCA y no se revierten.
 
 ## Open Questions

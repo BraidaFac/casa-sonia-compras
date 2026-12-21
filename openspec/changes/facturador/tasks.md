@@ -87,6 +87,13 @@
 - [x] 12.4 Facturador: reemplazar el cartel por una línea discreta con el estado por monotributista y las horas de espera
 - [x] 12.5 Verificar en el navegador y con el cron: un emisor activo y otro pausado
 
+## 13. Reinicio de pagos de homologación (pedido del negocio, 2026-12-22)
+
+- [x] 13.1 `POST /api/config/facturacion/emisores/[id]/reiniciar` (ADMIN): solo homologación, automático pausado y sin `EN_PROCESO`; borra los pagos del emisor y pone la posición del patrón en 0
+- [x] 13.2 `PUT /api/config/facturacion/emisores/[id]`: rechazar el paso de homologación a producción si el emisor tiene pagos con su `emisorId`
+- [x] 13.3 `ConfigFacturacion.tsx`: botón "Reiniciar pagos" en la fila de cada emisor en homologación, con confirmación
+- [x] 13.4 Verificar en el navegador: reiniciar un emisor y comprobar que sus pagos vuelven como pendientes
+
 ## Workflow follow-up
 
 - Pasar los emisores a producción y activar el automático según el Migration Plan de `design.md`.
