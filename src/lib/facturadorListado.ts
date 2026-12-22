@@ -14,7 +14,9 @@ export type FiltrosFacturador = { emisores: number[]; metodos: number[]; cajas: 
 
 export type PagoFila = {
   id: number; fechaPago: string; metodoNombre: string; cajaNombre: string; ordenNombre: string; cliente: string; monto: number;
-  estado: EstadoVisible; numero: string | null; cae: string | null; caeVence: string | null; errorMensaje: string | null; motivo: string | null;
+  estado: EstadoVisible; numero: string | null; cae: string | null; caeVence: string | null; fechaCbte: string | null; errorMensaje: string | null; motivo: string | null;
+  /** El que emitió si está Emitida; si no, el asociado hoy a su método (design D14). */
+  emisor: { nombre: string; cuit: string; puntoVenta: number } | null;
 };
 
 export type RespuestaListado = {
@@ -54,7 +56,7 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
   const [cfg, asociados, emisores] = await Promise.all([
     cargarConfigFacturador(),
     prisma.facturadorMetodo.findMany({ include: { emisor: { select: { activo: true } } } }),
-    prisma.facturadorEmisor.findMany({ select: { id: true, razonSocial: true, activo: true, automatico: true } }),
+    prisma.facturadorEmisor.findMany({ select: { id: true, razonSocial: true, cuit: true, puntoVenta: true, activo: true, automatico: true } }),
   ]);
   // Monotributista: lo emitido, por quien lo emitió; lo demás, por el emisor asociado hoy a su método.
   const porEmisor = f.emisores.length
@@ -64,6 +66,8 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
       ] }]
     : [];
   const activoDe = new Map(asociados.map((m) => [m.odooMetodoId, m.emisor.activo]));
+  const emisorDeMetodo = new Map(asociados.map((m) => [m.odooMetodoId, m.emisorId]));
+  const emisorPorId = new Map(emisores.map((e) => [e.id, e]));
   const hastaExcl = new Date(inicioDiaAR(f.hasta).getTime() + 86_400_000);
 
   const filas = await prisma.facturadorPago.findMany({
@@ -88,12 +92,15 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
   const todas: PagoFila[] = filas.map((p) => {
     const monto = Number(p.monto);
     const estado = estadoVisible(p.estado, monto, limites);
+    const emitida = p.estado === "EMITIDA" && p.emisorId != null;
+    const em = emisorPorId.get(emitida ? p.emisorId! : emisorDeMetodo.get(p.odooMetodoId) ?? -1);
     return {
       id: p.id, fechaPago: p.fechaPago.toISOString(), metodoNombre: p.metodoNombre, cajaNombre: p.cajaNombre,
       ordenNombre: p.ordenNombre, cliente: p.cliente, monto, estado,
       numero: p.cbteNro != null && p.ptoVta != null ? numeroCompleto(p.ptoVta, p.cbteNro) : null,
-      cae: p.cae, caeVence: p.caeVence?.toISOString() ?? null, errorMensaje: p.errorMensaje,
+      cae: p.cae, caeVence: p.caeVence?.toISOString() ?? null, fechaCbte: p.fechaCbte, errorMensaje: p.errorMensaje,
       motivo: motivoNoFacturable(estado, activoDe.has(p.odooMetodoId) ? activoDe.get(p.odooMetodoId)! : null),
+      emisor: em ? { nombre: em.razonSocial, cuit: em.cuit, puntoVenta: emitida && p.ptoVta != null ? p.ptoVta : em.puntoVenta } : null,
     };
   });
   // Se ordena antes de paginar: el orden abarca todo el filtro, no solo la página.

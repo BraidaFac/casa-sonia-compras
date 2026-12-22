@@ -101,6 +101,9 @@
 - [x] 14.3 `ConfigFacturacion.tsx`: selector de fecha del comprobante y aviso si las horas de espera superan 120 con "Fecha de la venta"
 - [x] 14.4 Facturador: ícono de calendario junto a Facturar con popover (`DateInput` de `src/components/ui`) y "Facturar con esta fecha"
 - [x] 14.5 Verificar en el navegador en homologación: ambas opciones, una fecha manual y una fecha rechazada
+- [x] 14.6 Facturador: diálogo de confirmación al pulsar Facturar (datos del comprobante, fecha editable, Cancelar / Confirmar y facturar) y quitar el ícono de calendario; `PagoFila.emisor` en el listado
+- [x] 14.7 Verificar en el navegador: cancelar, confirmar con la fecha propuesta y con otra
+- [x] 14.8 Columna Estado ARCA: número y fecha de la factura en la celda; tarjeta al pasar el mouse con CAE copiable, vencimiento y monotributista
 
 ## Workflow follow-up
 

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ActionIcon, Alert, Badge, Button, Group, MultiSelect, Pagination, Popover, SegmentedControl, Select, Stack, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Alert, Badge, Button, CopyButton, Group, HoverCard, Modal, MultiSelect, Pagination, SegmentedControl, Select, Stack, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { CalendarDays, RefreshCw } from "lucide-react";
+import { Check, Copy, RefreshCw } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui/Base";
 import { DateInput } from "@/components/ui/DateInput";
 import { DateRangeInput } from "@/components/ui/DateRangeInput";
@@ -122,12 +122,46 @@ export default function FacturadorPage() {
   );
 }
 
+/** "20261222" → "22/12/2026". */
+const fechaAfip = (s: string) => `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}`;
+const fechaCorta = (iso: string) => new Date(iso).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+
 function EstadoArca({ p }: { p: PagoFila }) {
   if (p.estado === "EMITIDA") {
     return (
       <div className={css.estado}>
         <Badge color="green">Emitida</Badge>
-        <Text size="xs">C {p.numero} · CAE {p.cae}</Text>
+        <HoverCard width={300} position="bottom-start" withArrow openDelay={150}>
+          <HoverCard.Target>
+            <span className={css.comprobante}>
+              <span className={css.numero}>C {p.numero}</span>
+              {p.fechaCbte && <span className={css.fechaCbte}>{fechaAfip(p.fechaCbte)}</span>}
+            </span>
+          </HoverCard.Target>
+          <HoverCard.Dropdown>
+            <dl className={css.datos}>
+              <dt>Comprobante</dt><dd className={css.mono}>Factura C {p.numero}</dd>
+              <dt>Fecha</dt><dd>{p.fechaCbte ? fechaAfip(p.fechaCbte) : "—"}</dd>
+              <dt>CAE</dt>
+              <dd className={css.cae}>
+                <span className={css.mono}>{p.cae}</span>
+                {p.cae && (
+                  <CopyButton value={p.cae}>
+                    {({ copied, copy }) => (
+                      <Tooltip label={copied ? "Copiado" : "Copiar CAE"}>
+                        <ActionIcon size="xs" variant="subtle" onClick={copy} aria-label="Copiar CAE">
+                          {copied ? <Check size={12} /> : <Copy size={12} />}
+                        </ActionIcon>
+                      </Tooltip>
+                    )}
+                  </CopyButton>
+                )}
+              </dd>
+              <dt>Vence CAE</dt><dd>{p.caeVence ? fechaCorta(p.caeVence) : "—"}</dd>
+              <dt>Monotributista</dt><dd>{p.emisor?.nombre ?? "—"}</dd>
+            </dl>
+          </HoverCard.Dropdown>
+        </HoverCard>
       </div>
     );
   }
@@ -142,43 +176,57 @@ function EstadoArca({ p }: { p: PagoFila }) {
 /** YYYY-MM-DD en hora argentina. */
 const diaArgentina = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(d);
 
-/** Facturar con la fecha de la configuración, o con otra elegida en el calendario (design D14). */
+const cuitConGuiones = (c: string) => `${c.slice(0, 2)}-${c.slice(2, 10)}-${c.slice(10)}`;
+
+/** Facturar abre una confirmación con los datos del comprobante y la fecha propuesta, editable (design D14). */
 function BotonFacturar({ p, modoFecha }: { p: PagoFila; modoFecha: RespuestaListado["fechaComprobante"] }) {
   const facturar = useFacturarPago();
   const [abierto, setAbierto] = useState(false);
   const [fecha, setFecha] = useState<string | null>(null);
-  const porDefecto = diaArgentina(modoFecha === "VENTA" ? new Date(p.fechaPago) : new Date());
-  const emitir = (elegida?: string) =>
-    facturar.mutate({ id: p.id, fecha: elegida }, {
+  const abrir = () => {
+    setFecha(diaArgentina(modoFecha === "VENTA" ? new Date(p.fechaPago) : new Date()));
+    setAbierto(true);
+  };
+  const confirmar = () =>
+    facturar.mutate({ id: p.id, fecha: fecha! }, {
       onSuccess: (r) => notifications.show({ color: "green", message: `Factura C ${r.numero} emitida` }),
       onError: (e) => notifications.show({ color: "red", title: "No se pudo facturar", message: e.message }),
+      onSettled: () => setAbierto(false),
     });
-  const controles = (
-    <Group gap={4} wrap="nowrap">
-      <Button size="xs" disabled={!!p.motivo} loading={facturar.isPending && facturar.variables?.id === p.id} onClick={() => emitir()}>
-        Facturar
-      </Button>
-      <Popover opened={abierto} onChange={setAbierto} position="bottom-end" withArrow trapFocus>
-        <Popover.Target>
-          <ActionIcon variant="default" size="md" aria-label="Facturar con otra fecha" disabled={!!p.motivo || facturar.isPending}
-            onClick={() => { setFecha(porDefecto); setAbierto((o) => !o); }}>
-            <CalendarDays size={14} />
-          </ActionIcon>
-        </Popover.Target>
-        <Popover.Dropdown>
-          <Stack gap="xs">
-            <DateInput label="Fecha de la factura" value={fecha} popoverProps={{ withinPortal: false }}
-              // "YYYY-MM-DD" se interpreta como medianoche UTC: se vuelve a texto en UTC para no correr el día.
-              onChange={(d) => setFecha(d ? d.toISOString().slice(0, 10) : null)} />
-            <Button size="xs" disabled={!fecha} onClick={() => { setAbierto(false); emitir(fecha!); }}>
-              Facturar con esta fecha
-            </Button>
-          </Stack>
-        </Popover.Dropdown>
-      </Popover>
-    </Group>
+  const boton = (
+    <Button size="xs" disabled={!!p.motivo} loading={facturar.isPending} onClick={abrir}>
+      Facturar
+    </Button>
   );
-  return p.motivo ? <Tooltip label={p.motivo}><span>{controles}</span></Tooltip> : controles;
+  return (
+    <>
+      {p.motivo ? <Tooltip label={p.motivo}><span>{boton}</span></Tooltip> : boton}
+      <Modal opened={abierto} onClose={() => !facturar.isPending && setAbierto(false)} title="Confirmar factura" centered>
+        <Stack gap="md">
+          <dl className={css.datos}>
+            <dt>Comprobante</dt><dd>Factura C a consumidor final</dd>
+            <dt>Monotributista</dt>
+            <dd>{p.emisor ? `${p.emisor.nombre} · CUIT ${cuitConGuiones(p.emisor.cuit)} · PV ${p.emisor.puntoVenta}` : "—"}</dd>
+            <dt>Monto</dt><dd className={css.mono}>{pesos.format(p.monto)}</dd>
+            <dt>Orden</dt><dd>{p.ordenNombre}</dd>
+            <dt>Cliente</dt><dd>{p.cliente || "—"}</dd>
+            <dt>Fecha del pago</dt><dd>{fechaHora(p.fechaPago)}</dd>
+          </dl>
+          <DateInput
+            label="Fecha de la factura"
+            description={modoFecha === "VENTA" ? "Propuesta: la fecha de la venta" : "Propuesta: la fecha de hoy"}
+            value={fecha}
+            // "YYYY-MM-DD" se interpreta como medianoche UTC: se vuelve a texto en UTC para no correr el día.
+            onChange={(d) => setFecha(d ? d.toISOString().slice(0, 10) : null)}
+          />
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setAbierto(false)} disabled={facturar.isPending}>Cancelar</Button>
+            <Button onClick={confirmar} disabled={!fecha} loading={facturar.isPending}>Confirmar y facturar</Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </>
+  );
 }
 
 const columnasPagos = (modoFecha: RespuestaListado["fechaComprobante"]): Columna<PagoFila>[] => [

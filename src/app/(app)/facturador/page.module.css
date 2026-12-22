@@ -24,6 +24,32 @@
   gap: 2px;
 }
 
+/* Factura emitida: número + fecha; el detalle va en el HoverCard. */
+.comprobante {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: help;
+  white-space: nowrap;
+}
+
+.numero {
+  font-family: var(--cs-numeros-fuente);
+  font-size: var(--cs-tam-texto-chico);
+  border-bottom: 1px dotted var(--cs-texto-atenuado);
+}
+
+.fechaCbte {
+  font-size: var(--cs-tam-etiqueta);
+  color: var(--cs-texto-atenuado);
+}
+
+.cae {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .error {
   color: var(--cs-error);
   max-width: 280px;
@@ -54,6 +80,24 @@
   color: var(--cs-texto-atenuado);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+/* Datos del comprobante en el diálogo de confirmación. */
+.datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: var(--cs-tam-texto-chico);
+}
+
+.datos dt {
+  color: var(--cs-texto-atenuado);
+}
+
+.datos dd {
+  margin: 0;
+  color: var(--cs-texto);
 }
 
 @media (max-width: 639px) {

@@ -114,7 +114,7 @@ Un `ADMIN` SHALL poder facturar un pago individual desde el Facturador, sin espe
 - **THEN** se emite la factura como en cualquier facturación manual
 
 #### Scenario: Facturar con otra fecha
-- **WHEN** el `ADMIN` elige el 19/12 en el calendario de la fila y factura
+- **WHEN** el `ADMIN` elige el 19/12 en el diálogo de confirmación y confirma
 - **THEN** la factura sale con fecha 19/12, sin importar la configuración
 
 #### Scenario: Fecha rechazada por ARCA

@@ -36,11 +36,15 @@ El Facturador SHALL permitir ver la tabla por día (una fila por pago), por mes 
 - **THEN** cada fila es un mes con cantidad de pagos, monto emitido y monto no emitido
 
 ### Requirement: Indicador de estado
-Cada pago SHALL mostrar su estado ARCA en verde cuando está Emitida (con número y CAE a la vista) y en rojo en cualquier otro estado. Los pagos en "Supera el tope" o "Debajo de la base" SHALL destacarse en rojo en toda la fila. Los pagos en Error SHALL mostrar el mensaje de ARCA. Los pagos omitidos por el patrón SHALL mostrar la leyenda "Facturación omitida".
+Cada pago SHALL mostrar su estado ARCA en verde cuando está Emitida (con número y fecha de la factura a la vista, y el detalle al pasar el mouse) y en rojo en cualquier otro estado. Los pagos en "Supera el tope" o "Debajo de la base" SHALL destacarse en rojo en toda la fila. Los pagos en Error SHALL mostrar el mensaje de ARCA. Los pagos omitidos por el patrón SHALL mostrar la leyenda "Facturación omitida".
 
 #### Scenario: Pago emitido
 - **WHEN** un pago está Emitida
-- **THEN** el indicador es verde y muestra el número de factura y el CAE
+- **THEN** el indicador es verde y muestra el número y la fecha de la factura
+
+#### Scenario: Detalle de la factura emitida
+- **WHEN** el `ADMIN` pasa el mouse sobre el número de una factura emitida
+- **THEN** se ve una tarjeta con comprobante, fecha, CAE (con botón para copiarlo), vencimiento del CAE y monotributista
 
 #### Scenario: Pago sobre el tope
 - **WHEN** un pago supera el tope
@@ -67,14 +71,27 @@ Cada fila SHALL tener un botón "Facturar" habilitado solo cuando el pago está 
 
 #### Scenario: Facturar desde la fila
 - **WHEN** el `ADMIN` pulsa Facturar en un pago Pendiente
-- **THEN** el botón muestra que está procesando, y al terminar la fila pasa a Emitida o a Error con la notificación correspondiente
+- **THEN** se abre el diálogo de confirmación y no se emite nada hasta confirmar
 
-### Requirement: Facturar con otra fecha
-Junto al botón Facturar SHALL haber un ícono de calendario, habilitado en los mismos casos que el botón, que abre un selector de fecha iniciado en la fecha que usaría la configuración y un botón "Facturar con esta fecha".
+### Requirement: Confirmación al facturar
+Pulsar Facturar SHALL abrir un diálogo con los datos de la factura a emitir: tipo ("Factura C a consumidor final"), monotributista (razón social, CUIT y punto de venta), monto, orden, cliente, fecha del pago y la fecha de la factura, editable e iniciada en la que indica la configuración. SHALL tener los botones "Cancelar" y "Confirmar y facturar".
 
-#### Scenario: Facturar con fecha elegida
-- **WHEN** el `ADMIN` abre el calendario de un pago Pendiente, elige otra fecha y pulsa "Facturar con esta fecha"
-- **THEN** se factura el pago con esa fecha y la fila se actualiza como con el botón Facturar
+#### Scenario: Cancelar
+- **WHEN** el `ADMIN` pulsa Cancelar en el diálogo
+- **THEN** el diálogo se cierra y no se emite nada
+
+#### Scenario: Confirmar con la fecha propuesta
+- **GIVEN** la fecha del comprobante es "Fecha de la venta"
+- **WHEN** el `ADMIN` abre el diálogo de un pago del 18/12 y confirma sin cambiar la fecha
+- **THEN** la factura sale con fecha 18/12 y la fila pasa a Emitida con la notificación verde
+
+#### Scenario: Confirmar con otra fecha
+- **WHEN** el `ADMIN` cambia la fecha a 19/12 y confirma
+- **THEN** la factura sale con fecha 19/12
+
+#### Scenario: Rechazo de ARCA al confirmar
+- **WHEN** ARCA rechaza la factura confirmada
+- **THEN** el diálogo se cierra, se muestra la notificación roja con el mensaje de ARCA y el pago queda en Error
 
 ### Requirement: Totales de lo filtrado
 Debajo de la tabla el Facturador SHALL mostrar, para el conjunto filtrado completo, la cantidad de pagos y el monto total, desglosados en emitido, no emitido (pendiente, error, omitido o debajo de la base) y supera el tope.

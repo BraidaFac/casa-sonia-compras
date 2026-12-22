@@ -107,6 +107,8 @@ Pedido del negocio (2026-12-22): elegir si la factura sale con la fecha de emisi
 - **Automático:** procesa del más viejo al más nuevo, así que con "Fecha de la venta" las fechas salen en orden. Una manual con fecha posterior puede hacer rechazar a las siguientes del mismo punto de venta: quedan en Error y se corrigen a mano.
 - **Recuperación:** `FECompConsultar` no cambia; toma la fecha que devuelve ARCA.
 - **Alternativa descartada:** recortar la fecha a la ventana de ARCA sin avisar.
+- **UI:** Facturar abre un `Modal` de confirmación con los datos del comprobante y un `DateInput` con la fecha propuesta. Reemplaza al ícono de calendario con popover (pedido del negocio, 2026-12-22): el ícono no decía qué hacía y Facturar emitía sin confirmar.
+- **Datos del emisor en la fila:** `PagoFila.emisor` (razón social, CUIT, punto de venta): el que emitió si está Emitida; si no, el asociado hoy a su método.
 
 ### 10. Modelo de datos (Prisma)
 - `FacturadorEmisor`: cuit @unique, razonSocial, puntoVenta, entorno (`HOMOLOGACION | PRODUCCION`), certPem, claveCifrada, certVence, activo, automatico (por defecto false, decisión 12), posicionPatron (por defecto 0, decisión 11), más los campos de auditoría.
