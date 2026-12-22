@@ -36,7 +36,13 @@ export function useSincronizarFacturador() {
 export function useFacturarPago() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => api<{ numero: string }>(`/api/facturador/pagos/${id}/facturar`, { method: "POST" }),
+    // fecha (YYYY-MM-DD) opcional: si falta, la del comprobante sale de la configuración (design D14).
+    mutationFn: ({ id, fecha }: { id: number; fecha?: string }) =>
+      api<{ numero: string }>(`/api/facturador/pagos/${id}/facturar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fecha ? { fecha } : {}),
+      }),
     onSettled: () => qc.invalidateQueries({ queryKey: ["facturador", "pagos"] }),
   });
 }

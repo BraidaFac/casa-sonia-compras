@@ -4,7 +4,7 @@ import { AfipError, CBTE_TIPO, DOC_TIPO, crearClienteAfip, fechaAR, textoError }
 import { almacenTokensPrisma } from "@/lib/facturadorTokens";
 import { descifrar } from "@/lib/facturadorCifrado";
 import { cargarConfigFacturador } from "@/lib/facturadorConfig";
-import { conMutex, estadoVisible, inicioDiaAR, limitesDe, lineaNota, motivoNoFacturable, numeroCompleto } from "@/lib/facturadorReglas";
+import { conMutex, diaAR, estadoVisible, inicioDiaAR, limitesDe, lineaNota, motivoNoFacturable, numeroCompleto } from "@/lib/facturadorReglas";
 import { agregarNotaOrden } from "@/lib/odooFacturador";
 import type { FacturadorEmisor } from "../../prisma/generated/client";
 
@@ -41,7 +41,14 @@ async function registrarEmitida(
   return { ok: true, numero: numeroCompleto(ptoVta, r.numero) };
 }
 
-export async function emitirPago(pagoId: number, { empleadoId, origen }: { empleadoId: number | null; origen: Origen }): Promise<ResultadoEmision> {
+/** Fecha del comprobante en YYYYMMDD (design D14): la elegida a mano, la de la venta o la de hoy. */
+const fechaComprobante = (elegida: string | undefined, modo: "EMISION" | "VENTA", fechaPago: Date) =>
+  (elegida ?? (modo === "VENTA" ? diaAR(fechaPago) : null))?.replaceAll("-", "") ?? fechaAR();
+
+export async function emitirPago(
+  pagoId: number,
+  { empleadoId, origen, fecha }: { empleadoId: number | null; origen: Origen; fecha?: string },
+): Promise<ResultadoEmision> {
   const [pago, cfg] = await Promise.all([prisma.facturadorPago.findUnique({ where: { id: pagoId } }), cargarConfigFacturador()]);
   if (!pago) return { ok: false, error: "Pago no encontrado", status: 404 };
   const metodo = await prisma.facturadorMetodo.findUnique({ where: { odooMetodoId: pago.odooMetodoId }, include: { emisor: true } });
@@ -57,13 +64,13 @@ export async function emitirPago(pagoId: number, { empleadoId, origen }: { emple
   });
   if (tomado.count === 0) return { ok: false, error: "El pago ya está en proceso o facturado", status: 409 };
 
-  const r = await conMutex(`emisor-${emisor.id}`, () => emitirConNumero(pagoId, emisor, Number(pago.monto), origen));
+  const r = await conMutex(`emisor-${emisor.id}`, () => emitirConNumero(pagoId, emisor, Number(pago.monto), fechaComprobante(fecha, cfg.fechaComprobante, pago.fechaPago), origen));
   if (r.ok) await escribirNota(pagoId);
   return r;
 }
 
 /** Corre dentro del mutex del emisor: nadie más usa su numeración mientras tanto. */
-async function emitirConNumero(pagoId: number, emisor: FacturadorEmisor, monto: number, origen: Origen): Promise<ResultadoEmision> {
+async function emitirConNumero(pagoId: number, emisor: FacturadorEmisor, monto: number, fecha: string, origen: Origen): Promise<ResultadoEmision> {
   const afip = clienteDe(emisor);
   let numero: number;
   try {
@@ -75,7 +82,7 @@ async function emitirConNumero(pagoId: number, emisor: FacturadorEmisor, monto: 
   await prisma.facturadorPago.update({ where: { id: pagoId }, data: { cbteNroIntento: numero } });
   let cae;
   try {
-    cae = await afip.solicitarCae({ ptoVta: emisor.puntoVenta, numero, monto, fecha: fechaAR() });
+    cae = await afip.solicitarCae({ ptoVta: emisor.puntoVenta, numero, monto, fecha });
   } catch (e) {
     if (e instanceof AfipError && (e.tipo === "RECHAZO" || e.tipo === "AUTH")) return liberar(pagoId, "ERROR", textoError(e));
     // Resultado incierto (RED/XML/otro): ARCA puede estar procesando. NO se consulta ni se libera aquí;

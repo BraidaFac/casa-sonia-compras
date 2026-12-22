@@ -417,6 +417,11 @@ enum FacturadorEntorno {
   PRODUCCION
 }
 
+enum FacturadorFechaComprobante {
+  EMISION
+  VENTA
+}
+
 enum FacturadorEstado {
   PENDIENTE
   EN_PROCESO
@@ -477,6 +482,8 @@ model FacturadorConfig {
   // Patrón del automático: facturar N, omitir M, en ciclo por emisor (design D11).
   patronFacturar Int       @default(1) @map("patron_facturar")
   patronOmitir   Int       @default(0) @map("patron_omitir")
+  // Fecha con que sale la factura (design D14); la manual puede elegir otra.
+  fechaComprobante FacturadorFechaComprobante @default(EMISION) @map("fecha_comprobante")
   creadoPorId    Int       @map("creado_por_id")
   creadoPor      Employee  @relation("FacturadorConfigCreador", fields: [creadoPorId], references: [id])
   creadoEn       DateTime  @default(now()) @map("creado_en")

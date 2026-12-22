@@ -6,15 +6,15 @@ import type { FacturadorEmisor } from "../../prisma/generated/client";
 
 export type ConfigFacturador = {
   horasEspera: number; tope: number; topeActivo: boolean; base: number; baseActiva: boolean;
-  fechaInicio: string | null; patronFacturar: number; patronOmitir: number;
+  fechaInicio: string | null; patronFacturar: number; patronOmitir: number; fechaComprobante: "EMISION" | "VENTA";
 };
 
-export const CONFIG_POR_DEFECTO: ConfigFacturador = { horasEspera: 72, tope: 500_000, topeActivo: false, base: 500_000, baseActiva: true, fechaInicio: null, patronFacturar: 1, patronOmitir: 0 };
+export const CONFIG_POR_DEFECTO: ConfigFacturador = { horasEspera: 72, tope: 500_000, topeActivo: false, base: 500_000, baseActiva: true, fechaInicio: null, patronFacturar: 1, patronOmitir: 0, fechaComprobante: "EMISION" };
 
 export async function cargarConfigFacturador(): Promise<ConfigFacturador> {
   const c = await prisma.facturadorConfig.findUnique({ where: { id: 1 } });
   if (!c) return CONFIG_POR_DEFECTO;
-  return { horasEspera: c.horasEspera, tope: Number(c.tope), topeActivo: c.topeActivo, base: Number(c.base), baseActiva: c.baseActiva, fechaInicio: c.fechaInicio ? diaAR(c.fechaInicio) : null, patronFacturar: c.patronFacturar, patronOmitir: c.patronOmitir };
+  return { horasEspera: c.horasEspera, tope: Number(c.tope), topeActivo: c.topeActivo, base: Number(c.base), baseActiva: c.baseActiva, fechaInicio: c.fechaInicio ? diaAR(c.fechaInicio) : null, patronFacturar: c.patronFacturar, patronOmitir: c.patronOmitir, fechaComprobante: c.fechaComprobante };
 }
 
 /** Valida y guarda. Devuelve el error para el usuario o null. */
@@ -43,7 +43,7 @@ export async function guardarConfigFacturador(b: Partial<ConfigFacturador>, empl
   const cambioPatron = !actual || actual.patronFacturar !== facturar || actual.patronOmitir !== omitir;
   const datos = {
     horasEspera: horas, tope, topeActivo, base, baseActiva, fechaInicio: fecha ? inicioDiaAR(fecha) : null,
-    patronFacturar: facturar, patronOmitir: omitir,
+    patronFacturar: facturar, patronOmitir: omitir, fechaComprobante: b.fechaComprobante === "VENTA" ? ("VENTA" as const) : ("EMISION" as const),
   };
   await prisma.$transaction([
     prisma.facturadorConfig.upsert({ where: { id: 1 }, create: { id: 1, ...datos, creadoPorId: empleadoId }, update: datos }),

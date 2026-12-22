@@ -10,6 +10,7 @@ Los cobros del POS que entran a cuentas de monotributistas (por ejemplo "Ruta436
 - **Emisión de Factura C** (tipo 11, consumidor final, sin IVA discriminado) contra el web service WSFE de ARCA, con el CUIT y punto de venta del emisor asociado al método de pago. Un pago se factura **una sola vez** (idempotencia por id de `pos.payment`).
 - **Facturación automática**: un proceso periódico factura los pagos pendientes cuya fecha de pago tenga más de N horas (por defecto 72). Se puede **pausar** sin perder la configuración.
 - **Patrón de facturación automática**: el automático factura N pagos y omite M, en ciclo y por orden de fecha de pago ("Todas" = 1/0, por defecto; "Una sí, una no" = 1/1; o cualquier N/M). El negocio factura algunos cobros a mano y decide la proporción. Los omitidos quedan en el estado **"Facturación omitida"**: el automático no los vuelve a tomar y el `ADMIN` puede facturarlos después con el botón.
+- **Fecha del comprobante**: configuración general con dos opciones, "Fecha de emisión" (por defecto) o "Fecha de la venta"; la usan el automático y el botón Facturar. Junto al botón, un ícono de calendario permite facturar ese pago con otra fecha. Si ARCA rechaza la fecha, el pago queda en Error y se reintenta con otra.
 - **Rango de montos** (base y tope, cada uno con su switch):
   - **Base**: con la base activa, el automático solo factura pagos de monto igual o mayor a la base. Los menores se muestran en rojo como "Debajo de la base" y se pueden facturar a mano. Por defecto activa en 500.000.
   - **Tope**: con el tope activo, los pagos de monto mayor al tope no se facturan ni automática ni manualmente; se muestran en rojo como "Supera el tope" con el botón deshabilitado. Por defecto inactivo (sin techo).
@@ -18,7 +19,7 @@ Los cobros del POS que entran a cuentas de monotributistas (por ejemplo "Ruta436
 - **Pestaña "Facturación" en Configuración** (solo `ADMIN`):
   - **Emisores**: alta, edición y baja de monotributistas (CUIT, razón social, punto de venta de ARCA, entorno homologación/producción, certificado y clave privada). La clave se guarda cifrada y no se vuelve a mostrar.
   - **Métodos de pago**: lista de métodos del POS de Odoo, cada uno asociado a un emisor o a ninguno. El vínculo es **por método** (no por diario) para poder facturar, por ejemplo, "MP Vale - Ruta" y no "MP Vale - Estribo".
-  - **Automático**: activado/pausado por monotributista (con opción para todos), horas de espera, base y tope (con sus switches) y patrón (facturar N, omitir M).
+  - **Automático**: activado/pausado por monotributista (con opción para todos), horas de espera, base y tope (con sus switches), patrón (facturar N, omitir M) y fecha del comprobante.
 - **Núcleo de ARCA reutilizable** (`src/lib/afip/`): autenticación WSAA y cliente WSFE, sin dependencias de Next, Prisma ni Odoo. Toma como referencia la implementación de OpticaCriado (firma CMS, sobre SOAP, normalización de errores) corrigiendo sus defectos conocidos. El QR fiscal queda para cuando exista el PDF.
 
 ### Roles

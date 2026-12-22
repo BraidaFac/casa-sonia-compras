@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Group, MultiSelect, Pagination, SegmentedControl, Select, Stack, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Alert, Badge, Button, Group, MultiSelect, Pagination, Popover, SegmentedControl, Select, Stack, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { RefreshCw } from "lucide-react";
+import { CalendarDays, RefreshCw } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui/Base";
+import { DateInput } from "@/components/ui/DateInput";
 import { DateRangeInput } from "@/components/ui/DateRangeInput";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { useFacturadorPagos, useFacturarPago, useSincronizarFacturador } from "@/hooks/useFacturador";
-import type { FiltrosFacturador, PagoFila } from "@/lib/facturadorListado";
+import type { FiltrosFacturador, PagoFila, RespuestaListado } from "@/lib/facturadorListado";
 import type { EstadoVisible, OrdenPago, Periodo, Totales } from "@/lib/facturadorReglas";
 import css from "./page.module.css";
 
@@ -96,7 +97,7 @@ export default function FacturadorPage() {
           {f.vista === "dia" ? (
             <TablaDatos
               filas={data.filas}
-              columnas={COLUMNAS_PAGOS}
+              columnas={columnasPagos(data.fechaComprobante)}
               claveFila={(p) => p.id}
               vacio="No hay pagos para estos filtros"
               orden={{ id: f.orden, dir: f.dir }}
@@ -138,21 +139,49 @@ function EstadoArca({ p }: { p: PagoFila }) {
   );
 }
 
-function BotonFacturar({ p }: { p: PagoFila }) {
+/** YYYY-MM-DD en hora argentina. */
+const diaArgentina = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(d);
+
+/** Facturar con la fecha de la configuración, o con otra elegida en el calendario (design D14). */
+function BotonFacturar({ p, modoFecha }: { p: PagoFila; modoFecha: RespuestaListado["fechaComprobante"] }) {
   const facturar = useFacturarPago();
-  const boton = (
-    <Button size="xs" disabled={!!p.motivo} loading={facturar.isPending && facturar.variables === p.id}
-      onClick={() => facturar.mutate(p.id, {
-        onSuccess: (r) => notifications.show({ color: "green", message: `Factura C ${r.numero} emitida` }),
-        onError: (e) => notifications.show({ color: "red", title: "No se pudo facturar", message: e.message }),
-      })}>
-      Facturar
-    </Button>
+  const [abierto, setAbierto] = useState(false);
+  const [fecha, setFecha] = useState<string | null>(null);
+  const porDefecto = diaArgentina(modoFecha === "VENTA" ? new Date(p.fechaPago) : new Date());
+  const emitir = (elegida?: string) =>
+    facturar.mutate({ id: p.id, fecha: elegida }, {
+      onSuccess: (r) => notifications.show({ color: "green", message: `Factura C ${r.numero} emitida` }),
+      onError: (e) => notifications.show({ color: "red", title: "No se pudo facturar", message: e.message }),
+    });
+  const controles = (
+    <Group gap={4} wrap="nowrap">
+      <Button size="xs" disabled={!!p.motivo} loading={facturar.isPending && facturar.variables?.id === p.id} onClick={() => emitir()}>
+        Facturar
+      </Button>
+      <Popover opened={abierto} onChange={setAbierto} position="bottom-end" withArrow trapFocus>
+        <Popover.Target>
+          <ActionIcon variant="default" size="md" aria-label="Facturar con otra fecha" disabled={!!p.motivo || facturar.isPending}
+            onClick={() => { setFecha(porDefecto); setAbierto((o) => !o); }}>
+            <CalendarDays size={14} />
+          </ActionIcon>
+        </Popover.Target>
+        <Popover.Dropdown>
+          <Stack gap="xs">
+            <DateInput label="Fecha de la factura" value={fecha} popoverProps={{ withinPortal: false }}
+              // "YYYY-MM-DD" se interpreta como medianoche UTC: se vuelve a texto en UTC para no correr el día.
+              onChange={(d) => setFecha(d ? d.toISOString().slice(0, 10) : null)} />
+            <Button size="xs" disabled={!fecha} onClick={() => { setAbierto(false); emitir(fecha!); }}>
+              Facturar con esta fecha
+            </Button>
+          </Stack>
+        </Popover.Dropdown>
+      </Popover>
+    </Group>
   );
-  return p.motivo ? <Tooltip label={p.motivo}><span>{boton}</span></Tooltip> : boton;
+  return p.motivo ? <Tooltip label={p.motivo}><span>{controles}</span></Tooltip> : controles;
 }
 
-const COLUMNAS_PAGOS: Columna<PagoFila>[] = [
+const columnasPagos = (modoFecha: RespuestaListado["fechaComprobante"]): Columna<PagoFila>[] => [
   { id: "fecha", titulo: "Fecha", valor: (p) => p.fechaPago, primerDir: "desc", render: (p) => fechaHora(p.fechaPago), className: css.atenuado },
   { id: "metodo", titulo: "Método", valor: (p) => p.metodoNombre, render: (p) => p.metodoNombre },
   { id: "caja", titulo: "Caja", valor: (p) => p.cajaNombre, render: (p) => p.cajaNombre, className: css.atenuado },
@@ -160,7 +189,7 @@ const COLUMNAS_PAGOS: Columna<PagoFila>[] = [
   { id: "cliente", titulo: "Cliente", valor: (p) => p.cliente, render: (p) => p.cliente || "—" },
   { id: "monto", titulo: "Monto", valor: (p) => p.monto, numero: true, render: (p) => pesos.format(p.monto) },
   { id: "estado", titulo: "Estado ARCA", valor: (p) => p.estado, primerDir: "asc", render: (p) => <EstadoArca p={p} /> },
-  { id: "accion", titulo: "", render: (p) => <BotonFacturar p={p} /> },
+  { id: "accion", titulo: "", render: (p) => <BotonFacturar p={p} modoFecha={modoFecha} /> },
 ];
 
 const COLUMNAS_PERIODOS: Columna<Periodo>[] = [

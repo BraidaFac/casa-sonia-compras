@@ -100,10 +100,18 @@ Pedido del negocio (2026-12-22): probar en producción con certificados de homol
 - **Guardas:** solo emisores en `HOMOLOGACION` (borrar facturas reales llevaría a facturar dos veces), con el automático pausado (si no, la corrida siguiente vuelve a facturar) y sin `EN_PROCESO`. Además, cambiar el entorno de un emisor en cualquier sentido se rechaza mientras tenga pagos con su `emisorId`: de homologación a producción los de prueba parecerían reales, y de producción a homologación el reinicio podría borrar facturas reales.
 - **Dónde:** `POST /api/config/facturacion/emisores/[id]/reiniciar` (ADMIN) y un botón "Reiniciar pagos" en la fila del emisor, con confirmación.
 
+### 14. Fecha del comprobante
+Pedido del negocio (2026-12-22): elegir si la factura sale con la fecha de emisión o la de la venta, y poder cambiarla a mano en un pago.
+- **Modelo:** `FacturadorConfig.fechaComprobante` (`EMISION | VENTA`, por defecto `EMISION`). La fecha de la venta es `fechaPago` llevada a fecha argentina.
+- **Endpoint:** el de facturar acepta `fecha` opcional (`YYYY-MM-DD`), que gana sobre la configuración. La app solo valida el formato; la ventana de 5 días y el orden de fechas por punto de venta los controla ARCA y su error se muestra tal cual (pedido del negocio: que aparezca el error y se corrija a mano).
+- **Automático:** procesa del más viejo al más nuevo, así que con "Fecha de la venta" las fechas salen en orden. Una manual con fecha posterior puede hacer rechazar a las siguientes del mismo punto de venta: quedan en Error y se corrigen a mano.
+- **Recuperación:** `FECompConsultar` no cambia; toma la fecha que devuelve ARCA.
+- **Alternativa descartada:** recortar la fecha a la ventana de ARCA sin avisar.
+
 ### 10. Modelo de datos (Prisma)
 - `FacturadorEmisor`: cuit @unique, razonSocial, puntoVenta, entorno (`HOMOLOGACION | PRODUCCION`), certPem, claveCifrada, certVence, activo, automatico (por defecto false, decisión 12), posicionPatron (por defecto 0, decisión 11), más los campos de auditoría.
 - `FacturadorMetodo`: odooMetodoId @unique, nombre, cajaNombre, emisorId. Solo existen filas para los métodos asociados; desasociar borra la fila.
-- `FacturadorConfig` (id = 1): horasEspera, tope (Decimal, por defecto 500.000), topeActivo (por defecto false), base (Decimal, por defecto 500.000), baseActiva (por defecto true), fechaInicio, patronFacturar (por defecto 1), patronOmitir (por defecto 0), más los campos de auditoría.
+- `FacturadorConfig` (id = 1): horasEspera, tope (Decimal, por defecto 500.000), topeActivo (por defecto false), base (Decimal, por defecto 500.000), baseActiva (por defecto true), fechaInicio, patronFacturar (por defecto 1), patronOmitir (por defecto 0), fechaComprobante (`EMISION | VENTA`, por defecto `EMISION`, decisión 14), más los campos de auditoría.
 - `FacturadorPago`: odooPagoId @unique, odooOrdenId, ordenNombre, odooMetodoId, metodoNombre, cajaNombre, cliente, monto (Decimal), fechaPago, estado, errorMensaje, emisorId?, ptoVta?, cbteNroIntento?, cbteNro?, cae?, caeVence?, fechaCbte?, emitidoPorId? (null = automático), emitidoEn?, notaOdooPendiente. Índices por (estado, fechaPago) y por odooMetodoId.
 - `AfipToken`: (cuit, servicio, entorno) @unique, token, sign, vence.
 

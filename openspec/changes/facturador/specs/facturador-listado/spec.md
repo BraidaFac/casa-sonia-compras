@@ -69,6 +69,13 @@ Cada fila SHALL tener un botón "Facturar" habilitado solo cuando el pago está 
 - **WHEN** el `ADMIN` pulsa Facturar en un pago Pendiente
 - **THEN** el botón muestra que está procesando, y al terminar la fila pasa a Emitida o a Error con la notificación correspondiente
 
+### Requirement: Facturar con otra fecha
+Junto al botón Facturar SHALL haber un ícono de calendario, habilitado en los mismos casos que el botón, que abre un selector de fecha iniciado en la fecha que usaría la configuración y un botón "Facturar con esta fecha".
+
+#### Scenario: Facturar con fecha elegida
+- **WHEN** el `ADMIN` abre el calendario de un pago Pendiente, elige otra fecha y pulsa "Facturar con esta fecha"
+- **THEN** se factura el pago con esa fecha y la fila se actualiza como con el botón Facturar
+
 ### Requirement: Totales de lo filtrado
 Debajo de la tabla el Facturador SHALL mostrar, para el conjunto filtrado completo, la cantidad de pagos y el monto total, desglosados en emitido, no emitido (pendiente, error, omitido o debajo de la base) y supera el tope.
 

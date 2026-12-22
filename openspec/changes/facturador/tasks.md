@@ -94,6 +94,14 @@
 - [x] 13.3 `ConfigFacturacion.tsx`: botón "Reiniciar pagos" en la fila de cada emisor en homologación, con confirmación
 - [x] 13.4 Verificar en el navegador: reiniciar un emisor y comprobar que sus pagos vuelven como pendientes
 
+## 14. Fecha del comprobante (pedido del negocio, 2026-12-22)
+
+- [x] 14.1 Migración solo en localhost: `fechaComprobante` en `FacturadorConfig` (por defecto `EMISION`)
+- [x] 14.2 Emisión: `facturadorEmitir.ts` calcula la fecha (elegida a mano, de la venta o de hoy); el endpoint de facturar acepta `fecha` opcional
+- [x] 14.3 `ConfigFacturacion.tsx`: selector de fecha del comprobante y aviso si las horas de espera superan 120 con "Fecha de la venta"
+- [x] 14.4 Facturador: ícono de calendario junto a Facturar con popover (`DateInput` de `src/components/ui`) y "Facturar con esta fecha"
+- [x] 14.5 Verificar en el navegador en homologación: ambas opciones, una fecha manual y una fecha rechazada
+
 ## Workflow follow-up
 
 - Pasar los emisores a producción y activar el automático según el Migration Plan de `design.md`.

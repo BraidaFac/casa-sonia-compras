@@ -165,6 +165,24 @@ La configuración SHALL permitir elegir cuántos pagos factura el proceso autom�
 - **WHEN** el `ADMIN` cambia el patrón y guarda
 - **THEN** la próxima corrida empieza el ciclo nuevo por facturar
 
+### Requirement: Fecha del comprobante
+La configuración SHALL permitir elegir con qué fecha se emiten las facturas: "Fecha de emisión" (el día en que se emite, por defecto) o "Fecha de la venta" (el día del pago en hora argentina). El proceso automático y el botón Facturar SHALL usar esa fecha, salvo que la facturación manual elija otra.
+
+#### Scenario: Valor por defecto
+- **GIVEN** no hay configuración guardada
+- **WHEN** se factura el 22/12 un pago del 18/12
+- **THEN** la factura sale con fecha 22/12
+
+#### Scenario: Fecha de la venta
+- **GIVEN** la fecha del comprobante es "Fecha de la venta"
+- **WHEN** se factura el 22/12 un pago del 18/12
+- **THEN** la factura sale con fecha 18/12
+
+#### Scenario: Horas de espera fuera de la ventana de ARCA
+- **GIVEN** la fecha del comprobante es "Fecha de la venta"
+- **WHEN** las horas de espera superan 120
+- **THEN** la configuración avisa que ARCA rechazará las facturas con fecha de más de 5 días antes de la emisión
+
 ### Requirement: Fecha de inicio de facturación
 La configuración SHALL incluir una fecha de inicio obligatoria para activar la facturación automática. Los pagos con fecha anterior a ella no SHALL ser facturables, para que activar el Facturador no emita facturas por el historial completo del POS.
 

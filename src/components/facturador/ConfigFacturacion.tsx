@@ -240,6 +240,23 @@ function Automatico({ inicial, emisores }: { inicial: ConfigFacturador; emisores
           </Group>
         )}
       </Stack>
+      <Stack gap={6}>
+        <Text size="sm" fw={500}>Fecha de la factura</Text>
+        <Text size="xs" c="dimmed">
+          Con qué fecha sale cada factura, sola o con el botón Facturar. Desde el Facturador se puede elegir otra fecha para un pago.
+        </Text>
+        <SegmentedControl
+          w="fit-content"
+          value={c.fechaComprobante}
+          onChange={(v) => setC({ ...c, fechaComprobante: v as ConfigFacturador["fechaComprobante"] })}
+          data={[{ value: "EMISION", label: "Fecha de emisión" }, { value: "VENTA", label: "Fecha de la venta" }]}
+        />
+        {c.fechaComprobante === "VENTA" && c.horasEspera > 120 && (
+          <Text size="xs" c="red">
+            ARCA rechaza facturas con fecha de más de 5 días antes de la emisión: con más de 120 horas de espera, las del automático van a quedar en Error.
+          </Text>
+        )}
+      </Stack>
       <Group justify="flex-end"><Button onClick={enviar} loading={guardar.isPending} disabled={sinFecha}>Guardar</Button></Group>
     </section>
   );

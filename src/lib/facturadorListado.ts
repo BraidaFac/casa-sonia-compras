@@ -20,6 +20,7 @@ export type PagoFila = {
 export type RespuestaListado = {
   filas: PagoFila[]; periodos: Periodo[]; paginas: number; totales: Totales;
   automatico: { emisores: { nombre: string; activo: boolean }[]; horasEspera: number }; sinFechaInicio: boolean;
+  fechaComprobante: "EMISION" | "VENTA";
   opciones: { emisores: { id: number; nombre: string }[]; metodos: { id: number; nombre: string }[]; cajas: string[] };
 };
 
@@ -109,6 +110,7 @@ export async function listarPagos(f: FiltrosFacturador): Promise<RespuestaListad
       horasEspera: cfg.horasEspera,
     },
     sinFechaInicio: !cfg.fechaInicio,
+    fechaComprobante: cfg.fechaComprobante,
     opciones: {
       emisores: emisores.map((e) => ({ id: e.id, nombre: e.razonSocial })).sort((a, b) => a.nombre.localeCompare(b.nombre)),
       metodos: asociados.map((m) => ({ id: m.odooMetodoId, nombre: m.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre)),

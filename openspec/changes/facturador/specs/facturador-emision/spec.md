@@ -45,7 +45,7 @@ Cada pago facturable SHALL tener uno de estos estados: Pendiente, Supera el tope
 - **THEN** el automático lo puede facturar
 
 ### Requirement: Contenido de la Factura C
-La factura SHALL emitirse como Factura C (código 11), concepto Productos, a consumidor final sin identificar (documento tipo 99, número 0, condición frente al IVA consumidor final), en pesos, con importe total igual al monto del pago y sin IVA discriminado. La fecha del comprobante SHALL ser la fecha de emisión.
+La factura SHALL emitirse como Factura C (código 11), concepto Productos, a consumidor final sin identificar (documento tipo 99, número 0, condición frente al IVA consumidor final), en pesos, con importe total igual al monto del pago y sin IVA discriminado. La fecha del comprobante SHALL ser la que indique la configuración (fecha de emisión o fecha de la venta), salvo que la facturación manual elija otra.
 
 #### Scenario: Factura emitida
 - **WHEN** se emite la factura de un pago de $25.000
@@ -112,6 +112,14 @@ Un `ADMIN` SHALL poder facturar un pago individual desde el Facturador, sin espe
 #### Scenario: Facturar un pago omitido
 - **WHEN** el `ADMIN` pulsa Facturar en un pago en "Facturación omitida"
 - **THEN** se emite la factura como en cualquier facturación manual
+
+#### Scenario: Facturar con otra fecha
+- **WHEN** el `ADMIN` elige el 19/12 en el calendario de la fila y factura
+- **THEN** la factura sale con fecha 19/12, sin importar la configuración
+
+#### Scenario: Fecha rechazada por ARCA
+- **WHEN** ARCA rechaza la fecha elegida (por ejemplo, fuera de la ventana permitida o anterior a la última factura del punto de venta)
+- **THEN** se muestra la notificación roja con el mensaje de ARCA, el pago queda en Error y se puede reintentar con otra fecha
 
 #### Scenario: Error al facturar manualmente
 - **WHEN** ARCA rechaza la factura pedida con el botón
