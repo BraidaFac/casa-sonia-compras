@@ -28,13 +28,14 @@ export default async function RootLayout({
 }) {
   const tema = await temaParaRender();
   return (
-    <html lang="es" className={clasesFuentes}>
+    // El esquema va en el HTML del servidor para que Mantine pinte con los tonos correctos desde el primer frame.
+    <html lang="es" className={clasesFuentes} data-mantine-color-scheme={tema.esquema}>
       <head>
         {/* Tokens del tema: van en el HTML del servidor para que la primera pintura ya los use */}
         <style id="cs-tema" dangerouslySetInnerHTML={{ __html: tema.css }} />
       </head>
       <body suppressHydrationWarning>
-        <AppMantineProvider paletas={tema.paletas}>
+        <AppMantineProvider paletas={tema.paletas} esquema={tema.esquema}>
           <QueryProvider>{children}</QueryProvider>
         </AppMantineProvider>
         <ServiceWorkerRegistration />

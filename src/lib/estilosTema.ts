@@ -318,6 +318,17 @@ export function paletasMantine(overrides: Overrides | null | undefined): Paletas
   return p;
 }
 
+export type EsquemaColor = "light" | "dark";
+
+/**
+ * Esquema de Mantine según lo claro que sea el fondo: claro si el texto negro contrasta más que el blanco
+ * (luminancia > ~0.18). Mantine elige tonos de íconos, etiquetas y bordes según el esquema.
+ */
+export function esquemaDeColor(overrides: Overrides | null | undefined): EsquemaColor {
+  const fondo = parsearColor(String(temaEfectivo(overrides).fondo));
+  return fondo && luminancia(fondo) > 0.179 ? "light" : "dark";
+}
+
 /** Tokens de color/fondo sobre los que se mide el contraste del texto. */
 export const PARES_CONTRASTE: [string, string][] = [["texto", "fondo"], ["texto", "superficie"], ["textoSecundario", "fondo"], ["textoSecundario", "superficie"]];
 export const CONTRASTE_MINIMO = 4.5;

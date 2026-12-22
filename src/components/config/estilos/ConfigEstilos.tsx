@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ActionIcon, Alert, Button, ColorInput, DEFAULT_THEME, FileInput, Group, Modal, NumberInput, Select, Text, TextInput, Tooltip } from "@mantine/core";
+import { ActionIcon, Alert, Button, ColorInput, DEFAULT_THEME, FileInput, Group, Modal, NumberInput, Select, Text, TextInput, Tooltip, useMantineColorScheme } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { RotateCcw, Trash2, Upload } from "lucide-react";
 import { Card, SectionTitle, Subtitle } from "@/components/ui/Base";
@@ -9,7 +9,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { ErrorEstilos, useBorrarFuente, useEstilos, useGuardarEstilos, useRestaurarEstilos, useSubirFuente } from "@/hooks/useEstilos";
 import {
   CONTRASTE_MINIMO, FUENTES_PRECARGADAS, PARES_CONTRASTE, PESOS, SOMBRAS, TOKEN_POR_CLAVE, TOKENS,
-  contraste, declaracionesTema, familiaDe, idFuenteSubida, paletasMantine, parsearColor, temaEfectivo,
+  contraste, declaracionesTema, esquemaDeColor, familiaDe, idFuenteSubida, paletasMantine, parsearColor, temaEfectivo,
   type DefToken, type GrupoToken, type Overrides, type ValorToken,
 } from "@/lib/estilosTema";
 import type { FuenteSubidaDto } from "@/lib/estilosDb";
@@ -41,11 +41,19 @@ const coloresValidos = (b: Overrides) =>
 /** Aplica el borrador como variables inline en <html>; devuelve la función que las quita. */
 function useVistaPrevia(borrador: Overrides, idsSubidas: number[], activa: boolean) {
   const aplicadas = useRef<string[]>([]);
+  const { colorScheme } = useMantineColorScheme();
+  const esquemaActual = colorScheme === "light" ? "light" : "dark";
   useEffect(() => {
-    const raiz = document.documentElement.style;
-    const quitar = () => { aplicadas.current.forEach((k) => raiz.removeProperty(k)); aplicadas.current = []; };
+    const html = document.documentElement;
+    const raiz = html.style;
+    const quitar = () => {
+      aplicadas.current.forEach((k) => raiz.removeProperty(k));
+      aplicadas.current = [];
+      html.setAttribute("data-mantine-color-scheme", esquemaActual); // el forzado por el provider (tema guardado)
+    };
     quitar();
     if (!activa || !coloresValidos(borrador)) return quitar;
+    html.setAttribute("data-mantine-color-scheme", esquemaDeColor(borrador));
     const vars: Record<string, string> = { ...declaracionesTema(borrador, idsSubidas) };
     // Las paletas de estado se emiten siempre: si el borrador vuelve un token al default, se ve el default y no el guardado.
     const paletas = { ...Object.fromEntries(PALETAS_ESTADO.map((n) => [n, [...DEFAULT_THEME.colors[n]]])), ...paletasMantine(borrador) };
@@ -55,7 +63,7 @@ function useVistaPrevia(borrador: Overrides, idsSubidas: number[], activa: boole
     for (const [k, v] of Object.entries(vars)) raiz.setProperty(k, v);
     aplicadas.current = Object.keys(vars);
     return quitar;
-  }, [borrador, idsSubidas, activa]);
+  }, [borrador, idsSubidas, activa, esquemaActual]);
 }
 
 function Editor({ guardado, fuentes }: { guardado: Overrides; fuentes: FuenteSubidaDto[] }) {

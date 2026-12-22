@@ -2,6 +2,20 @@
    Mismos selectores/especificidad que Mantine y cargado después: gana sobre sus defaults,
    pero no sobre props explícitas (radius=…, que Mantine pone inline) ni estados de error. */
 
+/* Esquema claro (fondo claro, ver esquemaDeColor): los colores neutros de Mantine salen de los tokens,
+   igual que en oscuro salen de la paleta `dark` (mismo índice → mismo token). */
+:root[data-mantine-color-scheme='light'] {
+  --mantine-color-bright: var(--cs-texto);
+  --mantine-color-text: var(--cs-texto);
+  --mantine-color-body: var(--cs-superficie);
+  --mantine-color-placeholder: var(--cs-borde-2);
+  --mantine-color-default: var(--cs-superficie-2);
+  --mantine-color-default-hover: var(--cs-superficie-3);
+  --mantine-color-default-color: var(--cs-texto);
+  --mantine-color-default-border: var(--cs-borde);
+  --mantine-color-dimmed: var(--cs-texto-atenuado);
+}
+
 .mantine-Button-root {
   --button-radius: var(--cs-boton-radio);
   font-weight: var(--cs-boton-peso);
@@ -11,12 +25,12 @@
   --input-radius: var(--cs-input-radio);
 }
 
-[data-mantine-color-scheme='dark'] .mantine-Input-wrapper[data-variant='default'] {
+[data-mantine-color-scheme] .mantine-Input-wrapper[data-variant='default'] {
   --input-bd: var(--cs-input-borde);
   --input-bg: var(--cs-input-fondo);
 }
 
-:where([data-mantine-color-scheme='dark']) .mantine-Table-table {
+:where([data-mantine-color-scheme]) .mantine-Table-table {
   --table-hover-color: var(--cs-tabla-fila-hover);
   --table-border-color: var(--cs-tabla-borde);
 }

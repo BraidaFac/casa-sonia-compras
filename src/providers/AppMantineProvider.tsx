@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { Button, MantineProvider, createTheme, type MantineColorsTuple } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
-import type { PaletasMantine } from "@/lib/estilosTema";
+import type { EsquemaColor, PaletasMantine } from "@/lib/estilosTema";
 
 // Las paletas se generan en el servidor desde el tema guardado (src/lib/estilosTema.ts → paletasMantine).
 // Tipografía, radios y tamaños apuntan a los tokens --cs-*; los overrides por componente están en src/styles/mantine.css.
@@ -35,10 +35,12 @@ function temaMantine(paletas: PaletasMantine) {
   });
 }
 
-export function AppMantineProvider({ children, paletas }: { children: React.ReactNode; paletas: PaletasMantine }) {
+export function AppMantineProvider({ children, paletas, esquema }: { children: React.ReactNode; paletas: PaletasMantine; esquema: EsquemaColor }) {
   const theme = useMemo(() => temaMantine(paletas), [paletas]);
+  // Claro u oscuro según el fondo del tema (esquemaDeColor); no lo elige el usuario.
+  // defaultColorScheme también: Mantine lo aplica al montar, antes que el forzado (evita un parpadeo).
   return (
-    <MantineProvider theme={theme} defaultColorScheme="dark">
+    <MantineProvider theme={theme} defaultColorScheme={esquema} forceColorScheme={esquema}>
       <Notifications position="top-right" zIndex={200} />
       {children}
     </MantineProvider>

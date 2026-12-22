@@ -4,7 +4,7 @@ import { mkdir, unlink, writeFile } from "fs/promises";
 import { join } from "path";
 import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { cssDeTema, familiaSubida, paletasMantine, sanearOverrides, type FormatoFuente, type Overrides, type PaletasMantine } from "@/lib/estilosTema";
+import { cssDeTema, esquemaDeColor, familiaSubida, paletasMantine, sanearOverrides, type EsquemaColor, type FormatoFuente, type Overrides, type PaletasMantine } from "@/lib/estilosTema";
 export { formatoFuente, type FormatoFuente } from "@/lib/estilosTema";
 
 export interface FuenteSubidaDto { id: number; nombre: string; archivo: string; formato: FormatoFuente; bytes: number }
@@ -70,7 +70,7 @@ export async function borrarFuente(id: number) {
 }
 
 /** CSS del tema (+ @font-face de fuentes subidas) y paletas de Mantine para el layout raíz. Si la DB falla, usa defaults. */
-export async function temaParaRender(): Promise<{ css: string; paletas: PaletasMantine; overrides: Overrides }> {
+export async function temaParaRender(): Promise<{ css: string; paletas: PaletasMantine; esquema: EsquemaColor; overrides: Overrides }> {
   // Nunca prerenderizar con el tema del momento del build (p. ej. /login): se lee en cada request (cacheado por tag).
   await connection();
   let guardado: EstilosGuardados = { overrides: {}, fuentes: [] };
@@ -84,5 +84,5 @@ export async function temaParaRender(): Promise<{ css: string; paletas: PaletasM
   const fontFaces = guardado.fuentes
     .map((f) => `@font-face{font-family:"${familiaSubida(f.id)}";src:url("/uploads/fuentes/${f.archivo}") format("${FORMATO_CSS[f.formato]}");font-display:swap}`)
     .join("");
-  return { css: cssDeTema(overrides, ids) + fontFaces, paletas: paletasMantine(overrides), overrides };
+  return { css: cssDeTema(overrides, ids) + fontFaces, paletas: paletasMantine(overrides), esquema: esquemaDeColor(overrides), overrides };
 }
