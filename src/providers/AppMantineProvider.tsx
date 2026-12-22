@@ -1,6 +1,6 @@
 "use client";
 import { useMemo } from "react";
-import { Button, MantineProvider, createTheme, type MantineColorsTuple } from "@mantine/core";
+import { Button, MantineProvider, SegmentedControl, createTheme, type MantineColorsTuple } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import type { EsquemaColor, PaletasMantine } from "@/lib/estilosTema";
 
@@ -31,6 +31,8 @@ function temaMantine(paletas: PaletasMantine) {
     breakpoints: { xs: "36em", sm: "40em", md: "64em", lg: "75em", xl: "88em" },
     components: {
       Button: Button.extend({ defaultProps: { color: "boton" } }),
+      // En claro Mantine usa gray-1, que sale del texto secundario; se ata al fondo de campos.
+      SegmentedControl: SegmentedControl.extend({ styles: { root: { backgroundColor: "var(--cs-superficie-2)" } } }),
     },
   });
 }

@@ -1,7 +1,7 @@
 .div1 {
   width: 1px;
   height: 14px;
-  background: var(--mantine-color-dark-4);
+  background: var(--cs-borde);
   flex-shrink: 0;
 }
 
@@ -9,8 +9,8 @@
   position: sticky;
   top: 0;
   z-index: 25;
-  background: var(--mantine-color-dark-8);
-  border-bottom: 1px solid var(--mantine-color-dark-5);
+  background: var(--cs-fondo);
+  border-bottom: 1px solid var(--cs-superficie-3);
   display: flex;
   align-items: center;
   flex-wrap: nowrap;

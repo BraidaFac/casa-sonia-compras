@@ -108,9 +108,9 @@
 }
 
 .div5 {
-  border: 1px solid var(--mantine-color-dark-5);
+  border: 1px solid var(--cs-superficie-3);
   border-radius: calc((var(--cs-radio-chico) + var(--cs-radio-medio)) / 2);
-  background: var(--mantine-color-dark-7);
+  background: var(--cs-superficie);
   overflow: hidden;
   width: 100%;
   box-sizing: border-box;

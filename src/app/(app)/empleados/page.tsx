@@ -23,7 +23,7 @@ const ROLE_COLOR: Record<string, string> = {
   ADMIN: "red",
   MANAGER: "blue",
   EMPLEADO: "gray",
-  EMPLEADO_BASICO: "dark",
+  EMPLEADO_BASICO: "gray", // "dark" es la escala de los tokens: en tema claro queda ilegible
   TESORERO: "teal",
 };
 

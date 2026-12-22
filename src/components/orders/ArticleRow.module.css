@@ -356,7 +356,7 @@
 }
 
 .span7 {
-  color: var(--mantine-color-dark-4);
+  color: var(--cs-borde);
   font-size: var(--cs-tam-texto-chico);
   line-height: 1;
 }

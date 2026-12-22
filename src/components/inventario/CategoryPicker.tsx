@@ -138,7 +138,7 @@ function TreeRow({
         className={css.div1} style={{ paddingLeft: 8 + depth * 18 }}
         onMouseEnter={(e) => {
           (e.currentTarget as HTMLElement).style.background =
-            "color-mix(in srgb, var(--mantine-color-dark-5) 60%, transparent)";
+            "color-mix(in srgb, var(--cs-superficie-3) 60%, transparent)";
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -357,7 +357,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
                       className={css.div10}
                       onMouseEnter={(e) => {
                         (e.currentTarget as HTMLElement).style.background =
-                          "color-mix(in srgb, var(--mantine-color-dark-5) 60%, transparent)";
+                          "color-mix(in srgb, var(--cs-superficie-3) 60%, transparent)";
                       }}
                       onMouseLeave={(e) => {
                         (e.currentTarget as HTMLElement).style.background = "transparent";

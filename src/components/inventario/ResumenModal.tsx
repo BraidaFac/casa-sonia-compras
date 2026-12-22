@@ -876,10 +876,10 @@ function ProductGroup({
         className={css.button2} style={{ background:
             group.countedCount > 0
               ? "color-mix(in srgb, var(--mantine-color-amber-6) 7%, transparent)"
-              : "color-mix(in srgb, var(--mantine-color-dark-5) 40%, transparent)", borderColor:
+              : "color-mix(in srgb, var(--cs-superficie-3) 40%, transparent)", borderColor:
             group.countedCount > 0
               ? "color-mix(in srgb, var(--mantine-color-amber-6) 20%, transparent)"
-              : "var(--mantine-color-dark-4)" }}
+              : "var(--cs-borde)" }}
       >
         {expanded ? (
           <ChevronDown

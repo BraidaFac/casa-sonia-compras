@@ -747,8 +747,8 @@ function InventarioCargarContent({
             size="xs"
             styles={{
               input: {
-                background: "var(--mantine-color-dark-7)",
-                border: "1px solid var(--mantine-color-dark-4)",
+                background: "var(--cs-superficie)",
+                border: "1px solid var(--cs-borde)",
                 fontSize: "var(--cs-tam-texto-chico)",
               },
             }}

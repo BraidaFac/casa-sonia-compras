@@ -178,7 +178,7 @@ export function DatosCabeceraOrden({
       <Group gap="xl" align="flex-end" wrap="wrap">
         {/* Proveedor */}
         <div>
-          <Text size="xs" c="dark.0" fw={500} mb={6}>
+          <Text size="xs" c="var(--cs-texto)" fw={500} mb={6}>
             Proveedor
           </Text>
           <SupplierSearch
@@ -191,7 +191,7 @@ export function DatosCabeceraOrden({
         {/* Fecha */}
         <DateInput
           label={
-            <Text size="xs" c="dark.0" fw={500}>
+            <Text size="xs" c="var(--cs-texto)" fw={500}>
               Fecha
             </Text>
           }
@@ -204,7 +204,7 @@ export function DatosCabeceraOrden({
         {/* Marca (global) */}
         {allBrands.length > 0 && (
           <div>
-            <Text size="xs" c="dark.0" fw={500} mb={6}>
+            <Text size="xs" c="var(--cs-texto)" fw={500} mb={6}>
               Marca
             </Text>
             <Combobox
@@ -294,7 +294,7 @@ export function DatosCabeceraOrden({
         {/* Comprador — multiselect con altura fija */}
         {allCompradoras.length > 0 && (
           <div>
-            <Text size="xs" c="dark.0" fw={500} mb={6}>
+            <Text size="xs" c="var(--cs-texto)" fw={500} mb={6}>
               Comprador
             </Text>
             <Combobox
@@ -407,7 +407,7 @@ export function DatosCabeceraOrden({
       {allWarehouses.length > 0 && (
         <div className={css.div3}>
           <div className={css.div4}>
-            <Text size="xs" c="dark.0" fw={500}>
+            <Text size="xs" c="var(--cs-texto)" fw={500}>
               Sucursales
             </Text>
             <div
@@ -475,7 +475,7 @@ export function DatosCabeceraOrden({
 
           {coef !== undefined && onCoefChange && !disabled && (
             <NumberInput
-              label={<Text size="xs" c="dark.0" fw={500}>Coeficiente</Text>}
+              label={<Text size="xs" c="var(--cs-texto)" fw={500}>Coeficiente</Text>}
               size="sm"
               min={0.01}
               step={0.1}

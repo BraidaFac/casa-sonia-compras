@@ -323,11 +323,11 @@ export function GenerarPdfPromoModal({ opened, onClose, promosHoy, promosOtrosDi
                               className={css.itemArrastrable}
                               style={{
                                 background: snapshot.isDragging
-                                  ? "var(--mantine-color-dark-5)"
+                                  ? "var(--cs-superficie-3)"
                                   : item.kind === "descuento"
-                                  ? "color-mix(in srgb, var(--mantine-color-green-9) 30%, var(--mantine-color-dark-6))"
-                                  : "var(--mantine-color-dark-6)",
-                                border: `1px solid ${item.kind === "descuento" ? "var(--mantine-color-green-8)" : "var(--mantine-color-dark-4)"}`,
+                                  ? "color-mix(in srgb, var(--mantine-color-green-9) 30%, var(--cs-superficie-2))"
+                                  : "var(--cs-superficie-2)",
+                                border: `1px solid ${item.kind === "descuento" ? "var(--mantine-color-green-8)" : "var(--cs-borde)"}`,
                                 boxShadow: snapshot.isDragging ? "0 4px 12px rgba(0,0,0,0.3)" : "none",
                                 ...prov.draggableProps.style,
                               }}

@@ -3,8 +3,8 @@
   bottom: 0;
   left: var(--sidebar-width, 0px);
   right: 0;
-  background: var(--mantine-color-dark-8);
-  border-top: 1px solid var(--mantine-color-dark-5);
+  background: var(--cs-fondo);
+  border-top: 1px solid var(--cs-superficie-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
